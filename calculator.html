@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>제휴 수익·마진 계산기 — 필요 트래픽·실수령액 계산 | N잡 인텔리전스 랩</title>
+<meta name="description" content="목표 월수익, 방문자 수, 클릭률, 전환율, 객단가, 수수료율, 플랫폼 비용, 출금·환전 수수료, 세율을 입력해 예상 실수령액과 필요한 트래픽을 계산하는 무료 도구. 리커링 제휴 12개월 시뮬레이터 포함.">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#0c1f33">
+<link rel="canonical" href="https://jongcheon2861-hub.github.io/njob-intelligence-lab/calculator.html">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="N잡 인텔리전스 랩">
+<meta property="og:title" content="제휴 수익·마진 계산기 — 필요 트래픽·실수령액 계산 | N잡 인텔리전스 랩">
+<meta property="og:description" content="목표 월수익, 방문자 수, 클릭률, 전환율, 객단가, 수수료율, 플랫폼 비용, 출금·환전 수수료, 세율을 입력해 예상 실수령액과 필요한 트래픽을 계산하는 무료 도구. 리커링 제휴 12개월 시뮬레이터 포함.">
+<meta property="og:url" content="https://jongcheon2861-hub.github.io/njob-intelligence-lab/calculator.html">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="assets/css/style.css">
+
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"제휴 수익·마진 계산기","url":"https://jongcheon2861-hub.github.io/njob-intelligence-lab/calculator.html","applicationCategory":"FinanceApplication","operatingSystem":"Web","inLanguage":"ko","isAccessibleForFree":true}
+</script>
+</head>
+<body data-page="calculator">
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="site-head">
+  <div class="wrap head-in">
+    <a class="brand" href="index.html" aria-label="N잡 인텔리전스 랩 홈">
+      <span class="brand-mark" aria-hidden="true">N</span>
+      <span class="brand-txt"><strong>N잡 인텔리전스 랩</strong><small>N-JOB INTELLIGENCE LAB</small></span>
+    </a>
+    <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="navMenu" aria-label="메뉴 열기">
+      <span></span><span></span><span></span>
+    </button>
+    <nav class="nav" id="navMenu" aria-label="주요 메뉴">
+      <a href="index.html">홈</a><a href="playbooks.html">플레이북</a><a href="affiliates.html">제휴 채널 DB</a><a href="calculator.html" aria-current="page">수익 계산기</a><a href="guides.html">가이드</a><a href="about.html">소개</a>
+      <a class="nav-cta" href="calculator.html">계산해 보기</a>
+    </nav>
+  </div>
+</header>
+<div class="verified-bar"><div class="wrap"><span class="dot"></span> 모든 수치는 공개 자료로 확인 · <strong>최종 확인일 2026-12-19</strong> · 제휴 링크 포함 가능</div></div>
+
+<main id="main">
+<section class="page-hero">
+  <div class="wrap">
+    <p class="eyebrow">CALCULATOR</p>
+    <h1>수익·마진 계산기 &amp; 리커링 시뮬레이터</h1>
+    <p class="lead">목표 월 실수령액, 예상 트래픽·전환율, 객단가·수수료율, 플랫폼 비용·출금 수수료·세율을 넣으면 <strong>예상 실수령액과 필요 트래픽</strong>을 계산합니다. 구독형 제휴는 12개월 누적 커미션을 시뮬레이션합니다.</p>
+    
+  </div>
+</section>
+<section class="section tight"><div class="wrap">
+  <div class="calc-tabs" role="tablist" aria-label="계산기 모드">
+    <button class="calc-tab active" role="tab" aria-selected="true" data-tab="tab-traffic" id="tabBtnTraffic" type="button">① 제휴 수익 계산기</button>
+    <button class="calc-tab" role="tab" aria-selected="false" data-tab="tab-recurring" id="tabBtnRecurring" type="button">② 리커링 시뮬레이터</button>
+  </div>
+
+  <div class="calc-panel active" id="tab-traffic" role="tabpanel" aria-labelledby="tabBtnTraffic">
+    <div class="preset-row" aria-label="프리셋">
+      <span class="muted">프리셋:</span>
+      <button type="button" class="chip-btn" data-preset="coupang">쿠팡 파트너스</button>
+      <button type="button" class="chip-btn" data-preset="myrealtrip">마이리얼트립</button>
+      <button type="button" class="chip-btn" data-preset="trip">트립닷컴</button>
+      <button type="button" class="chip-btn" data-preset="agoda">아고다</button>
+      <button type="button" class="chip-btn" data-preset="adsense">애드센스(트래픽형)</button>
+    </div>
+    <div class="calc-grid">
+      <div class="calc-inputs">
+        <h3>입력</h3>
+        <div class="field"><label for="inAov">평균 객단가 (원)</label><input id="inAov" type="number" min="0" step="100" value="30000"></div>
+        <div class="field"><label for="inRate">수수료율 (%)</label><input id="inRate" type="number" min="0" max="100" step="0.1" value="3"></div>
+        <div class="field"><label for="inVisitors">월 방문자 수</label><input id="inVisitors" type="number" min="0" step="100" value="10000"></div>
+        <div class="field"><label for="inCtr">링크 클릭률 (%) — 방문자 대비</label><input id="inCtr" type="number" min="0" max="100" step="0.1" value="5"></div>
+        <div class="field"><label for="inCvr">구매 전환율 (%) — 클릭 대비</label><input id="inCvr" type="number" min="0" max="100" step="0.1" value="3"></div>
+        <div class="field"><label for="inCancel">취소·반품률 (%)</label><input id="inCancel" type="number" min="0" max="100" step="0.1" value="5"></div>
+        <div class="field"><label for="inCost">월 플랫폼·툴 비용 (원)</label><input id="inCost" type="number" min="0" step="1000" value="0"></div>
+        <div class="field"><label for="inWithdraw">출금·환전 수수료 (%)</label><input id="inWithdraw" type="number" min="0" max="100" step="0.1" value="0"></div>
+        <div class="field"><label for="inTax">예상 세율 (%)</label><input id="inTax" type="number" min="0" max="100" step="0.1" value="3.3"></div>
+        <div class="field"><label for="inGoal">목표 월 실수령액 (원)</label><input id="inGoal" type="number" min="0" step="10000" value="1000000"></div>
+        <p class="calc-hint">‘애드센스(트래픽형)’ 프리셋은 광고형 계산으로 전환합니다. 객단가 자리에 <strong>페이지 RPM ÷ 1,000</strong>(예: RPM 4,000원 → 4원)을 넣고 수수료율·클릭률·전환율을 100%로 두면 방문자 수 × RPM ÷ 1,000이 계산됩니다.</p>
+      </div>
+      <div class="calc-outputs" aria-live="polite">
+        <h3>결과</h3>
+        <div class="result-hero"><span>예상 월 실수령액</span><strong id="outNet">0원</strong><small id="outNetNote"></small></div>
+        <div class="kpi-grid">
+          <div class="kpi"><span>월 클릭 수</span><b id="outClicks">0</b></div>
+          <div class="kpi"><span>월 구매 건수</span><b id="outSales">0</b></div>
+          <div class="kpi"><span>세전 수수료 수입</span><b id="outGross">0원</b></div>
+          <div class="kpi"><span>플랫폼·툴 비용</span><b id="outCost">0원</b></div>
+          <div class="kpi"><span>출금·환전 차감</span><b id="outWithdraw">0원</b></div>
+          <div class="kpi"><span>세금 차감</span><b id="outTax">0원</b></div>
+          <div class="kpi wide"><span>목표 달성에 필요한 월 방문자</span><b id="outNeedVisitors">—</b></div>
+          <div class="kpi wide"><span>필요 클릭 · 필요 판매 건</span><b id="outNeedDetail">—</b></div>
+          <div class="kpi wide"><span>연간 환산 실수령</span><b id="outAnnual">—</b></div>
+        </div>
+        <div class="result-bars" id="resultBars" aria-hidden="true"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="calc-panel" id="tab-recurring" role="tabpanel" aria-labelledby="tabBtnRecurring" hidden>
+    <div class="preset-row" aria-label="프리셋">
+      <span class="muted">프리셋:</span>
+      <button type="button" class="chip-btn" data-rpreset="writesonic">Writesonic 30% 평생</button>
+      <button type="button" class="chip-btn" data-rpreset="synthesia">Synthesia 20%·12개월</button>
+      <button type="button" class="chip-btn" data-rpreset="lemonsqueezy">Lemon Squeezy 30% 평생</button>
+    </div>
+    <div class="calc-grid">
+      <div class="calc-inputs">
+        <h3>입력</h3>
+        <div class="field"><label for="inNewCust">월 신규 유료 고객 수</label><input id="inNewCust" type="number" min="0" step="1" value="5"></div>
+        <div class="field"><label for="inSubPrice">월 구독료 (원)</label><input id="inSubPrice" type="number" min="0" step="100" value="27000"></div>
+        <div class="field"><label for="inComm">커미션율 (%)</label><input id="inComm" type="number" min="0" max="100" step="0.1" value="30"></div>
+        <div class="field"><label for="inChurn">월 이탈률 (%)</label><input id="inChurn" type="number" min="0" max="100" step="0.1" value="5"></div>
+        <div class="field"><label for="inLimit">커미션 기간 (개월, 0=평생)</label><input id="inLimit" type="number" min="0" step="1" value="0"></div>
+        <div class="field"><label for="inRWithdraw">출금·환전 수수료 (%)</label><input id="inRWithdraw" type="number" min="0" max="100" step="0.1" value="1.5"></div>
+        <div class="field"><label for="inRTax">예상 세율 (%)</label><input id="inRTax" type="number" min="0" max="100" step="0.1" value="3.3"></div>
+        <p class="calc-hint">월 이탈률이 0이면 '평생 유지'로 계산합니다. 커미션 기간이 12개월이면 고객별 12개월까지만 지급합니다.</p>
+      </div>
+      <div class="calc-outputs" aria-live="polite">
+        <h3>12개월 시뮬레이션</h3>
+        <div class="result-hero"><span>12개월 누적 실수령 (환산)</span><strong id="outR12">0원</strong><small id="outRNote"></small></div>
+        <div class="kpi-grid">
+          <div class="kpi"><span>12개월째 월 커미션(세전)</span><b id="outRMonth12">0원</b></div>
+          <div class="kpi"><span>12개월째 유지 고객</span><b id="outRActive12">0명</b></div>
+          <div class="kpi"><span>안정 상태 고객 수</span><b id="outRSteady">0명</b></div>
+          <div class="kpi"><span>안정 상태 월 실수령</span><b id="outRSteadyNet">0원</b></div>
+        </div>
+        <div class="rchart" id="rChart" role="img" aria-label="월별 커미션 막대 그래프"></div>
+        <div class="table-wrap"><table class="data-table compact" id="rTable"><thead><tr><th>월</th><th>유지 고객</th><th>세전 커미션</th><th>실수령(세후)</th></tr></thead><tbody></tbody></table></div>
+      </div>
+    </div>
+  </div>
+  <p class="calc-disclaimer">이 계산기는 가정치 기반 참고 도구입니다. 실제 수익은 전환율·취소율·플랫폼 정책·환율에 따라 달라지며 수익을 보장하지 않습니다.</p>
+</div></section>
+</main>
+<footer class="site-foot">
+  <div class="wrap foot-grid">
+    <div class="foot-brand">
+      <a class="brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true">N</span>
+        <span class="brand-txt"><strong>N잡 인텔리전스 랩</strong><small>N-JOB INTELLIGENCE LAB</small></span>
+      </a>
+      <p>유튜브에서 반복되는 부업이 아니라, 실제 사업자·실무자 수준의 온라인 수익화 전략과 국내·글로벌 제휴(어필리에이트) 채널을 공개 출처로 검증해 정리하는 리서치 미디어입니다.</p>
+      <p class="foot-small">확인일 2026-12-19 · 수수료율·정산 조건은 각 플랫폼 사정으로 바뀔 수 있으므로 신청 전 공식 공지를 확인하세요.</p>
+    </div>
+    <div class="foot-col">
+      <h4>콘텐츠</h4>
+      <a href="playbooks.html">실전 플레이북 13편</a>
+      <a href="affiliates.html">제휴 채널 DB 29개</a>
+      <a href="calculator.html">수익·마진 계산기</a>
+      <a href="guides.html">심층 가이드 5편</a>
+    </div>
+    <div class="foot-col">
+      <h4>운영·정책</h4>
+      <a href="about.html">소개·편집 원칙</a>
+      <a href="contact.html">문의·오류 제보</a>
+      <a href="privacy.html">개인정보처리방침</a>
+      <a href="disclaimer.html">면책·제휴 고지</a>
+    </div>
+  </div>
+  <div class="wrap foot-bottom">
+    <span>© 2026 N잡 인텔리전스 랩. 정보 제공 목적이며 수익을 보장하지 않습니다.</span>
+    <span>이 사이트의 글에는 제휴 링크가 포함될 수 있으며, 이 경우 일정 수수료를 받을 수 있습니다.</span>
+  </div>
+</footer>
+<script src="assets/js/app.js" defer></script>
+</body>
+</html>

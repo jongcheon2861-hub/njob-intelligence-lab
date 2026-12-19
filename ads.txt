@@ -1,0 +1,4 @@
+# ads.txt — Google AdSense 게시자 ID로 교체하세요.
+# 형식: google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0
+# 승인 후 Google 애드센스 > 사이트 > ads.txt 에서 발급된 pub ID를 아래에 적고 #을 지우세요.
+# google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0

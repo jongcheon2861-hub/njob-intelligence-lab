@@ -1,0 +1,891 @@
+# -*- coding: utf-8 -*-
+"""정적 사이트 빌드 스크립트.
+결과물(HTML/CSS/JS)은 빌드 도구 없이 그대로 열리고 GitHub Pages에서 동작한다.
+"""
+import html
+import os
+import re
+from content_affiliates import (
+    AFFILIATES, CATEGORY_LABEL, CAPITAL_LABEL, ENGLISH_LABEL, DIFFICULTY_LABEL, EARN_LABEL,
+)
+from content_playbooks import PLAYBOOKS
+from content_guides import GUIDES
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+SITE_URL = "https://jongcheon2861-hub.github.io/njob-intelligence-lab"
+BRAND = "N잡 인텔리전스 랩"
+BRAND_EN = "N-JOB INTELLIGENCE LAB"
+VERIFIED = "2026-12-19"
+REPO_URL = "https://github.com/jongcheon2861-hub/njob-intelligence-lab"
+
+
+def esc(s):
+    return html.escape(str(s), quote=True)
+
+
+def strip_tags(s):
+    return re.sub(r"<[^>]+>", "", str(s))
+
+
+NAV = [
+    ("index", "index.html", "홈"),
+    ("playbooks", "playbooks.html", "플레이북"),
+    ("affiliates", "affiliates.html", "제휴 채널 DB"),
+    ("calculator", "calculator.html", "수익 계산기"),
+    ("guides", "guides.html", "가이드"),
+    ("about", "about.html", "소개"),
+]
+
+
+FAVICON = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<rect width="64" height="64" rx="14" fill="#0c1f33"/>
+<path d="M16 46V18h7l14 19V18h7v28h-7L23 27v19z" fill="#19c38a"/>
+<circle cx="48" cy="44" r="5" fill="#ffc857"/>
+</svg>"""
+
+
+def head(page_id, title, description, canonical_path, extra_jsonld="", extra_css=""):
+    canonical = f"{SITE_URL}/{canonical_path}" if canonical_path else SITE_URL + "/"
+    return f"""<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{esc(title)}</title>
+<meta name="description" content="{esc(description)}">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#0c1f33">
+<link rel="canonical" href="{canonical}">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{BRAND}">
+<meta property="og:title" content="{esc(title)}">
+<meta property="og:description" content="{esc(description)}">
+<meta property="og:url" content="{canonical}">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="assets/css/style.css">
+{extra_css}
+{extra_jsonld}
+</head>
+<body data-page="{page_id}">
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+{header(page_id)}
+<main id="main">
+"""
+
+
+def header(page_id):
+    links = []
+    for pid, href, label in NAV:
+        cur = ' aria-current="page"' if pid == page_id else ""
+        links.append(f'<a href="{href}"{cur}>{label}</a>')
+    return f"""<header class="site-head">
+  <div class="wrap head-in">
+    <a class="brand" href="index.html" aria-label="{BRAND} 홈">
+      <span class="brand-mark" aria-hidden="true">N</span>
+      <span class="brand-txt"><strong>{BRAND}</strong><small>{BRAND_EN}</small></span>
+    </a>
+    <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="navMenu" aria-label="메뉴 열기">
+      <span></span><span></span><span></span>
+    </button>
+    <nav class="nav" id="navMenu" aria-label="주요 메뉴">
+      {''.join(links)}
+      <a class="nav-cta" href="calculator.html">계산해 보기</a>
+    </nav>
+  </div>
+</header>
+<div class="verified-bar"><div class="wrap"><span class="dot"></span> 모든 수치는 공개 자료로 확인 · <strong>최종 확인일 {VERIFIED}</strong> · 제휴 링크 포함 가능</div></div>
+"""
+
+
+def footer():
+    return f"""</main>
+<footer class="site-foot">
+  <div class="wrap foot-grid">
+    <div class="foot-brand">
+      <a class="brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true">N</span>
+        <span class="brand-txt"><strong>{BRAND}</strong><small>{BRAND_EN}</small></span>
+      </a>
+      <p>유튜브에서 반복되는 부업이 아니라, 실제 사업자·실무자 수준의 온라인 수익화 전략과 국내·글로벌 제휴(어필리에이트) 채널을 공개 출처로 검증해 정리하는 리서치 미디어입니다.</p>
+      <p class="foot-small">확인일 {VERIFIED} · 수수료율·정산 조건은 각 플랫폼 사정으로 바뀔 수 있으므로 신청 전 공식 공지를 확인하세요.</p>
+    </div>
+    <div class="foot-col">
+      <h4>콘텐츠</h4>
+      <a href="playbooks.html">실전 플레이북 {len(PLAYBOOKS)}편</a>
+      <a href="affiliates.html">제휴 채널 DB {len(AFFILIATES)}개</a>
+      <a href="calculator.html">수익·마진 계산기</a>
+      <a href="guides.html">심층 가이드 {len(GUIDES)}편</a>
+    </div>
+    <div class="foot-col">
+      <h4>운영·정책</h4>
+      <a href="about.html">소개·편집 원칙</a>
+      <a href="contact.html">문의·오류 제보</a>
+      <a href="privacy.html">개인정보처리방침</a>
+      <a href="disclaimer.html">면책·제휴 고지</a>
+    </div>
+  </div>
+  <div class="wrap foot-bottom">
+    <span>© 2026 {BRAND}. 정보 제공 목적이며 수익을 보장하지 않습니다.</span>
+    <span>이 사이트의 글에는 제휴 링크가 포함될 수 있으며, 이 경우 일정 수수료를 받을 수 있습니다.</span>
+  </div>
+</footer>
+<script src="assets/js/app.js" defer></script>
+</body>
+</html>
+"""
+
+
+def page_hero(eyebrow, h1, lead, extra=""):
+    return f"""<section class="page-hero">
+  <div class="wrap">
+    <p class="eyebrow">{eyebrow}</p>
+    <h1>{h1}</h1>
+    <p class="lead">{lead}</p>
+    {extra}
+  </div>
+</section>
+"""
+
+
+def badge(text, kind=""):
+    return f'<span class="badge {kind}">{esc(text)}</span>'
+
+
+# ─────────────────────────── INDEX ───────────────────────────
+def build_index():
+    zero_count = sum(1 for a in AFFILIATES if a["capital"] == "zero")
+    card_ids = ["coupang-partners", "myrealtrip", "writesonic", "trip-com"]
+    amap = {a["id"]: a for a in AFFILIATES}
+    picks = ""
+    for cid in card_ids:
+        a = amap[cid]
+        picks += f"""<article class="pick-card">
+  <div class="pick-top"><span class="pill">{esc(CATEGORY_LABEL[a['category']])}</span><span class="pill ghost">{esc(a['currency'])}</span></div>
+  <h3>{esc(a['name'])}</h3>
+  <p class="pick-rate">{esc(a['rate_display'])}</p>
+  <p class="pick-note">{esc(a['rate_note'])}</p>
+  <dl class="mini-dl"><div><dt>쿠키</dt><dd>{esc(a['cookie_display'])}</dd></div><div><dt>최소 지급</dt><dd>{esc(a['min_payout'])}</dd></div></dl>
+  <a class="text-link" href="affiliates.html#aff-{a['id']}">상세 조건 보기 →</a>
+</article>"""
+
+    pb_cards = ""
+    for p in PLAYBOOKS[:6]:
+        pb_cards += f"""<article class="pb-mini">
+  <div class="pb-mini-top"><span class="num">{p['no']:02d}</span><span class="pill">{esc(p['category'])}</span></div>
+  <h3><a href="playbooks.html#pb-{p['id']}">{esc(p['title'])}</a></h3>
+  <p>{esc(p['tagline'])}</p>
+  <div class="meta-row"><span>자본 {esc(p['meta']['capital'])}</span><span>첫 수익 {esc(p['meta']['first'])}</span></div>
+</article>"""
+
+    tbl_rows = ""
+    for cid in ["coupang-partners", "naver-brand-connect", "myrealtrip", "klook", "writesonic", "partnerstack", "google-adsense"]:
+        a = amap[cid]
+        tbl_rows += f"""<tr>
+  <td><a href="affiliates.html#aff-{a['id']}"><strong>{esc(a['name'])}</strong></a></td>
+  <td>{esc(a['rate_display'])}</td>
+  <td>{esc(a['cookie_display'])}</td>
+  <td>{esc(a['min_payout'])}</td>
+  <td>{esc(a['currency'])}</td>
+</tr>"""
+
+    guides_mini = ""
+    for g in GUIDES[:3]:
+        guides_mini += f"""<a class="guide-mini" href="guides.html#g-{g['id']}">
+  <span class="pill">심층 가이드</span>
+  <h3>{esc(g['title'])}</h3>
+  <p>{esc(g['lead'])}</p>
+  <span class="text-link">읽기 →</span>
+</a>"""
+
+    faqs = [
+        ("이 사이트의 수수료율·정산 조건은 얼마나 믿을 수 있나요?",
+         "모든 수치는 플랫폼 공식 페이지, 공식 약관, 국내외 공개 자료로 확인해 카드·표에 출처와 확인일을 함께 표시했습니다. 다만 플랫폼이 조건을 수시로 바꾸므로 신청·운영 직전에 공식 페이지에서 한 번 더 확인하세요."),
+        ("0원으로 바로 시작할 수 있는 제휴 채널은 무엇인가요?",
+         "쿠팡 파트너스, 네이버 브랜드 커넥트, 애드픽, 링크프라이스, 텐핑, 트립닷컴, 마이리얼트립, 알리익스프레스, 테무, PartnerStack 등 가입비가 없는 채널이 대부분입니다. 단, 쿠팡의 최종 승인(누적 판매 15만 원)이나 아마존의 180일·3건 조건처럼 '수익 전 관문'은 있습니다."),
+        ("트립닷컴 어필리에이트 가입이 안 되는데 왜인가요?",
+         "가입 신청과 계정 활성화·승인은 다른 단계입니다. 사업 정보(개인/콘텐츠/CPS/한국)와 채널 소개를 실제대로 입력해야 하고, 계정 심사에 영업일 1~14일이 걸린 사례가 있습니다. 팔로워 수를 요구하는 별도 '트립 크리에이터' 프로그램(IG·틱톡 약 5,000명 이상이 유리)과 제휴 CPS를 혼동하지 마세요."),
+        ("블로그 없이 SNS만으로도 수익화할 수 있나요?",
+         "가능한 곳과 아닌 곳이 갈립니다. 쿠팡 파트너스·애드픽·텐핑·테무는 SNS도 되지만, 아고다·클룩 제휴 파트너·부킹닷컴은 웹사이트가 필수입니다. 클룩 Kreator는 웹사이트 대신 팔로워 5,000명 이상과 프로모션 코드를 씁니다."),
+        ("수익·마진 계산기는 어떻게 쓰나요?",
+         "월 방문자 수, 링크 클릭률, 구매 전환율, 객단가, 수수료율, 비용·출금 수수료·세율을 넣으면 예상 월 실수령액과 목표 금액에 필요한 방문자·판매 건수를 계산합니다. '리커링 시뮬레이터' 탭에서는 구독형 제휴의 12개월 누적 커미션을 볼 수 있습니다."),
+        ("해외 플랫폼 수익의 세금은 어떻게 되나요?",
+         "미국 계열 플랫폼은 W-8BEN을 제출하면 한미 조세조약에 따라 원천징수 10%가 적용되고(미제출 30%, 3년마다 갱신), 국내에서는 전 세계 소득을 5월 종합소득세로 신고합니다. 국내 제휴는 지급 시 3.3%가 원천징수됩니다. 자세한 내용은 세금·정산 가이드에 정리했습니다."),
+    ]
+    faq_html = "".join(
+        f'<details class="faq"><summary>{esc(q)}</summary><p>{esc(a)}</p></details>' for q, a in faqs
+    )
+    faq_json = ",\n".join(
+        '{"@type":"Question","name":%s,"acceptedAnswer":{"@type":"Answer","text":%s}}'
+        % (json_str(q), json_str(a)) for q, a in faqs
+    )
+    ld = f"""<script type="application/ld+json">
+{{"@context":"https://schema.org","@graph":[
+{{"@type":"WebSite","name":"{BRAND}","url":"{SITE_URL}/","inLanguage":"ko","description":"온라인 수익화 플레이북과 국내·글로벌 제휴 채널 데이터베이스"}},
+{{"@type":"Organization","name":"{BRAND}","url":"{SITE_URL}/","logo":"{SITE_URL}/favicon.svg"}},
+{{"@type":"FAQPage","mainEntity":[{faq_json}]}}
+]}}
+</script>"""
+
+    body = f"""<section class="hero">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <p class="eyebrow">VERIFIED SIDE-INCOME &amp; AFFILIATE INTELLIGENCE · {VERIFIED}</p>
+      <h1>유튜브에 돌아다니는 부업이 아니라,<br><span class="hl">사업자처럼 계산하는 수익화 지도.</span></h1>
+      <p class="lead">{len(AFFILIATES)}개 제휴(어필리에이트) 채널의 수수료율·쿠키·최소 지급액·승인 조건을 공개 출처로 검증하고, {len(PLAYBOOKS)}개 실전 플레이북에 마진·세금·실패 지점까지 담았습니다. 숫자로 비교하고, 계산기로 내 트래픽의 실수령액을 확인하세요.</p>
+      <div class="hero-cta">
+        <a class="btn primary" href="affiliates.html">제휴 채널 DB 비교하기</a>
+        <a class="btn ghost" href="calculator.html">수익 계산기 열기</a>
+      </div>
+      <ul class="hero-chips">
+        <li><strong>{len(AFFILIATES)}</strong> 검증 채널</li>
+        <li><strong>{len(PLAYBOOKS)}</strong> 실전 플레이북</li>
+        <li><strong>{len(GUIDES)}</strong> 심층 가이드</li>
+        <li><strong>{zero_count}</strong> 무자본 시작 가능</li>
+      </ul>
+    </div>
+    <aside class="hero-panel" aria-label="이번 주 핵심 수치">
+      <div class="hp-head"><span class="dot"></span> 이번 주 먼저 볼 숫자</div>
+      <div class="hp-row"><span>쿠팡 파트너스</span><strong>기본 3% · 24시간</strong></div>
+      <div class="hp-row"><span>마이리얼트립</span><strong>최대 7% · 7일</strong></div>
+      <div class="hp-row"><span>트립닷컴</span><strong>최대 7% · 최소 $200</strong></div>
+      <div class="hp-row"><span>Writesonic</span><strong>30% 평생 리커링</strong></div>
+      <div class="hp-row"><span>PartnerStack</span><strong>상위 오퍼 20~30%</strong></div>
+      <div class="hp-row"><span>KDP 페이퍼백 $9.99</span><strong>60% − 인쇄비</strong></div>
+      <div class="hp-foot">출처·확인일은 각 채널 카드와 플레이북에 표시</div>
+    </aside>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><p class="eyebrow">START HERE</p><h2>내 조건에서 3분 만에 출발점 찾기</h2></div>
+      <p class="sec-desc">자본·언어·콘텐츠에 따라 먼저 손대야 할 채널이 다릅니다. 아래 경로 중 하나를 고르면 조건에 맞는 채널만 걸러 보여줍니다.</p>
+    </div>
+    <div class="path-grid">
+      <a class="path-card" href="affiliates.html?capital=zero&amp;english=none">
+        <span class="path-tag">A · 무자본·한국어</span>
+        <h3>블로그·SNS가 있다</h3>
+        <p>쿠팡 파트너스 · 네이버 브랜드 커넥트 · 애드픽 · 텐핑부터. 글 1편으로 방문자당 수익을 먼저 측정합니다.</p>
+        <span class="text-link">해당 채널만 보기 →</span>
+      </a>
+      <a class="path-card" href="affiliates.html?category=travel">
+        <span class="path-tag">B · 여행 콘텐츠</span>
+        <h3>여행 기록이 쌓여 있다</h3>
+        <p>마이리얼트립(원화·7일)을 시작으로 트립닷컴·아고다·클룩. 객단가 30만 원의 5%를 계산해 봅니다.</p>
+        <span class="text-link">여행 채널만 보기 →</span>
+      </a>
+      <a class="path-card" href="affiliates.html?category=global&amp;earn=recurring">
+        <span class="path-tag">C · 영어·고단가</span>
+        <h3>B2B·AI 리커링을 노린다</h3>
+        <p>Writesonic 30% 평생, PartnerStack·Impact의 20~30% 리커링. 비교·대안 콘텐츠로 전환을 잡습니다.</p>
+        <span class="text-link">글로벌 리커링만 보기 →</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="section alt">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><p class="eyebrow">EDITOR'S PICKS</p><h2>이번 주 주목할 채널 4</h2></div>
+      <p class="sec-desc">수수료율 하나만 보지 않고, 쿠키·최소 지급액·승인 조건·정산 통화를 함께 봤습니다.</p>
+    </div>
+    <div class="pick-grid">{picks}</div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><p class="eyebrow">PLAYBOOKS</p><h2>실전 수익화 플레이북 {len(PLAYBOOKS)}편</h2></div>
+      <a class="text-link" href="playbooks.html">전체 플레이북 보기 →</a>
+    </div>
+    <div class="pb-mini-grid">{pb_cards}</div>
+  </div>
+</section>
+
+<section class="section alt">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><p class="eyebrow">AFFILIATE DATABASE</p><h2>제휴 채널 DB 미리보기</h2></div>
+      <a class="text-link" href="affiliates.html">필터·검색으로 전체 보기 →</a>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead><tr><th>채널</th><th>수수료율</th><th>쿠키·인정 기간</th><th>최소 지급</th><th>통화</th></tr></thead>
+        <tbody>{tbl_rows}</tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap calc-teaser">
+    <div>
+      <p class="eyebrow">CALCULATOR</p>
+      <h2>같은 방문 10,000명이라도 수익은 16배 차이</h2>
+      <p class="lead">방문 10,000 · 링크 클릭 5% · 구매 전환 3% 기준, 쿠팡 파트너스(객단가 3만 원·3%)는 <strong>13,500원</strong>, 여행 제휴(객단가 30만 원·5%)는 <strong>225,000원</strong>입니다. 내 숫자로 계산해 보세요.</p>
+      <a class="btn primary" href="calculator.html">내 트래픽으로 계산하기</a>
+    </div>
+    <div class="teaser-card">
+      <div class="tc-row"><span>월 방문자</span><b>10,000</b></div>
+      <div class="tc-row"><span>링크 클릭(5%) → 구매(3%)</span><b>15건</b></div>
+      <div class="tc-row"><span>쿠팡 파트너스 · 3만 원 · 3%</span><b>13,500원</b></div>
+      <div class="tc-row hl"><span>여행 제휴 · 30만 원 · 5%</span><b>225,000원</b></div>
+      <p class="tc-note">세금·비용 차감 전 가정 예시</p>
+    </div>
+  </div>
+</section>
+
+<section class="section alt">
+  <div class="wrap">
+    <div class="sec-head"><div><p class="eyebrow">DEEP GUIDES</p><h2>막히는 지점은 가이드로</h2></div><a class="text-link" href="guides.html">전체 가이드 →</a></div>
+    <div class="guide-mini-grid">{guides_mini}</div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="sec-head"><div><p class="eyebrow">METHODOLOGY</p><h2>어떻게 검증했나</h2></div></div>
+    <div class="method-grid">
+      <div class="method-card"><span class="num">01</span><h3>공식 우선</h3><p>플랫폼 공식 약관·고객센터·요금 페이지를 1순위로 보고, 국내외 실무 정리 글은 보완·비교용으로만 씁니다.</p></div>
+      <div class="method-card"><span class="num">02</span><h3>숫자마다 확인일</h3><p>수수료율·쿠키·최소 지급액·승인 조건에 출처 링크와 확인일({VERIFIED})을 붙였습니다.</p></div>
+      <div class="method-card"><span class="num">03</span><h3>추정은 '가정' 표시</h3><p>계산 예시·단위 경제성은 가정임을 명시하고, 수익을 보장하지 않습니다.</p></div>
+      <div class="method-card"><span class="num">04</span><h3>바뀌면 고친다</h3><p>요율·정산 조건 변경은 오류 제보를 받아 재확인 후 수정합니다.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section alt">
+  <div class="wrap narrow">
+    <div class="sec-head"><div><p class="eyebrow">FAQ</p><h2>자주 묻는 질문</h2></div></div>
+    <div class="faq-list">{faq_html}</div>
+  </div>
+</section>
+"""
+    return head(
+        "index",
+        f"{BRAND} — 실전 온라인 수익화 · 제휴 채널 DB · 수익 계산기",
+        f"{len(AFFILIATES)}개 국내·글로벌 제휴(어필리에이트) 채널의 수수료율·쿠키·정산 조건을 공개 출처로 검증하고, {len(PLAYBOOKS)}개 실전 수익화 플레이북과 수익 계산기를 제공합니다.",
+        "",
+        ld,
+    ) + body + footer()
+
+
+def json_str(s):
+    import json
+    return json.dumps(s, ensure_ascii=False)
+
+
+# ─────────────────────────── PLAYBOOKS ───────────────────────────
+def render_playbook(p):
+    numbers = "".join(
+        f"<tr><th>{esc(a)}</th><td><strong>{esc(b)}</strong></td><td>{esc(c)}</td></tr>"
+        for a, b, c in p["numbers"]
+    )
+    steps = "".join(
+        f'<li><h4>{esc(t)}</h4><p>{esc(d)}</p></li>' for t, d in p["steps"]
+    )
+    failures = "".join(f"<li>{esc(x)}</li>" for x in p["failures"])
+    today = "".join(f"<li>{esc(x)}</li>" for x in p["today"])
+    unit_rows = "".join(f"<li>{esc(x)}</li>" for x in p["unit"]["rows"])
+    sources = "".join(
+        f'<a href="{esc(u)}" target="_blank" rel="noopener nofollow">{esc(n)} ↗</a>' for n, u in p["sources"]
+    )
+    structure = "".join(f"<p>{x}</p>" for x in p["structure"])
+    return f"""<article class="playbook" id="pb-{p['id']}">
+  <header class="pb-head">
+    <div class="pb-kicker"><span class="num">{p['no']:02d}</span><span class="pill">{esc(p['category'])}</span></div>
+    <h2>{esc(p['title'])}</h2>
+    <p class="pb-tagline">{esc(p['tagline'])}</p>
+    <dl class="pb-meta">
+      <div><dt>시작 자본</dt><dd>{esc(p['meta']['capital'])}</dd></div>
+      <div><dt>첫 수익까지</dt><dd>{esc(p['meta']['first'])}</dd></div>
+      <div><dt>난이도</dt><dd>{esc(p['meta']['difficulty'])}</dd></div>
+      <div><dt>핵심 리스크</dt><dd>{esc(p['meta']['risk'])}</dd></div>
+    </dl>
+  </header>
+  <details class="pb-body" open>
+    <summary>플레이북 펼치기 / 접기</summary>
+    <div class="pb-inner">
+      <div class="pb-intro">{p['summary']}</div>
+      <section class="pb-sec"><h3>구조 — 돈은 어디서 나오는가</h3>{structure}</section>
+      <section class="pb-sec"><h3>핵심 수치</h3>
+        <div class="table-wrap"><table class="data-table compact"><thead><tr><th>항목</th><th>값</th><th>비고</th></tr></thead><tbody>{numbers}</tbody></table></div>
+      </section>
+      <section class="pb-sec"><h3>실전 설계도</h3><ol class="step-list">{steps}</ol></section>
+      <section class="pb-sec"><h3>{esc(p['unit']['title'])}</h3>
+        <div class="unit-box"><ul>{unit_rows}</ul><p class="note">{esc(p['unit']['note'])}</p></div>
+      </section>
+      <div class="pb-two">
+        <section class="pb-sec"><h3>실패 지점</h3><ul class="warn-list">{failures}</ul></section>
+        <section class="pb-sec"><h3>오늘 바로 할 일</h3><ul class="check-list">{today}</ul></section>
+      </div>
+      <div class="pb-two">
+        <section class="pb-sec"><h3>세무·정산</h3><p>{esc(p['tax'])}</p></section>
+        <section class="pb-sec"><h3>자동화 범위</h3><p>{esc(p['automation'])}</p></section>
+      </div>
+      <section class="pb-sec pb-sources"><h3>출처</h3><div class="source-links">{sources}</div></section>
+    </div>
+  </details>
+</article>
+"""
+
+
+def build_playbooks():
+    toc = "".join(
+        f'<a href="#pb-{p["id"]}"><span>{p["no"]:02d}</span>{esc(p["title"].split(" — ")[0])}</a>' for p in PLAYBOOKS
+    )
+    arts = "".join(render_playbook(p) for p in PLAYBOOKS)
+    ld = f"""<script type="application/ld+json">
+{{"@context":"https://schema.org","@type":"CollectionPage","name":"실전 수익화 플레이북","inLanguage":"ko","url":"{SITE_URL}/playbooks.html","hasPart":[{{"@type":"ItemList","numberOfItems":{len(PLAYBOOKS)},"itemListElement":[{",".join('{"@type":"ListItem","position":%d,"name":%s,"url":"%s/playbooks.html#pb-%s"}' % (p['no'], json_str(p['title']), SITE_URL, p['id']) for p in PLAYBOOKS)}]}}]}}
+</script>"""
+    body = page_hero(
+        "PLAYBOOKS",
+        "실전 수익화 플레이북 13편",
+        "단순 나열을 거부합니다. 각 플레이북은 <strong>구조 → 핵심 수치 → 설계도 → 단위 경제성 → 실패 지점 → 세무·정산 → 자동화 범위 → 오늘 할 일 → 출처</strong> 순서로, 실제 사업자 수준의 판단 근거를 담았습니다.",
+        f'<div class="toc" aria-label="플레이북 목차">{toc}</div>',
+    ) + f"""<section class="section tight"><div class="wrap">
+  <div class="pb-toolbar"><span class="muted">{len(PLAYBOOKS)}편 · 모든 수치는 확인일 {VERIFIED} 기준</span><button class="btn small ghost" id="toggleAllPb" type="button">모두 접기 / 펼치기</button></div>
+  {arts}
+</div></section>
+"""
+    return head(
+        "playbooks",
+        f"실전 수익화 플레이북 {len(PLAYBOOKS)}편 — KDP·스톡·AI 리커링·플리핑·CTA | {BRAND}",
+        "KDP 틈새 출판, 스톡·디자인 에셋, AI 툴 리커링 제휴, B2B SaaS, 디지털 템플릿, 플리핑, 자동화 파이프라인 등 13개 수익화 모델의 마진·세금·실패 지점을 정리한 실전 플레이북.",
+        "playbooks.html",
+        ld,
+    ) + body + footer()
+
+
+# ─────────────────────────── AFFILIATES ───────────────────────────
+MIN_KRW = {
+    "coupang-partners": 10000, "naver-brand-connect": 0, "naver-adpost": 50000, "aliexpress-portals": 23000,
+    "temu-affiliate": 20000, "adminplus": 0, "tenping": 5000, "adpick": 50000, "linkprice": 20000,
+    "trip-com": 280000, "myrealtrip": 100000, "agoda": 280000, "booking-com": 140000, "klook": 210000,
+    "partnerstack": 7000, "impact-com": 0, "cj-affiliate": 70000, "amazon-associates": 14000,
+    "clickbank": 14000, "lemon-squeezy": 0, "writesonic": 35000, "jasper": 35000, "synthesia": 45000,
+    "elevenlabs": 0, "semrush": 0, "hubspot": 0, "shopify-affiliate": 0, "surfer-seo": 0, "google-adsense": 0,
+}
+
+
+def render_aff_card(a):
+    min_krw = MIN_KRW.get(a["id"], 0)
+    prose = "".join(f"<li>{esc(x)}</li>" for x in a["pros"])
+    cons = "".join(f"<li>{esc(x)}</li>" for x in a["cons"])
+    notes = "".join(f"<li>{esc(x)}</li>" for x in a["notes"])
+    src2 = f' · <a href="{esc(a["source_url2"])}" target="_blank" rel="noopener nofollow">보조 출처 ↗</a>' if a.get("source_url2") else ""
+    detail = f"""<div class="aff-detail" hidden>
+  <p class="aff-quick">{esc(a['rate_note'])}</p>
+  <dl class="detail-dl">
+    <div><dt>수수료율</dt><dd>{esc(a['rate_display'])}</dd></div>
+    <div><dt>쿠키·인정 기간</dt><dd>{esc(a['cookie_display'])}</dd></div>
+    <div><dt>정산 주기</dt><dd>{esc(a['payout_cycle'])}</dd></div>
+    <div><dt>최소 지급액</dt><dd>{esc(a['min_payout'])}</dd></div>
+    <div><dt>정산 통화</dt><dd>{esc(a['currency'])}</dd></div>
+    <div><dt>초기 자본</dt><dd>{esc(CAPITAL_LABEL[a['capital']])} — {esc(a['capital_note'])}</dd></div>
+    <div><dt>영어 필요</dt><dd>{esc(ENGLISH_LABEL[a['english']])}</dd></div>
+    <div><dt>심사 난이도</dt><dd>{esc(DIFFICULTY_LABEL[a['difficulty']])}</dd></div>
+    <div><dt>수익 형태</dt><dd>{esc(EARN_LABEL[a['earn_type']])}</dd></div>
+    <div><dt>유형</dt><dd>{esc(a['type'])}</dd></div>
+  </dl>
+  <h4>승인·가입 조건</h4><p>{esc(a['approval'])}</p>
+  <div class="two-col"><div><h4>장점</h4><ul class="pro-list">{prose}</ul></div><div><h4>주의사항</h4><ul class="con-list">{cons}</ul></div></div>
+  <h4>운영 메모</h4><ul class="note-list">{notes}</ul>
+  <p class="aff-source">출처: <a href="{esc(a['source_url'])}" target="_blank" rel="noopener nofollow">{esc(a['source_name'])} ↗</a>{src2}<br>확인일 {esc(a['verified'])} · 조건은 변경될 수 있으니 신청 전 공식 공지 확인</p>
+</div>"""
+    return f"""<article class="aff-card" id="aff-{a['id']}" data-category="{a['category']}" data-capital="{a['capital']}" data-english="{a['english']}" data-difficulty="{a['difficulty']}" data-currency="{a['currency']}" data-earn="{a['earn_type']}" data-rate="{a['rate_num']}" data-cookie="{a['cookie_days']}" data-min="{min_krw}" data-name="{esc(a['name'])}">
+  <div class="aff-top">
+    <span class="pill">{esc(CATEGORY_LABEL[a['category']])}</span>
+    <span class="badges">{badge(DIFFICULTY_LABEL[a['difficulty']], 'diff-' + a['difficulty'])}{badge(EARN_LABEL[a['earn_type']], 'earn-' + a['earn_type'])}</span>
+  </div>
+  <h3>{esc(a['name'])}</h3>
+  <p class="aff-provider">{esc(a['provider'])} · {esc(a['type'])}</p>
+  <p class="aff-rate">{esc(a['rate_display'])}</p>
+  <dl class="aff-facts">
+    <div><dt>쿠키</dt><dd>{esc(a['cookie_display'])}</dd></div>
+    <div><dt>최소 지급</dt><dd>{esc(a['min_payout'])}</dd></div>
+    <div><dt>통화</dt><dd>{esc(a['currency'])}</dd></div>
+    <div><dt>영어</dt><dd>{esc(ENGLISH_LABEL[a['english']])}</dd></div>
+    <div><dt>자본</dt><dd>{esc(CAPITAL_LABEL[a['capital']])}</dd></div>
+  </dl>
+  <button class="btn small primary aff-open" type="button" data-target="aff-{a['id']}">상세 조건 보기</button>
+  {detail}
+</article>
+"""
+
+
+def build_affiliates():
+    cards = "".join(render_aff_card(a) for a in AFFILIATES)
+    # select 옵션
+    def opts(d):
+        return "".join(f'<option value="{k}">{v}</option>' for k, v in d.items())
+    cat_opts = opts(CATEGORY_LABEL)
+    cap_opts = opts(CAPITAL_LABEL)
+    eng_opts = opts(ENGLISH_LABEL)
+    diff_opts = opts(DIFFICULTY_LABEL)
+    earn_opts = opts(EARN_LABEL)
+    body = page_hero(
+        "AFFILIATE DATABASE",
+        "국내·글로벌 제휴 채널 DB",
+        f"<strong>{len(AFFILIATES)}개 채널</strong>의 수수료율, 쿠키 기간, 최소 정산액, 승인 조건, 장단점을 <strong>공개 출처 확인일 {VERIFIED}</strong> 기준으로 정리했습니다. 초기자본·영어 필요 여부·심사 난이도·통화·수익 형태로 즉시 걸러 보세요.",
+    ) + f"""<section class="section tight"><div class="wrap">
+  <form class="filter-panel" id="affFilters" onsubmit="return false" aria-label="제휴 채널 필터">
+    <div class="filter-search">
+      <label for="affSearch">검색</label>
+      <input id="affSearch" type="search" placeholder="예: 쿠팡, 여행, 리커링, $200, 쿠키 30일" autocomplete="off">
+    </div>
+    <div class="filter-grid">
+      <div><label for="fCategory">분야</label><select id="fCategory"><option value="">전체</option>{cat_opts}</select></div>
+      <div><label for="fCapital">초기 자본</label><select id="fCapital"><option value="">전체</option>{cap_opts}</select></div>
+      <div><label for="fEnglish">영어 필요</label><select id="fEnglish"><option value="">전체</option>{eng_opts}</select></div>
+      <div><label for="fDifficulty">심사 난이도</label><select id="fDifficulty"><option value="">전체</option>{diff_opts}</select></div>
+      <div><label for="fCurrency">정산 통화</label><select id="fCurrency"><option value="">전체</option><option value="KRW">KRW</option><option value="USD">USD</option><option value="USD/KRW">USD/KRW</option></select></div>
+      <div><label for="fEarn">수익 형태</label><select id="fEarn"><option value="">전체</option>{earn_opts}</select></div>
+      <div><label for="fSort">정렬</label><select id="fSort">
+        <option value="default">기본(편집 추천)</option>
+        <option value="rate">수수료율 높은 순</option>
+        <option value="cookie">쿠키 긴 순</option>
+        <option value="min">최소 지급액 낮은 순</option>
+        <option value="name">이름 가나다순</option>
+      </select></div>
+    </div>
+    <div class="filter-foot"><span id="affCount" class="muted">총 {len(AFFILIATES)}개</span><button type="reset" class="btn small ghost" id="affReset">필터 초기화</button></div>
+  </form>
+  <div class="aff-grid" id="affGrid">{cards}</div>
+  <p class="empty-note" id="affEmpty" hidden>조건에 맞는 채널이 없습니다. 필터를 줄여 보세요.</p>
+</div></section>
+<dialog class="drawer" id="affDrawer" aria-labelledby="drawerTitle">
+  <div class="drawer-head"><div><p class="eyebrow" id="drawerEyebrow">제휴 채널 상세</p><h3 id="drawerTitle">채널</h3></div><button class="drawer-close" type="button" id="drawerClose" aria-label="닫기">✕</button></div>
+  <div class="drawer-body" id="drawerBody"></div>
+</dialog>
+"""
+    return head(
+        "affiliates",
+        f"제휴(어필리에이트) 채널 DB {len(AFFILIATES)}개 — 수수료율·쿠키·정산 비교 | {BRAND}",
+        "쿠팡 파트너스, 네이버 브랜드 커넥트, 알리익스프레스, 테무, 어드민플러스, 텐핑, 애드픽, 트립닷컴, 마이리얼트립, 아고다, 부킹닷컴, 클룩, PartnerStack, Impact, CJ, Amazon, ClickBank, AI 툴까지 수수료율·쿠키·최소 지급액을 비교합니다.",
+        "affiliates.html",
+    ) + body + footer()
+
+
+# ─────────────────────────── CALCULATOR ───────────────────────────
+def build_calculator():
+    body = page_hero(
+        "CALCULATOR",
+        "수익·마진 계산기 &amp; 리커링 시뮬레이터",
+        "목표 월 실수령액, 예상 트래픽·전환율, 객단가·수수료율, 플랫폼 비용·출금 수수료·세율을 넣으면 <strong>예상 실수령액과 필요 트래픽</strong>을 계산합니다. 구독형 제휴는 12개월 누적 커미션을 시뮬레이션합니다.",
+    ) + """<section class="section tight"><div class="wrap">
+  <div class="calc-tabs" role="tablist" aria-label="계산기 모드">
+    <button class="calc-tab active" role="tab" aria-selected="true" data-tab="tab-traffic" id="tabBtnTraffic" type="button">① 제휴 수익 계산기</button>
+    <button class="calc-tab" role="tab" aria-selected="false" data-tab="tab-recurring" id="tabBtnRecurring" type="button">② 리커링 시뮬레이터</button>
+  </div>
+
+  <div class="calc-panel active" id="tab-traffic" role="tabpanel" aria-labelledby="tabBtnTraffic">
+    <div class="preset-row" aria-label="프리셋">
+      <span class="muted">프리셋:</span>
+      <button type="button" class="chip-btn" data-preset="coupang">쿠팡 파트너스</button>
+      <button type="button" class="chip-btn" data-preset="myrealtrip">마이리얼트립</button>
+      <button type="button" class="chip-btn" data-preset="trip">트립닷컴</button>
+      <button type="button" class="chip-btn" data-preset="agoda">아고다</button>
+      <button type="button" class="chip-btn" data-preset="adsense">애드센스(트래픽형)</button>
+    </div>
+    <div class="calc-grid">
+      <div class="calc-inputs">
+        <h3>입력</h3>
+        <div class="field"><label for="inAov">평균 객단가 (원)</label><input id="inAov" type="number" min="0" step="100" value="30000"></div>
+        <div class="field"><label for="inRate">수수료율 (%)</label><input id="inRate" type="number" min="0" max="100" step="0.1" value="3"></div>
+        <div class="field"><label for="inVisitors">월 방문자 수</label><input id="inVisitors" type="number" min="0" step="100" value="10000"></div>
+        <div class="field"><label for="inCtr">링크 클릭률 (%) — 방문자 대비</label><input id="inCtr" type="number" min="0" max="100" step="0.1" value="5"></div>
+        <div class="field"><label for="inCvr">구매 전환율 (%) — 클릭 대비</label><input id="inCvr" type="number" min="0" max="100" step="0.1" value="3"></div>
+        <div class="field"><label for="inCancel">취소·반품률 (%)</label><input id="inCancel" type="number" min="0" max="100" step="0.1" value="5"></div>
+        <div class="field"><label for="inCost">월 플랫폼·툴 비용 (원)</label><input id="inCost" type="number" min="0" step="1000" value="0"></div>
+        <div class="field"><label for="inWithdraw">출금·환전 수수료 (%)</label><input id="inWithdraw" type="number" min="0" max="100" step="0.1" value="0"></div>
+        <div class="field"><label for="inTax">예상 세율 (%)</label><input id="inTax" type="number" min="0" max="100" step="0.1" value="3.3"></div>
+        <div class="field"><label for="inGoal">목표 월 실수령액 (원)</label><input id="inGoal" type="number" min="0" step="10000" value="1000000"></div>
+        <p class="calc-hint">‘애드센스(트래픽형)’ 프리셋은 광고형 계산으로 전환합니다. 객단가 자리에 <strong>페이지 RPM ÷ 1,000</strong>(예: RPM 4,000원 → 4원)을 넣고 수수료율·클릭률·전환율을 100%로 두면 방문자 수 × RPM ÷ 1,000이 계산됩니다.</p>
+      </div>
+      <div class="calc-outputs" aria-live="polite">
+        <h3>결과</h3>
+        <div class="result-hero"><span>예상 월 실수령액</span><strong id="outNet">0원</strong><small id="outNetNote"></small></div>
+        <div class="kpi-grid">
+          <div class="kpi"><span>월 클릭 수</span><b id="outClicks">0</b></div>
+          <div class="kpi"><span>월 구매 건수</span><b id="outSales">0</b></div>
+          <div class="kpi"><span>세전 수수료 수입</span><b id="outGross">0원</b></div>
+          <div class="kpi"><span>플랫폼·툴 비용</span><b id="outCost">0원</b></div>
+          <div class="kpi"><span>출금·환전 차감</span><b id="outWithdraw">0원</b></div>
+          <div class="kpi"><span>세금 차감</span><b id="outTax">0원</b></div>
+          <div class="kpi wide"><span>목표 달성에 필요한 월 방문자</span><b id="outNeedVisitors">—</b></div>
+          <div class="kpi wide"><span>필요 클릭 · 필요 판매 건</span><b id="outNeedDetail">—</b></div>
+          <div class="kpi wide"><span>연간 환산 실수령</span><b id="outAnnual">—</b></div>
+        </div>
+        <div class="result-bars" id="resultBars" aria-hidden="true"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="calc-panel" id="tab-recurring" role="tabpanel" aria-labelledby="tabBtnRecurring" hidden>
+    <div class="preset-row" aria-label="프리셋">
+      <span class="muted">프리셋:</span>
+      <button type="button" class="chip-btn" data-rpreset="writesonic">Writesonic 30% 평생</button>
+      <button type="button" class="chip-btn" data-rpreset="synthesia">Synthesia 20%·12개월</button>
+      <button type="button" class="chip-btn" data-rpreset="lemonsqueezy">Lemon Squeezy 30% 평생</button>
+    </div>
+    <div class="calc-grid">
+      <div class="calc-inputs">
+        <h3>입력</h3>
+        <div class="field"><label for="inNewCust">월 신규 유료 고객 수</label><input id="inNewCust" type="number" min="0" step="1" value="5"></div>
+        <div class="field"><label for="inSubPrice">월 구독료 (원)</label><input id="inSubPrice" type="number" min="0" step="100" value="27000"></div>
+        <div class="field"><label for="inComm">커미션율 (%)</label><input id="inComm" type="number" min="0" max="100" step="0.1" value="30"></div>
+        <div class="field"><label for="inChurn">월 이탈률 (%)</label><input id="inChurn" type="number" min="0" max="100" step="0.1" value="5"></div>
+        <div class="field"><label for="inLimit">커미션 기간 (개월, 0=평생)</label><input id="inLimit" type="number" min="0" step="1" value="0"></div>
+        <div class="field"><label for="inRWithdraw">출금·환전 수수료 (%)</label><input id="inRWithdraw" type="number" min="0" max="100" step="0.1" value="1.5"></div>
+        <div class="field"><label for="inRTax">예상 세율 (%)</label><input id="inRTax" type="number" min="0" max="100" step="0.1" value="3.3"></div>
+        <p class="calc-hint">월 이탈률이 0이면 '평생 유지'로 계산합니다. 커미션 기간이 12개월이면 고객별 12개월까지만 지급합니다.</p>
+      </div>
+      <div class="calc-outputs" aria-live="polite">
+        <h3>12개월 시뮬레이션</h3>
+        <div class="result-hero"><span>12개월 누적 실수령 (환산)</span><strong id="outR12">0원</strong><small id="outRNote"></small></div>
+        <div class="kpi-grid">
+          <div class="kpi"><span>12개월째 월 커미션(세전)</span><b id="outRMonth12">0원</b></div>
+          <div class="kpi"><span>12개월째 유지 고객</span><b id="outRActive12">0명</b></div>
+          <div class="kpi"><span>안정 상태 고객 수</span><b id="outRSteady">0명</b></div>
+          <div class="kpi"><span>안정 상태 월 실수령</span><b id="outRSteadyNet">0원</b></div>
+        </div>
+        <div class="rchart" id="rChart" role="img" aria-label="월별 커미션 막대 그래프"></div>
+        <div class="table-wrap"><table class="data-table compact" id="rTable"><thead><tr><th>월</th><th>유지 고객</th><th>세전 커미션</th><th>실수령(세후)</th></tr></thead><tbody></tbody></table></div>
+      </div>
+    </div>
+  </div>
+  <p class="calc-disclaimer">이 계산기는 가정치 기반 참고 도구입니다. 실제 수익은 전환율·취소율·플랫폼 정책·환율에 따라 달라지며 수익을 보장하지 않습니다.</p>
+</div></section>
+"""
+    ld = f"""<script type="application/ld+json">
+{{"@context":"https://schema.org","@type":"WebApplication","name":"제휴 수익·마진 계산기","url":"{SITE_URL}/calculator.html","applicationCategory":"FinanceApplication","operatingSystem":"Web","inLanguage":"ko","isAccessibleForFree":true}}
+</script>"""
+    return head(
+        "calculator",
+        f"제휴 수익·마진 계산기 — 필요 트래픽·실수령액 계산 | {BRAND}",
+        "목표 월수익, 방문자 수, 클릭률, 전환율, 객단가, 수수료율, 플랫폼 비용, 출금·환전 수수료, 세율을 입력해 예상 실수령액과 필요한 트래픽을 계산하는 무료 도구. 리커링 제휴 12개월 시뮬레이터 포함.",
+        "calculator.html",
+        ld,
+    ) + body + footer()
+
+
+# ─────────────────────────── GUIDES ───────────────────────────
+def render_guide(g):
+    secs = ""
+    for s in g["sections"]:
+        inner = f"<h3>{esc(s['h'])}</h3>"
+        for para in s.get("p", []):
+            inner += f"<p>{para}</p>"
+        if s.get("table"):
+            t = s["table"]
+            head_row = "".join(f"<th>{esc(h)}</th>" for h in t["head"])
+            rows = "".join("<tr>" + "".join(f"<td>{esc(c)}</td>" for c in r) + "</tr>" for r in t["rows"])
+            inner += f'<div class="table-wrap"><table class="data-table compact"><thead><tr>{head_row}</tr></thead><tbody>{rows}</tbody></table></div>'
+        if s.get("list"):
+            inner += "<ul class=\"check-list\">" + "".join(f"<li>{esc(x)}</li>" for x in s["list"]) + "</ul>"
+        if s.get("note"):
+            inner += f'<p class="note">{esc(s["note"])}</p>'
+        secs += f'<section class="guide-sec">{inner}</section>'
+    srcs = "".join(f'<a href="{esc(u)}" target="_blank" rel="noopener nofollow">{esc(n)} ↗</a>' for n, u in g["sources"])
+    return f"""<article class="guide" id="g-{g['id']}">
+  <h2>{esc(g['title'])}</h2>
+  <p class="guide-lead">{esc(g['lead'])}</p>
+  {secs}
+  <div class="source-links">출처: {srcs}</div>
+</article>
+"""
+
+
+def build_guides():
+    toc = "".join(f'<a href="#g-{g["id"]}">{esc(g["title"].split(" — ")[0])}</a>' for g in GUIDES)
+    arts = "".join(render_guide(g) for g in GUIDES)
+    body = page_hero(
+        "DEEP GUIDES",
+        "심층 가이드 — 세금·고지·승인·자동화",
+        "제휴 수익의 실수령액을 깎는 것은 수수료율이 아니라 세금·환전·고지·승인 관문입니다. 실제 신청과 정산에서 막히는 다섯 주제를 공식 자료 기준으로 정리했습니다.",
+        f'<div class="toc" aria-label="가이드 목차">{toc}</div>',
+    ) + f"""<section class="section tight"><div class="wrap narrow">{arts}</div></section>
+"""
+    return head(
+        "guides",
+        f"심층 가이드 — W-8BEN·3.3% 세금, 대가성 표시, 애드센스 승인, 심사 병목, 자동화 | {BRAND}",
+        "해외 제휴 수익 W-8BEN 10%·국내 3.3%·종합소득세, Payoneer·Wise 수수료 비교, 플랫폼별 대가성 문구, 애드센스 승인 체크리스트, 계정 심사 병목 지도, 자동화 스택 비용을 정리했습니다.",
+        "guides.html",
+    ) + body + footer()
+
+
+# ─────────────────────────── POLICY PAGES ───────────────────────────
+def simple_page(page_id, slug, eyebrow, title, desc, html_body, ld_type="WebPage"):
+    ld = f"""<script type="application/ld+json">
+{{"@context":"https://schema.org","@type":"{ld_type}","name":{json_str(title)},"url":"{SITE_URL}/{slug}","inLanguage":"ko","description":{json_str(desc)}}}
+</script>"""
+    body = page_hero(eyebrow, title, "") + f'<section class="section tight"><div class="wrap narrow prose">{html_body}</div></section>'
+    return head(page_id, f"{title} | {BRAND}", desc, slug, ld) + body + footer()
+
+
+def build_about():
+    h = f"""<p class="updated">최종 업데이트: {VERIFIED}</p>
+<p><strong>{BRAND}</strong>는 온라인 수익화와 제휴(어필리에이트) 마케팅을 '유튜브식 요약'이 아니라 실제 사업자가 판단에 쓰는 숫자 — 수수료율, 쿠키 기간, 최소 지급액, 승인 조건, 세금·환전 비용 — 으로 정리하는 독립 리서치 미디어입니다.</p>
+<h2>무엇을 다루나</h2>
+<ul>
+<li><strong>실전 플레이북 {len(PLAYBOOKS)}편</strong>: KDP 틈새 출판, 스톡·디자인 에셋, AI 툴 리커링, B2B SaaS 제휴, 디지털 템플릿, 플리핑, 자동화 파이프라인, 유튜브 쇼핑, 국내 CPA·위탁판매, 여행 OTA, 애드센스, 리드젠 CPA, 지식 상품 직판.</li>
+<li><strong>제휴 채널 DB {len(AFFILIATES)}개</strong>: 국내 커머스·CPA, 여행·숙박, 글로벌 SaaS·AI, 트래픽 광고. 조건별 필터와 상세 드로어 제공.</li>
+<li><strong>수익·마진 계산기</strong>: 방문자·전환율·객단가·수수료율·비용·세율로 실수령액과 필요 트래픽을 계산, 구독형 제휴 12개월 시뮬레이션.</li>
+<li><strong>심층 가이드 {len(GUIDES)}편</strong>: 세금·정산, 대가성 표시, 애드센스 승인, 심사 병목, 자동화 스택.</li>
+</ul>
+<h2>편집 원칙</h2>
+<ol>
+<li><strong>공식 우선</strong>: 플랫폼 공식 약관·고객센터·요금 페이지를 1순위로 확인하고, 실무 정리 글은 보완·비교에만 사용합니다.</li>
+<li><strong>확인일과 출처 표시</strong>: 모든 채널 카드와 플레이북에 출처 링크와 확인일({VERIFIED})을 표시합니다.</li>
+<li><strong>추정과 사실 구분</strong>: 계산 예시·단위 경제성은 '가정'이라고 명시합니다. 수익을 보장하지 않습니다.</li>
+<li><strong>대가성 표시</strong>: 이 사이트의 글에는 제휴 링크가 포함될 수 있으며, 그 경우 글 상단에 경제적 이해관계를 표시합니다.</li>
+<li><strong>정정</strong>: 조건이 바뀌었거나 오류가 발견되면 확인 후 빠르게 수정하고, 수정 내역을 남깁니다.</li>
+</ol>
+<h2>운영 정보</h2>
+<p>운영: {BRAND} 편집팀 · 문의·오류 제보: <a href="contact.html">문의 페이지</a> · 공개 저장소: <a href="{REPO_URL}" target="_blank" rel="noopener">{REPO_URL.replace('https://', '')}</a></p>
+<p class="note">본 사이트는 특정 플랫폼의 공식 사이트가 아니며, 투자·법률·세무 자문을 제공하지 않습니다.</p>"""
+    return simple_page("about", "about.html", "ABOUT", "소개·편집 원칙", f"{BRAND} 소개: 온라인 수익화 플레이북과 제휴 채널 DB를 공개 출처로 검증해 정리하는 리서치 미디어, 편집 원칙 안내.", h, "AboutPage")
+
+
+def build_privacy():
+    h = f"""<p class="updated">최종 업데이트: {VERIFIED}</p>
+<p>{BRAND}(이하 "사이트")는 이용자의 개인정보를 소중히 다루며, 아래와 같이 개인정보 처리방침을 안내합니다. 이 사이트는 정적(HTML/CSS/JS) 웹사이트로, 회원가입·로그인 기능이 없으며 운영자가 직접 이름·전화번호 등 개인정보를 수집하는 양식을 운영하지 않습니다.</p>
+<h2>1. 수집하는 정보</h2>
+<ul>
+<li>운영자는 이용자의 이름·전화번호·주민등록번호 등 개인을 식별하는 정보를 수집하지 않습니다.</li>
+<li>문의를 위해 이메일이나 공개 저장소 이슈를 이용하는 경우, 이용자가 자발적으로 제공한 내용(이메일 주소·메시지)만 처리합니다.</li>
+<li>호스팅 사업자(GitHub Pages)와 브라우저는 접속 로그·IP 주소 등 기술 정보를 자동으로 기록할 수 있습니다.</li>
+</ul>
+<h2>2. 쿠키와 광고(Google AdSense)</h2>
+<ul>
+<li>이 사이트는 Google AdSense 등 제3자 광고 서비스를 게재할 수 있습니다.</li>
+<li>Google을 포함한 제3자 광고 사업자는 쿠키를 사용하여 이용자가 이전에 방문한 사이트에 기반한 광고를 게재할 수 있습니다.</li>
+<li>Google은 광고 쿠키를 통해 광고를 게재할 수 있으며, 이용자는 <a href="https://myadcenter.google.com/" target="_blank" rel="noopener nofollow">Google 광고 설정</a>에서 맞춤 광고를 비활성화할 수 있습니다. 제3자 광고 사업자의 쿠키는 <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener nofollow">aboutads.info</a>에서 거부할 수 있습니다.</li>
+<li>브라우저 설정에서 쿠키를 차단할 수 있으나, 일부 기능이 제한될 수 있습니다.</li>
+</ul>
+<h2>3. 제휴 링크</h2>
+<ul>
+<li>이 사이트의 글에는 쿠팡 파트너스·네이버 브랜드 커넥트·여행 OTA·해외 제휴 프로그램 등의 제휴 링크가 포함될 수 있습니다.</li>
+<li>이용자가 제휴 링크를 통해 제3자 사이트에서 상품을 구매·예약하면, 사이트 운영자가 일정 수수료를 받을 수 있습니다. 이는 이용자가 지불하는 가격에 영향을 주지 않습니다.</li>
+<li>제3자 사이트의 개인정보 처리은 해당 사업자의 방침을 따릅니다.</li>
+</ul>
+<h2>4. 정보의 이용·보관·파기</h2>
+<ul>
+<li>문의 메시지는 답변 후 지체 없이 파기합니다.</li>
+<li>운영자는 이용자의 개인정보를 제3자에게 판매하지 않습니다.</li>
+</ul>
+<h2>5. 이용자의 권리</h2>
+<p>이용자는 언제든지 문의 채널을 통해 자신이 제공한 정보의 열람·정정·삭제를 요청할 수 있습니다.</p>
+<h2>6. 문의</h2>
+<p>개인정보 관련 문의는 <a href="contact.html">문의 페이지</a>를 참고해 주세요.</p>
+<p class="note">이 방침은 법령·서비스 변경에 따라 개정될 수 있으며, 개정 시 이 페이지에 최종 업데이트 일자를 표시합니다.</p>"""
+    return simple_page("privacy", "privacy.html", "PRIVACY", "개인정보처리방침",
+                       f"{BRAND} 개인정보처리방침: 수집 정보, 쿠키·Google AdSense 광고 쿠키, 제휴 링크, 정보 이용·파기, 이용자 권리 안내.", h, "PrivacyPolicy")
+
+
+def build_contact():
+    h = f"""<p class="updated">최종 업데이트: {VERIFIED}</p>
+<p>사이트 내용에 대한 오류 제보, 수정 요청, 제안은 아래 공개 저장소의 이슈(Issues)로 남겨 주세요. 운영자가 확인 후 답변·수정합니다.</p>
+<div class="contact-box">
+<h2>문의·오류 제보 채널</h2>
+<p><strong>공개 이슈 트래커</strong>: <a href="{REPO_URL}/issues" target="_blank" rel="noopener">{REPO_URL.replace('https://', '')}/issues</a></p>
+<p class="muted">이슈 등록 시 사이트 주소·페이지명·틀린 내용·확인한 공식 출처를 함께 적어 주시면 빠르게 처리할 수 있습니다.</p>
+</div>
+<h2>응답 안내</h2>
+<ul>
+<li>영업일 기준 2~5일 이내 확인을 목표로 합니다.</li>
+<li>수수료율·정산 조건 변경 제보는 원문 출처를 확인한 뒤 반영합니다.</li>
+<li>플랫폼 가입·승인·정산에 대한 개별 대행이나 세무·법률 상담은 제공하지 않습니다.</li>
+</ul>
+<h2>자주 있는 문의</h2>
+<ul>
+<li><strong>광고·제휴 문의</strong>: 이 사이트의 운영 정책상 유료 광고 글은 게재하지 않습니다.</li>
+<li><strong>정보 수정 요청</strong>: 변경된 공식 공지 링크를 이슈에 남겨 주세요.</li>
+</ul>"""
+    return simple_page("contact", "contact.html", "CONTACT", "문의·오류 제보",
+                       f"{BRAND} 문의 및 오류 제보 안내: 공개 이슈 트래커, 응답 시간, 자주 있는 문의.", h, "ContactPage")
+
+
+def build_disclaimer():
+    h = f"""<p class="updated">최종 업데이트: {VERIFIED}</p>
+<h2>1. 정보 제공 목적</h2>
+<p>이 사이트의 모든 콘텐츠는 온라인 수익화·제휴 마케팅에 대한 <strong>일반 정보 제공</strong>을 목적으로 하며, 투자·법률·세무·회계 자문이 아닙니다. 수익화 방법을 실행할지의 판단과 그 결과에 대한 책임은 이용자 본인에게 있습니다.</p>
+<h2>2. 수익 미보장</h2>
+<p>플레이북과 계산기에 표시된 금액·수수료·전환율·단위 경제성은 공개 자료 또는 <strong>가정에 기반한 계산 예시</strong>이며, 어떤 경우에도 실제 수익을 보장하지 않습니다. 같은 방법을 써도 콘텐츠·트래픽·플랫폼 정책·시장 상황에 따라 결과는 크게 달라집니다.</p>
+<h2>3. 제휴 링크 고지</h2>
+<p>이 사이트에는 제휴(어필리에이트) 프로그램의 링크가 포함될 수 있습니다. 이용자가 해당 링크를 통해 상품·서비스를 구매하거나 가입하면 사이트 운영자가 일정 수수료를 받을 수 있으며, 이용자가 지불하는 가격에는 영향이 없습니다. 제휴 관계는 콘텐츠의 방향(비교·주의사항 포함)에 영향을 주지 않도록 편집합니다.</p>
+<h2>4. 정보의 정확성과 변경</h2>
+<p>수수료율, 쿠키 기간, 최소 지급액, 승인 조건 등은 각 플랫폼이 수시로 변경합니다. 모든 수치는 확인일({VERIFIED}) 기준이며, 이용자가 실제로 가입·운영하기 전에 <strong>각 플랫폼의 공식 공지·약관</strong>을 반드시 확인해야 합니다. 운영자는 정보의 오류·지연으로 발생한 손해에 대해 책임을 지지 않습니다.</p>
+<h2>5. 외부 링크</h2>
+<p>사이트에서 연결하는 외부 사이트의 콘텐츠·개인정보 처리·거래 조건은 해당 사업자가 책임집니다.</p>
+<h2>6. 세금·법률</h2>
+<p>종합소득세, 부가가치세, 원천징수, 표시광고 등에 관한 내용은 일반적인 안내이며 개별 상황에 따라 달라집니다. 실제 신고·의사결정 전에는 세무사·변호사 등 전문가와 상담하세요.</p>"""
+    return simple_page("disclaimer", "disclaimer.html", "DISCLAIMER", "면책·제휴 고지",
+                       f"{BRAND} 면책 및 제휴 고지: 정보 제공 목적, 수익 미보장, 제휴 링크 고지, 정보 변경 안내.", h, "WebPage")
+
+
+# ─────────────────────────── TECH FILES ───────────────────────────
+def build_tech():
+    pages = ["", "playbooks.html", "affiliates.html", "calculator.html", "guides.html",
+             "about.html", "contact.html", "privacy.html", "disclaimer.html"]
+    urls = ""
+    for p in pages:
+        loc = f"{SITE_URL}/" + p
+        prio = "1.0" if p == "" else ("0.9" if p in ("affiliates.html", "playbooks.html", "calculator.html") else "0.7")
+        urls += f"  <url><loc>{loc}</loc><lastmod>{VERIFIED}</lastmod><changefreq>weekly</changefreq><priority>{prio}</priority></url>\n"
+    sitemap = f"""<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+{urls}</urlset>
+"""
+    robots = f"""User-agent: *
+Allow: /
+
+Sitemap: {SITE_URL}/sitemap.xml
+"""
+    ads = """# ads.txt — Google AdSense 게시자 ID로 교체하세요.
+# 형식: google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0
+# 승인 후 Google 애드센스 > 사이트 > ads.txt 에서 발급된 pub ID를 아래에 적고 #을 지우세요.
+# google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0
+"""
+    with open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8") as f:
+        f.write(sitemap)
+    with open(os.path.join(ROOT, "robots.txt"), "w", encoding="utf-8") as f:
+        f.write(robots)
+    with open(os.path.join(ROOT, "ads.txt"), "w", encoding="utf-8") as f:
+        f.write(ads)
+    with open(os.path.join(ROOT, "favicon.svg"), "w", encoding="utf-8") as f:
+        f.write(FAVICON)
+    with open(os.path.join(ROOT, ".nojekyll"), "w", encoding="utf-8") as f:
+        f.write("")
+
+
+def main():
+    files = {
+        "index.html": build_index(),
+        "playbooks.html": build_playbooks(),
+        "affiliates.html": build_affiliates(),
+        "calculator.html": build_calculator(),
+        "guides.html": build_guides(),
+        "about.html": build_about(),
+        "privacy.html": build_privacy(),
+        "contact.html": build_contact(),
+        "disclaimer.html": build_disclaimer(),
+    }
+    for name, content in files.items():
+        with open(os.path.join(ROOT, name), "w", encoding="utf-8") as f:
+            f.write(content)
+        # 실명 노출 금지 점검
+        assert "김종천" not in content, name
+    build_tech()
+    print("built:", ", ".join(files.keys()))
+    print("affiliates:", len(AFFILIATES), "playbooks:", len(PLAYBOOKS), "guides:", len(GUIDES))
+
+
+if __name__ == "__main__":
+    main()
