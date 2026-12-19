@@ -584,6 +584,128 @@
     });
   }
 
+  /* ── 7. 실행 체크리스트 진행률 (localStorage 저장) ── */
+  var CL_KEY = "sih_checklist_v1";
+  function loadCl() {
+    try { return JSON.parse(window.localStorage.getItem(CL_KEY) || "{}") || {}; }
+    catch (e) { return {}; }
+  }
+  function saveCl(map) {
+    try { window.localStorage.setItem(CL_KEY, JSON.stringify(map)); } catch (e) {}
+  }
+  function initChecklist() {
+    var boxes = $$("input[data-cl]");
+    if (!boxes.length) return;
+    var map = loadCl();
+
+    function paintArticle(art) {
+      var id = art.getAttribute("data-pb");
+      var list = $$("input[data-cl]", art);
+      var done = list.filter(function (b) { return b.checked; }).length;
+      var pct = list.length ? Math.round(done / list.length * 100) : 0;
+      var box = $('[data-pj-progress="' + id + '"]', art);
+      if (box) {
+        var pctEl = $(".pj-pct", box), cntEl = $(".pj-count", box), barEl = $(".pj-bar i", box);
+        if (pctEl) pctEl.textContent = pct + "%";
+        if (cntEl) cntEl.textContent = done + " / " + list.length + " 완료";
+        if (barEl) barEl.style.width = pct + "%";
+      }
+      return [done, list.length];
+    }
+    function paintAll() {
+      var tot = 0, done = 0;
+      $$("#pbList article.playbook").forEach(function (art) {
+        var r = paintArticle(art);
+        done += r[0]; tot += r[1];
+      });
+      var pct = tot ? Math.round(done / tot * 100) : 0;
+      var gc = $("#pbGlobalCount"), gb = $("#pbGlobalBar"), gp = $("#pbGlobalPct");
+      if (gc) gc.textContent = done + " / " + tot + " 항목 완료";
+      if (gb) gb.style.width = pct + "%";
+      if (gp) gp.textContent = pct + "%";
+    }
+
+    boxes.forEach(function (b) { b.checked = !!map[b.getAttribute("data-cl")]; });
+    paintAll();
+
+    document.addEventListener("change", function (e) {
+      var b = e.target;
+      if (!b || !b.matches || !b.matches("input[data-cl]")) return;
+      var k = b.getAttribute("data-cl");
+      if (b.checked) map[k] = 1; else delete map[k];
+      saveCl(map);
+      paintAll();
+    });
+
+    $$("[data-pj-reset]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var id = btn.getAttribute("data-pj-reset");
+        var art = document.getElementById("pb-" + id);
+        if (!art) return;
+        $$("input[data-cl]", art).forEach(function (b) { b.checked = false; delete map[b.getAttribute("data-cl")]; });
+        saveCl(map);
+        paintAll();
+      });
+    });
+    var greset = $("#pbGlobalReset");
+    if (greset) {
+      greset.addEventListener("click", function () {
+        boxes.forEach(function (b) { b.checked = false; delete map[b.getAttribute("data-cl")]; });
+        saveCl(map);
+        paintAll();
+      });
+    }
+  }
+
+  /* ── 8. 맨 위로 플로팅 버튼 ── */
+  function initToTop() {
+    var btn = $("#toTop");
+    if (!btn) return;
+    function sync() {
+      var y = window.scrollY || window.pageYOffset || 0;
+      btn.classList.toggle("show", y > 520);
+    }
+    window.addEventListener("scroll", sync, { passive: true });
+    btn.addEventListener("click", function () {
+      try { window.scrollTo({ top: 0, behavior: "smooth" }); }
+      catch (e) { window.scrollTo(0, 0); }
+      var main = document.getElementById("main");
+      if (main) { main.setAttribute("tabindex", "-1"); main.focus({ preventScroll: true }); }
+    });
+    sync();
+  }
+
+  /* ── 9. 테이블 가로 스크롤 힌트 ── */
+  function initTableHints() {
+    var wraps = $$(".table-wrap");
+    if (!wraps.length) return;
+    function mark(w) {
+      var ok = w.scrollWidth - w.clientWidth > 6;
+      w.classList.toggle("is-scrollable", ok);
+      var next = w.nextElementSibling;
+      if (ok && !(next && next.classList && next.classList.contains("table-scroll-hint"))) {
+        var hint = document.createElement("p");
+        hint.className = "table-scroll-hint show";
+        hint.textContent = "← 좌우로 밀어서 표 전체 보기 →";
+        w.parentNode.insertBefore(hint, w.nextSibling);
+      }
+    }
+    function markAll() { wraps.forEach(function (w) { if (w.offsetParent !== null) mark(w); }); }
+    document.addEventListener("toggle", function (e) {
+      if (e.target && e.target.tagName === "DETAILS") setTimeout(markAll, 30);
+    }, true);
+    var t = null;
+    window.addEventListener("resize", function () {
+      clearTimeout(t);
+      t = setTimeout(function () {
+        wraps.forEach(function (w) { w.classList.remove("is-scrollable"); var n = w.nextElementSibling; if (n && n.classList && n.classList.contains("table-scroll-hint")) n.parentNode.removeChild(n); });
+        markAll();
+      }, 180);
+    });
+    markAll();
+    setTimeout(markAll, 300);
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     initNav();
     initPlaybooks();
@@ -593,5 +715,8 @@
     initRecurringCalc();
     initGlance();
     initCopy();
+    initChecklist();
+    initToTop();
+    initTableHints();
   });
 })();

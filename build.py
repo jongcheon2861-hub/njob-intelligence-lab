@@ -11,6 +11,13 @@ from content_affiliates import (
 from content_playbooks import PLAYBOOKS
 from content_enhance import GLANCE_FILTERS
 from content_guides import GUIDES
+from content_journey import JOURNEY
+from content_affiliate_links import AFF_LINKS
+
+for _a in AFFILIATES:
+    assert _a["id"] in AFF_LINKS, "제휴 바로가기 누락: %s" % _a["id"]
+for _p in PLAYBOOKS:
+    assert _p["id"] in JOURNEY, "여정 누락: %s" % _p["id"]
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SITE_URL = "https://jongcheon2861-hub.github.io/njob-intelligence-lab"
@@ -18,6 +25,7 @@ BRAND = "N잡 인텔리전스 랩"
 BRAND_EN = "N-JOB INTELLIGENCE LAB"
 VERIFIED = "2026-12-19"
 REPO_URL = "https://github.com/jongcheon2861-hub/njob-intelligence-lab"
+OG_IMAGE = SITE_URL + "/assets/img/og-cover.png"
 
 # ── 수익화 유형(그룹) · 아이콘 ──
 GROUP_LABEL = {
@@ -84,7 +92,7 @@ FAVICON = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
 </svg>"""
 
 
-def head(page_id, title, description, canonical_path, extra_jsonld="", extra_css=""):
+def head(page_id, title, description, canonical_path, extra_jsonld="", extra_css="", robots="index, follow"):
     canonical = f"{SITE_URL}/{canonical_path}" if canonical_path else SITE_URL + "/"
     return f"""<!DOCTYPE html>
 <html lang="ko">
@@ -93,7 +101,7 @@ def head(page_id, title, description, canonical_path, extra_jsonld="", extra_css
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(description)}">
-<meta name="robots" content="index, follow">
+<meta name="robots" content="{robots}">
 <meta name="theme-color" content="#0c1f33">
 <link rel="canonical" href="{canonical}">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -104,6 +112,14 @@ def head(page_id, title, description, canonical_path, extra_jsonld="", extra_css
 <meta property="og:url" content="{canonical}">
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{esc(title)}">
+<meta name="twitter:description" content="{esc(description)}">
+<meta name="twitter:image" content="{OG_IMAGE}">
+<meta property="og:image" content="{OG_IMAGE}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{esc(title)}">
+<meta name="author" content="{BRAND}">
 <link rel="stylesheet" href="assets/css/style.css">
 {extra_css}
 {extra_jsonld}
@@ -171,6 +187,7 @@ def footer():
     <span>이 사이트의 글에는 제휴 링크가 포함될 수 있으며, 이 경우 일정 수수료를 받을 수 있습니다.</span>
   </div>
 </footer>
+<button class="to-top" id="toTop" type="button" aria-label="페이지 맨 위로 이동"><span aria-hidden="true">↑</span><em>맨 위로</em></button>
 <script src="assets/js/app.js" defer></script>
 </body>
 </html>
@@ -328,7 +345,8 @@ def build_index():
 </tr>"""
 
     guides_mini = ""
-    for g in GUIDES[:3]:
+    _gmap = {g["id"]: g for g in GUIDES}
+    for g in [_gmap[i] for i in ("tax-payout", "account-setup", "adsense-checklist") if i in _gmap]:
         guides_mini += f"""<a class="guide-mini" href="guides.html#g-{g['id']}">
   <span class="pill">심층 가이드</span>
   <h3>{esc(g['title'])}</h3>
@@ -355,6 +373,8 @@ def build_index():
          "이 사이트에는 AI/자동화 플레이북이 8편 있습니다: AI 에이전트 파이프라인, AI 숏폼·상세페이지·썸네일 외주 대행, 노코드 AI 마이크로 SaaS, AI 챗봇·업무 자동화 에이전시, AI 음악·BGM 스톡, AI 가상 모델·룩북 대행, AI 내레이션·오디오북·다국어 더빙, AI 프롬프트·자동화 템플릿 판매. 홈 상단 통합 비교표에서 '자동화 가능' 필터로 한눈에 볼 수 있습니다."),
         ("한눈에 보는 통합 비교표(글랜스 보드)는 어떻게 쓰나요?",
          "모델명·분야·초기자본·난이도·첫 수익까지 기간·월 예상치(가정)·핵심 병목을 36개 모델 한 줄씩 비교합니다. 상단 필터 칩(초기자본 0원·얼굴/실명 비노출·자동화 가능·빠른 첫 수익 1~2주·고단가/월 100만+)을 누르면 해당 모델만 남고, 행을 누르면 상세 플레이북으로 바로 이동합니다."),
+        ("가입 후 계좌·세금 정보는 무엇을 더 등록해야 하나요?",
+         "플랫폼 가입만으로는 입금되지 않습니다. 해외 플랫폼은 W-8BEN 세금 정보와 지급 계좌(Payoneer 미국 가상계좌의 라우팅·어카운트 넘버, Wise, PayPal 인증)를, 국내 플랫폼은 통장사본·신분증·본인 명의 계좌를 등록해야 합니다. 각 플레이북 STEP 1·STEP 3의 '추가 가입·정산 계좌 세팅'과 심층 가이드 「가입·결제·정산 계좌 세팅」에 순서를 정리했습니다."),
     ]
     faq_html = "".join(
         f'<details class="faq"><summary>{esc(q)}</summary><p>{esc(a)}</p></details>' for q, a in faqs
@@ -444,6 +464,32 @@ def build_index():
         <h3>B2B·AI 리커링을 노린다</h3>
         <p>Writesonic 30% 평생, PartnerStack·Impact의 20~30% 리커링. 비교·대안 콘텐츠로 전환을 잡습니다.</p>
         <span class="text-link">글로벌 리커링만 보기 →</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="exec-flow">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><p class="eyebrow">EXECUTION FLOW · 가입에서 입금까지</p><h2>플레이북을 열면 그대로 따라하는 3단계</h2></div>
+      <p class="sec-desc">모든 플레이북에 <strong>STEP 1 가입·준비 → STEP 2 첫 실행 → STEP 3 수익화·정산</strong> 카드가 들어 있습니다. 각 항목은 체크하면 진행률이 브라우저에 저장되어, 다음 방문 때 이어서 할 수 있습니다.</p>
+    </div>
+    <div class="method-grid">
+      <a class="method-card" href="playbooks.html">
+        <span class="num">STEP 1</span><h3>가입 및 준비</h3>
+        <p>어디서 가입하는지, 신분증·계좌·W-8BEN·사업자 여부 같은 준비물, 승인 조건과 소요 시간을 먼저 확인합니다.</p>
+        <span class="text-link">플레이북 36편 보기 →</span>
+      </a>
+      <a class="method-card" href="affiliates.html">
+        <span class="num">STEP 2</span><h3>첫 실행과 바로가기</h3>
+        <p>가입 직후 첫 콘텐츠·상품·캠페인을 세팅하는 순서. 제휴 채널 59개는 <strong>가입 3줄 체크</strong>와 공식 신청 버튼으로 바로 이동합니다.</p>
+        <span class="text-link">제휴 채널 DB 보기 →</span>
+      </a>
+      <a class="method-card" href="guides.html#g-account-setup">
+        <span class="num">STEP 3</span><h3>수익화·정산 계좌 세팅</h3>
+        <p>Payoneer 미국 가상계좌(라우팅·어카운트 넘버), Wise, PayPal 인증, W-8BEN, 국내 통장사본·3.3% 원천징수까지 한 편에 정리했습니다.</p>
+        <span class="text-link">계좌·세금 세팅 가이드 →</span>
       </a>
     </div>
   </div>
@@ -552,7 +598,7 @@ def build_index():
     return head(
         "index",
         f"{BRAND} — 실전 온라인 수익화 · 제휴 채널 DB · 수익 계산기",
-        f"{len(AFFILIATES)}개 국내·글로벌 제휴(어필리에이트) 채널의 수수료율·쿠키·정산 조건을 공개 출처로 검증하고, {len(PLAYBOOKS)}개 실전 수익화 플레이북과 수익 계산기를 제공합니다.",
+        f"{len(AFFILIATES)}개 국내·글로벌 제휴(어필리에이트) 채널의 수수료율·쿠키·정산 조건을 공개 출처로 검증하고, {len(PLAYBOOKS)}개 실전 수익화 플레이북(가입 → 실행 → 수익화 3단계 로드맵·체크리스트)과 수익 계산기, 가입·정산 계좌 세팅 가이드를 제공합니다.",
         "",
         ld,
     ) + body + footer()
@@ -605,6 +651,68 @@ def render_pitfalls(p):
     return f"""<section class="pb-sec pb-pit"><h3>실무 함정 &amp; 복구 처방전</h3><ol class="pit-list">{items}</ol></section>"""
 
 
+def render_journey(p):
+    """가입 → 실행 → 수익화 3단계 로드맵 + 추가 가입·정산 계좌 + 공식 바로가기 CTA."""
+    j = JOURNEY[p["id"]]
+    steps_meta = [("s1", "STEP 1", "가입 및 준비", j["step1"]),
+                  ("s2", "STEP 2", "첫 실행 방법", j["step2"]),
+                  ("s3", "STEP 3", "수익화 및 정산", j["step3"])]
+    cards = ""
+    for key, badge_, label, st in steps_meta:
+        lis = "".join(
+            f'<li><label class="pj-check"><input type="checkbox" data-cl="pb|{p["id"]}|{key}|{i}">'
+            f'<span>{esc(txt)}</span></label></li>'
+            for i, txt in enumerate(st["items"])
+        )
+        cards += (
+            f'<li class="pj-step pj-{key}">'
+            f'<div class="pj-step-head"><span class="pj-badge">{badge_}</span><span class="pj-label">{esc(label)}</span></div>'
+            f'<p class="pj-sub">{esc(st["t"])}</p>'
+            f'<ul class="pj-list">{lis}</ul></li>'
+        )
+    accs = "".join(
+        f'<li><div class="pj-acc-txt"><strong>{esc(a["n"])}</strong><p>{esc(a["d"])}</p></div>'
+        f'<a class="btn small ghost" href="{esc(a["u"])}" target="_blank" rel="noopener noreferrer">{esc(a["c"])}</a></li>'
+        for a in j.get("accounts", [])
+    )
+    acc_html = ""
+    if accs:
+        acc_html = (
+            '<div class="pj-accounts"><h4>추가 가입 · 결제 · 정산 계좌 세팅</h4>'
+            f'<ul class="pj-acc-list">{accs}</ul>'
+            '<p class="pj-acc-note">계좌 예금주·영문 이름은 플랫폼 계정과 같아야 하고, 세금 정보(W-8BEN 등)와 지급 계좌를 모두 등록해야 실제 입금된다. 자세한 순서는 <a href="guides.html#g-account-setup">가입·결제·정산 계좌 세팅 가이드</a>.</p></div>'
+        )
+    links = j["links"]
+    main = (f'<a class="btn primary pj-cta-main" href="{esc(links[0][1])}" target="_blank" rel="noopener noreferrer">{esc(links[0][0])}</a>')
+    subs = "".join(
+        f'<a class="btn ghost pj-cta-sub" href="{esc(u)}" target="_blank" rel="noopener noreferrer">{esc(lbl)}</a>'
+        for lbl, u in links[1:]
+    )
+    common = (
+        '<div class="pj-common" aria-label="공통 정산 계좌·세금 세팅"><span class="pj-common-t">공통 정산 세팅</span>'
+        '<a href="https://www.payoneer.com/ko/" target="_blank" rel="noopener noreferrer">Payoneer 미국 가상계좌 ↗</a>'
+        '<a href="https://wise.com/kr/" target="_blank" rel="noopener noreferrer">Wise 가입 ↗</a>'
+        '<a href="https://www.paypal.com/kr/home" target="_blank" rel="noopener noreferrer">PayPal 계좌 인증 ↗</a>'
+        '<a href="https://www.irs.gov/forms-pubs/about-form-w-8-ben" target="_blank" rel="noopener noreferrer">W-8BEN 안내 ↗</a>'
+        '<a href="guides.html#g-account-setup">계좌·세금 세팅 가이드 →</a></div>'
+    )
+    return f"""<section class="pb-sec pb-journey" aria-label="가입 → 실행 → 수익화 3단계 로드맵">
+        <div class="pj-head">
+          <h3>가입 → 실행 → 수익화 3단계 실행 로드맵</h3>
+          <div class="pj-progress" data-pj-progress="{p['id']}">
+            <span class="pj-bar" aria-hidden="true"><i></i></span>
+            <b class="pj-pct">0%</b><small class="pj-count">0 / 0 완료</small>
+            <button class="pj-reset" type="button" data-pj-reset="{p['id']}" aria-label="이 플레이북 체크 초기화">초기화</button>
+          </div>
+        </div>
+        <p class="pj-intro">각 항목을 체크하면 진행률이 브라우저에 저장됩니다(이 기기·이 브라우저에만). 아래 버튼으로 공식 가입·신청 페이지를 새 창에서 엽니다.</p>
+        <ol class="pj-steps">{cards}</ol>
+        {acc_html}
+        {common}
+        <div class="pj-cta" aria-label="공식 사이트 바로가기">{main}{subs}</div>
+      </section>"""
+
+
 def render_playbook(p):
     numbers = "".join(
         f"<tr><th>{esc(a)}</th><td><strong>{esc(b)}</strong></td><td>{esc(c)}</td></tr>"
@@ -614,7 +722,10 @@ def render_playbook(p):
         f'<li><h4>{esc(t)}</h4><p>{esc(d)}</p></li>' for t, d in p["steps"]
     )
     failures = "".join(f"<li>{esc(x)}</li>" for x in p["failures"])
-    today = "".join(f"<li>{esc(x)}</li>" for x in p["today"])
+    today = "".join(
+        f'<li><label class="pj-check"><input type="checkbox" data-cl="pb|{p["id"]}|today|{i}"><span>{esc(x)}</span></label></li>'
+        for i, x in enumerate(p["today"])
+    )
     unit_rows = "".join(f"<li>{esc(x)}</li>" for x in p["unit"]["rows"])
     sources = "".join(
         f'<a href="{esc(u)}" target="_blank" rel="noopener nofollow">{esc(n)} ↗</a>' for n, u in p["sources"]
@@ -630,7 +741,7 @@ def render_playbook(p):
         " ".join(x + " " + y for x, y in p.get("pitfalls", [])),
         p.get("template", {}).get("title", ""),
     ]).lower()
-    return f"""<article class="playbook cat-{g}" id="pb-{p['id']}" data-group="{g}" data-search="{esc(search_blob)}">
+    return f"""<article class="playbook cat-{g}" id="pb-{p['id']}" data-group="{g}" data-pb="{p['id']}" data-search="{esc(search_blob)}">
   <header class="pb-head">
     <div class="pb-head-top">
       {icon_svg(g)}
@@ -655,11 +766,12 @@ def render_playbook(p):
     <summary>플레이북 펼치기 / 접기</summary>
     <div class="pb-inner">
       <div class="pb-intro">{p['summary']}</div>
+      {render_journey(p)}
       {render_bep(p)}
       {render_template(p)}
       {render_pitfalls(p)}
       <section class="pb-sec"><h3>실전 설계도</h3><ol class="step-list">{steps}</ol></section>
-      <section class="pb-sec"><h3>오늘 바로 할 일</h3><ul class="check-list">{today}</ul></section>
+      <section class="pb-sec"><h3>오늘 바로 할 일 <small class="pj-sec-hint">체크하면 저장됩니다</small></h3><ul class="check-list cl-check">{today}</ul></section>
       <details class="pb-fold"><summary>구조 · 핵심 수치 · 단위 경제성 자세히 보기</summary>
         <div class="pb-fold-inner">
           <section class="pb-sec"><h3>구조 — 돈은 어디서 나오는가</h3>{structure}</section>
@@ -705,7 +817,7 @@ def build_playbooks():
     body = page_hero(
         "PLAYBOOKS",
         f"실전 수익화 플레이북 {len(PLAYBOOKS)}편",
-        "단순 나열을 거부합니다. 각 플레이북은 <strong>손익분기 시뮬레이션 → 복붙 템플릿 → 함정&복구 처방전 → 설계도 → 오늘 할 일</strong>을 먼저 보여주고, 구조·핵심 수치·단위 경제성·세무·출처는 접이식 블록에 담았습니다. 상단 <strong>통합 비교표</strong>에서 36개 모델을 한 화면으로 비교하거나, 아래 <strong>카테고리 탭과 키워드 검색</strong>으로 원하는 모델만 골라 보세요.",
+        "단순 나열을 거부합니다. 각 플레이북은 <strong>가입 → 실행 → 수익화 3단계 로드맵(체크리스트·진행률 저장) → 손익분기 시뮬레이션 → 복붙 템플릿 → 함정&복구 처방전 → 설계도 → 오늘 할 일</strong> 순서로, 공식 가입·정산 계좌 세팅과 바로가기 버튼까지 담았습니다. 상단 <strong>통합 비교표</strong>에서 36개 모델을 한 화면으로 비교하거나, 아래 <strong>카테고리 탭과 키워드 검색</strong>으로 원하는 모델만 골라 보세요.",
         f'<div class="toc" aria-label="플레이북 목차">{toc}</div>',
     ) + f"""<section class="section tight" id="glance"><div class="wrap">
   <div class="sec-head">
@@ -725,12 +837,18 @@ def build_playbooks():
       <button class="btn small ghost" id="toggleAllPb" type="button">모두 접기 / 펼치기</button>
     </div>
   </div>
+  <div class="pb-progress-strip" id="pbGlobalProgress" aria-live="polite">
+    <div class="pg-txt"><strong>전체 실행 체크리스트 진행률</strong><span id="pbGlobalCount">0 / 0 항목 완료</span></div>
+    <span class="pg-bar" aria-hidden="true"><i id="pbGlobalBar"></i></span>
+    <b id="pbGlobalPct">0%</b>
+    <button class="btn small ghost" id="pbGlobalReset" type="button">전체 초기화</button>
+  </div>
   <p class="empty-note" id="pbEmpty" hidden>조건에 맞는 플레이북이 없습니다. 다른 키워드나 카테고리를 선택해 보세요.</p>
   <div id="pbList">{arts}</div>
 </div></section>"""
     return head(
         "playbooks",
-        f"실전 수익화 플레이북 {len(PLAYBOOKS)}편 — 미리캔버스·메리츠·쇼츠·스레드·크몽·해외구매대행·AI SaaS·자동화 에이전시 | {BRAND}",
+        f"실전 수익화 플레이북 {len(PLAYBOOKS)}편 — 가입·실행·수익화 3단계 로드맵 | {BRAND}",
         f"미리캔버스 35% 로열티, 메리츠파트너스, 리플알바, 유튜브 쇼츠·롱폼, 인스타 DM, 스레드 퍼널, 네이버 블로그, 크몽·탈잉, 해외구매대행, 이모티콘, 웹소설, 콜드메일, 뉴스레터, 리서치 패널, 정부 지원사업, AI 마이크로 SaaS, AI 자동화 에이전시, AI 음악·가상모델·더빙·프롬프트까지 {len(PLAYBOOKS)}개 수익화 모델의 손익분기·템플릿·함정·세금을 정리한 실전 플레이북.",
         "playbooks.html",
         ld,
@@ -754,6 +872,22 @@ MIN_KRW = {
 }
 
 
+def aff_check3(a):
+    """가입 3줄 체크 — 준비물 · 승인 팁 · 정산 방식."""
+    lk = AFF_LINKS[a["id"]]
+    return (f'<div class="aff-check3">'
+            f'<p><span class="ac-key">준비물</span><span>{esc(lk["prep"])}</span></p>'
+            f'<p><span class="ac-key">승인 팁</span><span>{esc(lk["tip"])}</span></p>'
+            f'<p><span class="ac-key">정산 방식</span><span>{esc(a["payout_cycle"])} · 최소 {esc(a["min_payout"])}</span></p>'
+            f'</div>')
+
+
+def aff_cta(a, cls="aff-cta"):
+    lk = AFF_LINKS[a["id"]]
+    label = lk.get("label", "공식 가입·신청 바로가기 ↗")
+    return f'<a class="btn primary {cls}" href="{esc(lk["url"])}" target="_blank" rel="noopener noreferrer">{esc(label)}</a>'
+
+
 def render_aff_card(a):
     min_krw = MIN_KRW.get(a["id"], 0)
     prose = "".join(f"<li>{esc(x)}</li>" for x in a["pros"])
@@ -761,8 +895,9 @@ def render_aff_card(a):
     notes = "".join(f"<li>{esc(x)}</li>" for x in a["notes"])
     src2 = f' · <a href="{esc(a["source_url2"])}" target="_blank" rel="noopener nofollow">보조 출처 ↗</a>' if a.get("source_url2") else ""
     detail = f"""<div class="aff-detail" hidden>
-  <p class="aff-quick">{esc(a['rate_note'])}</p>
-  <dl class="detail-dl">
+  {aff_check3(a)}
+  <div class="aff-cta-row">{aff_cta(a)}</div>
+  <p class="aff-quick">{esc(a['rate_note'])}</p>  <dl class="detail-dl">
     <div><dt>수수료율</dt><dd>{esc(a['rate_display'])}</dd></div>
     <div><dt>쿠키·인정 기간</dt><dd>{esc(a['cookie_display'])}</dd></div>
     <div><dt>정산 주기</dt><dd>{esc(a['payout_cycle'])}</dd></div>
@@ -795,7 +930,11 @@ def render_aff_card(a):
     <span class="kpi-chip"><i>쿠키</i><b>{esc(a['cookie_display'])}</b></span>
     <span class="kpi-chip"><i>최소 지급</i><b>{esc(a['min_payout'])}</b></span>
   </div>
-  <button class="btn small primary aff-open" type="button" data-target="aff-{a['id']}">상세 조건 보기</button>
+  {aff_check3(a)}
+  <div class="aff-cta-row">
+    {aff_cta(a)}
+    <button class="btn small ghost aff-open" type="button" data-target="aff-{a['id']}">상세 조건 보기</button>
+  </div>
   {detail}
 </article>
 """
@@ -821,7 +960,7 @@ def build_affiliates():
     body = page_hero(
         "AFFILIATE DATABASE",
         "국내·글로벌 제휴 채널 DB",
-        f"<strong>{len(AFFILIATES)}개 채널</strong>의 수수료율, 쿠키 기간, 최소 정산액, 승인 조건, 장단점을 <strong>공개 출처 확인일 {VERIFIED}</strong> 기준으로 정리했습니다. 카테고리 아이콘과 KPI 칩으로 한눈에 비교하고, 초기자본·영어 필요 여부·심사 난이도·통화·수익 형태로 즉시 걸러 보세요.",
+        f"<strong>{len(AFFILIATES)}개 채널</strong>의 수수료율, 쿠키 기간, 최소 정상액, 승인 조건, 장단점을 <strong>공개 출처 확인일 {VERIFIED}</strong> 기준으로 정리했습니다. 카드마다 <strong>가입 3줄 체크(준비물·승인 팁·정산 방식)</strong>와 <strong>공식 가입·신청 바로가기</strong> 버튼을 두어, 조건을 비교한 뒤 바로 신청할 수 있습니다. 초기자본·영어 필요 여부·심사 난이도·통화·수익 형태로 즉시 걸러 보세요.",
         f'<div class="hero-cats" aria-label="카테고리별 채널 수">{hero_cats}</div>',
     ) + f"""<section class="section tight"><div class="wrap">
   <form class="filter-panel" id="affFilters" onsubmit="return false" aria-label="제휴 채널 필터">
@@ -950,7 +1089,7 @@ def build_calculator():
       </div>
     </div>
   </div>
-  <p class="calc-disclaimer">이 계산기는 가정치 기반 참고 도구입니다. 실제 수익은 전환율·취소율·플랫폼 정책·환율에 따라 달라지며 수익을 보장하지 않습니다.</p>
+  <p class="calc-disclaimer">이 계산기는 가정치 기반 참고 도구입니다. 실제 수익은 전환율·취소율·플랫폼 정책·환율에 따라 달라지며 수익을 보장하지 않습니다. 수익이 나면 <a href="guides.html#g-account-setup">가입·결제·정산 계좌 세팅 가이드</a>에서 실제 입금 준비를 확인하세요.</p>
 </div></section>
 """
     ld = f"""<script type="application/ld+json">
@@ -997,15 +1136,15 @@ def build_guides():
     arts = "".join(render_guide(g) for g in GUIDES)
     body = page_hero(
         "DEEP GUIDES",
-        "심층 가이드 — 세금·고지·승인·자동화",
-        "제휴 수익의 실수령액을 깎는 것은 수수료율이 아니라 세금·환전·고지·승인 관문입니다. 실제 신청과 정산에서 막히는 다섯 주제를 공식 자료 기준으로 정리했습니다.",
+        "심층 가이드 — 세금·정산·가입 계좌·고지·승인·자동화",
+        "제휴 수익의 실수령액을 깎는 것은 수수료율이 아니라 세금·환전·고지·승인 관문입니다. Payoneer·Wise·PayPal 계좌 만들기, W-8BEN, 국내 3.3% 정산 등록까지 실제 신청과 정산에서 막히는 여섯 주제를 공식 자료 기준으로 정리했습니다.",
         f'<div class="toc" aria-label="가이드 목차">{toc}</div>',
     ) + f"""<section class="section tight"><div class="wrap narrow">{arts}</div></section>
 """
     return head(
         "guides",
-        f"심층 가이드 — W-8BEN·3.3% 세금, 대가성 표시, 애드센스 승인, 심사 병목, 자동화 | {BRAND}",
-        "해외 제휴 수익 W-8BEN 10%·국내 3.3%·종합소득세, Payoneer·Wise 수수료 비교, 플랫폼별 대가성 문구, 애드센스 승인 체크리스트, 계정 심사 병목 지도, 자동화 스택 비용을 정리했습니다.",
+        f"심층 가이드 {len(GUIDES)}편 — 가입·정산 계좌(Payoneer·Wise·PayPal·W-8BEN), 세금, 대가성, 애드센스 | {BRAND}",
+        "Payoneer 가입·미국 가상계좌(라우팅·어카운트 넘버)·Wise·PayPal 인증·W-8BEN 작성·국내 통장사본/3.3% 정산 등록, 해외 제휴 수익 W-8BEN 10%·국내 3.3%·종합소득세, 플랫폼별 대가성 문구, 애드센스 승인 체크리스트, 계정 심사 병목 지도, 자동화 스택 비용을 정리했습니다.",
         "guides.html",
     ) + body + footer()
 
@@ -1024,11 +1163,11 @@ def build_about():
 <p><strong>{BRAND}</strong>는 온라인 수익화와 제휴(어필리에이트) 마케팅을 '유튜브식 요약'이 아니라 실제 사업자가 판단에 쓰는 숫자 — 수수료율, 쿠키 기간, 최소 지급액, 승인 조건, 세금·환전 비용 — 으로 정리하는 독립 리서치 미디어입니다.</p>
 <h2>무엇을 다루나</h2>
 <ul>
-<li><strong>실전 플레이북 {len(PLAYBOOKS)}편</strong>: KDP·스톡·미리캔버스 디자인허브, AI 툴 리커링, B2B SaaS 제휴, 디지털 템플릿, 플리핑, 자동화 파이프라인, 유튜브 쇼츠·롱폼·쇼핑, 인스타 DM 자동화, 스레드 퍼널, 네이버 지식인·엑스퍼트, 네이버 블로그, 메리츠파트너스, 리플알바·체험단, 여행 OTA, 국내 CPA, 크몽·탈잉 전자책, 지식 상품 직판, 해외구매대행, 카카오·라인 이모티콘, 웹소설 연재, AI 제작 외주, B2B 콜드메일, 뉴스레터·커뮤니티, 리서치 패널, 정부·지자체 지원사업, AI 마이크로 SaaS, AI 자동화 에이전시, AI 음악·BGM 스톡, AI 가상 모델·룩북, AI 내레이션·다국어 더빙, AI 프롬프트·템플릿. 각 편에 <strong>손익분기 시뮬레이션 · 복붙 템플릿 · 함정&복구 처방전</strong> 수록.</li>
+<li><strong>실전 플레이북 {len(PLAYBOOKS)}편</strong>: KDP·스톡·미리캔버스 디자인허브, AI 툴 리커링, B2B SaaS 제휴, 디지털 템플릿, 플리핑, 자동화 파이프라인, 유튜브 쇼츠·롱폼·쇼핑, 인스타 DM 자동화, 스레드 퍼널, 네이버 지식인·엑스퍼트, 네이버 블로그, 메리츠파트너스, 리플알바·체험단, 여행 OTA, 국내 CPA, 크몽·탈잉 전자책, 지식 상품 직판, 해외구매대행, 카카오·라인 이모티콘, 웹소설 연재, AI 제작 외주, B2B 콜드메일, 뉴스레터·커뮤니티, 리서치 패널, 정부·지자체 지원사업, AI 마이크로 SaaS, AI 자동화 에이전시, AI 음악·BGM 스톡, AI 가상 모델·룩북, AI 내레이션·다국어 더빙, AI 프롬프트·템플릿. 각 편에 <strong>가입 → 실행 → 수익화 3단계 로드맵(체크리스트·진행률 저장) · 추가 가입·정산 계좌 세팅 · 공식 바로가기 버튼 · 손익분기 시뮬레이션 · 복붙 템플릿 · 함정&복구 처방전</strong> 수록.</li>
 <li><strong>한눈에 보는 {len(PLAYBOOKS)}대 수익 모델 통합 비교표</strong>: 홈·플레이북 상단에서 모델별 초기자본·난이도·첫 수익·월 예상치·핵심 병목을 한 화면에서 비교하고, 필터 칩(초기자본 0원·얼굴/실명 비노출·자동화 가능·빠른 첫 수익·고단가)으로 좁힐 수 있습니다.</li>
-<li><strong>제휴 채널 DB {len(AFFILIATES)}개</strong>: 국내 커머스·CPA, 여행·숙박, 콘텐츠·크리에이터, 금융·보험, 글로벌 SaaS·AI, 트래픽 광고. 조건별 필터와 상세 드로어 제공.</li>
+<li><strong>제휴 채널 DB {len(AFFILIATES)}개</strong>: 국내 커머스·CPA, 여행·숙박, 콘텐츠·크리에이터, 금융·보험, 글로벌 SaaS·AI, 트래픽 광고. 카드마다 <strong>가입 3줄 체크(준비물·승인 팁·정산 방식)</strong>와 <strong>공식 가입·신청 바로가기</strong> 버튼, 조건별 필터와 상세 드로어 제공.</li>
 <li><strong>수익·마진 계산기</strong>: 방문자·전환율·객단가·수수료율·비용·세율로 실수령액과 필요 트래픽을 계산, 구독형 제휴 12개월 시뮬레이션.</li>
-<li><strong>심층 가이드 {len(GUIDES)}편</strong>: 세금·정산, 대가성 표시, 애드센스 승인, 심사 병목, 자동화 스택.</li>
+<li><strong>심층 가이드 {len(GUIDES)}편</strong>: 가입·결제·정산 계좌 세팅(Payoneer·Wise·PayPal·W-8BEN·국내 3.3%), 세금·정산, 대가성 표시, 애드센스 승인, 심사 병목, 자동화 스택.</li>
 </ul>
 <h2>편집 원칙</h2>
 <ol>
@@ -1064,7 +1203,7 @@ def build_privacy():
 <ul>
 <li>이 사이트의 글에는 쿠팡 파트너스·네이버 브랜드 커넥트·여행 OTA·해외 제휴 프로그램 등의 제휴 링크가 포함될 수 있습니다.</li>
 <li>이용자가 제휴 링크를 통해 제3자 사이트에서 상품을 구매·예약하면, 사이트 운영자가 일정 수수료를 받을 수 있습니다. 이는 이용자가 지불하는 가격에 영향을 주지 않습니다.</li>
-<li>제3자 사이트의 개인정보 처리은 해당 사업자의 방침을 따릅니다.</li>
+<li>제3자 사이트의 개인정보 처리는 해당 사업자의 방침을 따릅니다.</li>
 </ul>
 <h2>4. 정보의 이용·보관·파기</h2>
 <ul>
@@ -1156,6 +1295,33 @@ Sitemap: {SITE_URL}/sitemap.xml
         f.write("")
 
 
+def build_404():
+    quick = "".join(
+        f'<a class="btn ghost" href="{href}">{esc(label)}</a>'
+        for href, label in [("index.html", "홈"), ("playbooks.html", "플레이북 36편"),
+                            ("affiliates.html", "제휴 채널 DB 59개"), ("guides.html", "심가이드"),
+                            ("calculator.html", "수익 계산기")]
+    )
+    body = page_hero(
+        "404 · PAGE NOT FOUND",
+        "요청하신 페이지를 찾을 수 없습니다",
+        "주소가 바뀌었거나 삭제된 페이지입니다. 아래 바로가기로 이동하거나, 상단 메뉴에서 원하는 플레이북·제휴 채널을 찾아보세요.",
+        f'<div class="hero-cta" style="margin-top:18px">{quick}</div>',
+    ) + f"""<section class="section tight"><div class="wrap narrow prose">
+<h2>이런 곳으로 가실 수 있습니다</h2>
+<ul>
+<li><a href="playbooks.html">실전 수익화 플레이북 {len(PLAYBOOKS)}편</a> — 가입 → 실행 → 수익화 3단계 로드맵·체크리스트</li>
+<li><a href="affiliates.html">제휴 채널 DB {len(AFFILIATES)}개</a> — 가입 3줄 체크·공식 신청 바로가기</li>
+<li><a href="guides.html">심층 가이드 {len(GUIDES)}편</a> — Payoneer·Wise·PayPal·W-8BEN·3.3% 정산</li>
+<li><a href="calculator.html">수익·마진 계산기</a> — 내 트래픽으로 실수령 계산</li>
+</ul>
+<p class="note">주소 오류가 의심되면 홈(index.html)에서 다시 찾아보세요.</p>
+</div></section>"""
+    return head("404", f"페이지를 찾을 수 없습니다(404) | {BRAND}",
+                f"{BRAND} 404 페이지 — 요청한 페이지를 찾을 수 없습니다. 플레이북·제휴 채널 DB·가이드 바로가기.",
+                "404.html", robots="noindex, follow") + body + footer()
+
+
 def main():
     files = {
         "index.html": build_index(),
@@ -1167,6 +1333,7 @@ def main():
         "privacy.html": build_privacy(),
         "contact.html": build_contact(),
         "disclaimer.html": build_disclaimer(),
+        "404.html": build_404(),
     }
     for name, content in files.items():
         with open(os.path.join(ROOT, name), "w", encoding="utf-8") as f:

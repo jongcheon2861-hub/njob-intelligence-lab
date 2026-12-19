@@ -267,3 +267,8 @@ GUIDES = [
         ],
     },
 ]
+
+# ── 추가편: 가입·결제·정산 계좌 세팅 가이드 ──
+from content_guides_setup import GUIDE_SETUP
+
+GUIDES.append(GUIDE_SETUP)

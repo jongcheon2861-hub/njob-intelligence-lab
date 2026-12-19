@@ -631,3 +631,127 @@ input,select{font-family:inherit;font-size:15px}
 .pb-inner>*,.pb-fold-inner>*{min-width:0}
 .pb-sec{min-width:0;max-width:100%}
 .pb-sec .table-wrap,.pb-sec .tpl-box{max-width:100%}
+
+/* ══════════════════════════════════════════════════════════════════
+   v4: 실행형 UX — 3단계 여정 · 체크리스트 진행률 · 제휴 3줄 체크 · 맨 위로
+   ══════════════════════════════════════════════════════════════════ */
+:focus-visible{outline:3px solid #22b07d;outline-offset:2px;border-radius:6px}
+
+/* ── 플레이북 3단계 실행 로드맵 ── */
+.pb-journey{background:linear-gradient(180deg,#f7fbf9,#ffffff);border:1px solid #cfe9de;border-radius:16px;padding:18px;margin-bottom:18px}
+.pj-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
+.pj-head h3{margin:0;border:0;padding:0;font-size:18px}
+.pj-intro{font-size:13px;color:var(--muted);margin:0 0 12px}
+.pj-progress{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink-2);min-width:0}
+.pj-bar{display:inline-block;width:120px;height:9px;background:#e3efe9;border-radius:99px;overflow:hidden;flex:none}
+.pj-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#0e9f6e,#38d39f);border-radius:99px;transition:width .25s ease}
+.pj-pct{font-size:13px;font-weight:900;color:var(--accent-strong);min-width:38px;text-align:right}
+.pj-count{color:var(--muted);white-space:nowrap}
+.pj-reset{border:1px solid var(--line-2);background:#fff;color:var(--ink-2);border-radius:8px;padding:6px 10px;font-size:12px;font-weight:700;min-height:34px}
+.pj-reset:hover{background:var(--surface-2)}
+.pj-steps{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 14px;padding:0}
+.pj-step{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;min-width:0;position:relative;box-shadow:0 1px 2px rgba(12,26,43,.04)}
+.pj-step::before{content:"";position:absolute;left:0;top:0;right:0;height:4px;border-radius:14px 14px 0 0;background:var(--pj,#2563eb)}
+.pj-s1{--pj:#2563eb;--pj-soft:#e9f0ff}
+.pj-s2{--pj:#0e9f6e;--pj-soft:#e4f6ef}
+.pj-s3{--pj:#d97706;--pj-soft:#fff3df}
+.pj-step-head{display:flex;align-items:center;gap:8px;margin:4px 0 4px}
+.pj-badge{font-size:11px;font-weight:900;letter-spacing:.04em;color:#fff;background:var(--pj);padding:3px 8px;border-radius:6px;flex:none}
+.pj-label{font-size:15px;font-weight:900;color:var(--ink)}
+.pj-sub{font-size:12.5px;font-weight:700;color:var(--pj);margin:0 0 8px;line-height:1.45}
+.pj-list{list-style:none;display:grid;gap:6px;margin:0;padding:0}
+.pj-list li{margin:0}
+.pj-check{display:flex;align-items:flex-start;gap:10px;min-height:44px;padding:8px 10px;border-radius:10px;background:var(--surface-2);cursor:pointer;font-size:13.5px;line-height:1.55;color:var(--ink-2);transition:background .12s ease}
+.pj-check:hover{background:#e9f1f8}
+.pj-check input{width:20px;height:20px;margin:1px 0 0;flex:none;accent-color:var(--accent);cursor:pointer}
+.pj-check input:checked + span{color:var(--muted);text-decoration:line-through;text-decoration-color:#9bb3c6}
+.pj-check:has(input:checked){background:var(--accent-soft)}
+.pj-accounts{margin-top:4px;padding:14px;border:1px dashed #b9d6c9;border-radius:14px;background:#fbfefc}
+.pj-accounts h4{font-size:14px;font-weight:900;margin:0 0 8px;color:#0b4f38}
+.pj-acc-list{list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0;padding:0}
+.pj-acc-list li{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0}
+.pj-acc-txt{min-width:0}
+.pj-acc-txt strong{display:block;font-size:13.5px;font-weight:900;color:var(--ink);line-height:1.4}
+.pj-acc-txt p{font-size:12.5px;color:var(--muted);margin:2px 0 0;line-height:1.5}
+.pj-acc-list .btn{flex:none;min-height:44px;white-space:nowrap}
+.pj-acc-note{font-size:12px;color:var(--muted);margin:10px 0 0}
+.pj-cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.pj-cta .btn{min-height:48px}
+.pj-cta-main{padding:14px 22px;font-size:15.5px;flex:1 1 280px}
+.pj-cta-sub{font-size:13.5px;padding:10px 14px}
+.pj-sec-hint{font-size:11.5px;font-weight:600;color:var(--muted);margin-left:6px;letter-spacing:0}
+.cl-check{list-style:none}
+.cl-check li{padding:0;background:none}
+.cl-check li::before{display:none}
+.cl-check .pj-check{background:var(--accent-soft);color:#0b4f38}
+.cl-check .pj-check:has(input:checked){background:#e9f4ef}
+
+/* ── 플레이북 전체 진행률 스트립 ── */
+.pb-progress-strip{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin:0 0 14px;box-shadow:var(--shadow)}
+.pb-progress-strip .pg-txt{display:flex;flex-direction:column;min-width:0}
+.pb-progress-strip strong{font-size:13.5px;font-weight:900;color:var(--ink)}
+.pb-progress-strip span#pbGlobalCount{font-size:12px;color:var(--muted)}
+.pg-bar{flex:1 1 160px;height:10px;background:#e3efe9;border-radius:99px;overflow:hidden;min-width:120px}
+.pg-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#0e9f6e,#38d39f);transition:width .25s ease}
+.pb-progress-strip>b{font-size:15px;font-weight:900;color:var(--accent-strong);min-width:44px;text-align:right}
+
+/* ── 제휴 채널 가입 3줄 체크 + CTA ── */
+.aff-check3{display:grid;gap:5px;margin:10px 0 12px;padding:10px 12px;background:#f6f9fc;border:1px solid var(--line);border-radius:12px}
+.aff-check3 p{display:flex;gap:8px;margin:0;font-size:12.5px;line-height:1.5;color:var(--ink-2)}
+.ac-key{flex:none;width:58px;font-weight:900;color:var(--cat-ink,var(--accent-strong));font-size:11.5px;line-height:1.75}
+.aff-cta-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
+.aff-cta-row .btn{flex:1 1 160px;min-height:44px}
+.aff-cta{font-size:13.5px;padding:11px 14px}
+.aff-detail .aff-check3{background:#eef6f2;border-color:#cfe9de}
+.aff-detail .aff-cta-row{margin:0 0 12px}
+
+/* ── 맨 위로 버튼 ── */
+.to-top{position:fixed;right:18px;bottom:18px;z-index:90;display:inline-flex;align-items:center;gap:6px;min-width:48px;min-height:48px;padding:0 14px;border:0;border-radius:999px;background:#0c1f33;color:#fff;font-weight:800;font-size:13px;box-shadow:0 10px 26px rgba(12,26,43,.28);opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity .2s ease,transform .2s ease,visibility .2s}
+.to-top span{font-size:17px;line-height:1}
+.to-top em{font-style:normal}
+.to-top.show{opacity:1;visibility:visible;transform:translateY(0)}
+.to-top:hover{background:#17395b}
+
+/* ── 테이블 가로 스크롤 힌트 ── */
+.table-wrap{position:relative}
+.table-scroll-hint{display:none;font-size:11.5px;font-weight:700;color:var(--cat-ink,var(--accent-strong));background:var(--surface-2);border:1px solid var(--line);border-bottom:0;border-radius:10px 10px 0 0;padding:5px 10px;margin-top:10px}
+.table-wrap.is-scrollable + .table-scroll-hint,.table-scroll-hint.show{display:block}
+.table-wrap.is-scrollable{border-top-left-radius:0;border-top-right-radius:0}
+
+/* ── 모바일: 터치 44px·여백·가독성 ── */
+@media (max-width:900px){
+  .pj-steps{grid-template-columns:1fr}
+  .pj-acc-list{grid-template-columns:1fr}
+}
+@media (max-width:760px){
+  .pb-journey{padding:14px 12px;border-radius:14px}
+  .pj-head{gap:6px}
+  .pj-progress{width:100%;justify-content:space-between}
+  .pj-bar{flex:1 1 auto;width:auto}
+  .pj-cta-main{flex:1 1 100%;width:100%}
+  .pj-cta-sub{flex:1 1 100%;justify-content:center}
+  .pj-acc-list li{flex-direction:column;align-items:stretch}
+  .pj-acc-list .btn{width:100%}
+  .pb-progress-strip{padding:12px}
+  .pb-progress-strip .btn{flex:1 1 100%}
+  .btn,.aff-cta-row .btn,.pj-reset{min-height:44px}
+  .drawer-close{width:44px;height:44px;font-size:18px}
+  .nav-toggle{min-width:44px;min-height:44px}
+  .pb-tab{min-height:44px}
+  .aff-open{min-height:44px}
+  .to-top{right:12px;bottom:14px;padding:0;width:48px;justify-content:center}
+  .to-top em{display:none}
+  .filter-panel input,.filter-panel select,.field input,.field select,.pb-search input{min-height:44px;font-size:16px}
+  .pj-check{font-size:13.5px;padding:10px}
+  .foot-col a{padding:6px 0}
+}
+
+/* ── 공통 정산 세팅 링크 줄 ── */
+.pj-common{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px;padding:8px 10px;background:#f1f7fb;border:1px solid var(--line);border-radius:12px}
+.pj-common-t{font-size:11.5px;font-weight:900;color:var(--navy-2);margin-right:2px}
+.pj-common a{display:inline-flex;align-items:center;min-height:36px;padding:6px 10px;border-radius:999px;background:#fff;border:1px solid var(--line-2);font-size:12px;font-weight:700;color:var(--ink-2);text-decoration:none}
+.pj-common a:hover{border-color:var(--accent);color:var(--accent-strong);text-decoration:none}
+@media (max-width:760px){.pj-common a{min-height:44px;font-size:12.5px}}
+
+/* 표 셀 안의 영문 단어가 중간에서 끊기지 않도록 */
+.data-table th,.data-table td,.bep-table td,.bep-table th{word-break:keep-all;overflow-wrap:break-word}
