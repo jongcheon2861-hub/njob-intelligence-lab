@@ -555,7 +555,44 @@
     apply();
   }
 
-  /* ── 6. 복사 버튼(템플릿 · AI에게 시킬 말) + 복사 완료 안내 ── */
+  /* ── 5b. 홈: 36개 전체 입맛 필터 (처음부터 모두 열림) ── */
+  function initHomeChooser() {
+    var wrap = document.getElementById("homeChooser");
+    if (!wrap) return;
+    var cards = $$("[data-home-card]", wrap);
+    var chips = $$("[data-hfilter]", wrap);
+    var countEl = document.getElementById("homeCount");
+    var emptyEl = document.getElementById("homeEmpty");
+    var current = "";
+
+    function apply() {
+      var shown = 0;
+      cards.forEach(function (c) {
+        var tags = (c.getAttribute("data-tags") || "").split(/\s+/);
+        var ok = !current || tags.indexOf(current) !== -1;
+        c.classList.toggle("is-hidden", !ok);
+        if (ok) shown++;
+      });
+      chips.forEach(function (c) {
+        var on = (c.getAttribute("data-hfilter") || "") === current;
+        c.classList.toggle("active", on);
+        c.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      if (countEl) countEl.textContent = current
+        ? ("조건에 맞는 방법 " + shown + "개 / 전체 " + cards.length + "개")
+        : ("전체 " + cards.length + "개 방법");
+      if (emptyEl) emptyEl.hidden = shown !== 0;
+    }
+
+    chips.forEach(function (c) {
+      c.addEventListener("click", function () {
+        var f = c.getAttribute("data-hfilter") || "";
+        current = (f === "" || current === f) ? "" : f;
+        apply();
+      });
+    });
+    apply();
+  }
   function fallbackCopy(text, cb) {
     try {
       var ta = document.createElement("textarea");
@@ -881,6 +918,8 @@
     var summaryEl = document.getElementById("wizSummary");
     var statusEl = document.getElementById("wizStatus");
     var state = pipeLoad();
+    var picking = false;
+    var chooserFilter = "";
 
     function setStatus(msg, warn) {
       if (!statusEl) return;
@@ -902,6 +941,8 @@
 
     function startItem(id) {
       if (!PB[id]) return;
+      picking = false;
+      chooserFilter = "";
       state = pipeLoad();
       var existed = pipeHas(state, id);
       if (!existed) pipeAdd(state, id, "");
@@ -929,33 +970,88 @@
       }).join("") + '</div>';
     }
 
-    function starterCards() {
-      return '<div class="easy-start-grid">' + STARTERS.map(function (s) {
-        return '<article class="easy-card">' +
-          '<div class="easy-emoji" aria-hidden="true">' + pipeEsc(s.emoji) + '</div>' +
-          '<span class="pill group-pill easy-tag">' + pipeEsc(s.tag) + '</span>' +
-          '<h3>' + pipeEsc(s.title) + '</h3>' +
-          '<p class="easy-desc">' + pipeEsc(s.desc) + '</p>' +
-          '<ul class="easy-facts">' +
-          '<li><b>난이도</b><span>' + pipeEsc(s.difficulty) + '</span></li>' +
-          '<li><b>준비물</b><span>' + pipeEsc(s.prep) + '</span></li>' +
-          '<li><b>예상 첫 수익</b><span>' + pipeEsc(s.monthly) + ' · ' + pipeEsc(s.first_income) + '</span></li>' +
-          '</ul>' +
-          '<button type="button" class="btn primary easy-go" data-wiz-start="' + s.pb + '">이걸로 1단계 시작하기 →</button>' +
-          '</article>';
-      }).join("") + '</div>';
+    function chooserCounts() {
+      var c = {};
+      ORDER.forEach(function (id) {
+        var p = PB[id];
+        if (!p) return;
+        (p.tags || []).forEach(function (t) { c[t] = (c[t] || 0) + 1; });
+      });
+      return c;
+    }
+
+    function chooserChipsHtml(counts) {
+      var defs = data.homeFilters || [{ key: "", label: "전체" }];
+      return defs.map(function (f) {
+        var n = f.key === "" ? ORDER.length : (counts[f.key] || 0);
+        var on = (chooserFilter || "") === f.key;
+        return '<button type="button" class="hchip' + (on ? ' active' : '') + '" data-wz-filter="' + f.key + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
+          pipeEsc(f.label) + ' <em>' + n + '</em></button>';
+      }).join("");
+    }
+
+    function chooserCardsHtml() {
+      return ORDER.map(function (id) {
+        var p = PB[id];
+        if (!p) return "";
+        var tags = p.tags || [];
+        var badges = "";
+        if (p.popular) badges += '<span class="hm-badge pop">인기</span>';
+        if (tags.indexOf("beginner") !== -1) badges += '<span class="hm-badge beg">초보 추천</span>';
+        var hit = !chooserFilter || tags.indexOf(chooserFilter) !== -1;
+        return '<button type="button" class="wz-pick cat-' + pipeEsc(p.group) + (p.popular ? ' is-pop' : '') + (hit ? '' : ' is-hidden') + '" data-wiz-start="' + id + '" data-tags="' + pipeEsc(tags.join(" ")) + '">' +
+          '<span class="wzp-top"><span class="wzp-no">' + ("0" + p.no).slice(-2) + '</span><span class="hm-badges">' + badges + '</span></span>' +
+          '<strong class="wzp-name">' + pipeEsc(p.name) + '</strong>' +
+          '<small class="wzp-desc">' + pipeEsc(p.line || p.desc) + '</small>' +
+          '<small class="wzp-meta">' + pipeEsc(p.diff) + ' · ' + pipeEsc(p.earn) + '</small>' +
+          '</button>';
+      }).join("");
+    }
+
+    function chooserCountText() {
+      var shown = 0;
+      var cards = main ? main.querySelectorAll(".wz-pick") : [];
+      for (var i = 0; i < cards.length; i++) if (!cards[i].classList.contains("is-hidden")) shown++;
+      return chooserFilter
+        ? ("조건에 맞는 방법 " + shown + "개 / 전체 " + ORDER.length + "개")
+        : ("전체 " + ORDER.length + "개 방법");
+    }
+
+    function applyChooserFilter() {
+      if (!main) return;
+      var cards = main.querySelectorAll(".wz-pick");
+      for (var i = 0; i < cards.length; i++) {
+        var tags = (cards[i].getAttribute("data-tags") || "").split(/\s+/);
+        cards[i].classList.toggle("is-hidden", !!chooserFilter && tags.indexOf(chooserFilter) === -1);
+      }
+      var chips = main.querySelectorAll("[data-wz-filter]");
+      for (var j = 0; j < chips.length; j++) {
+        var on = (chips[j].getAttribute("data-wz-filter") || "") === (chooserFilter || "");
+        chips[j].classList.toggle("active", on);
+        chips[j].setAttribute("aria-pressed", on ? "true" : "false");
+      }
+      var cnt = document.getElementById("wzChooserCount");
+      if (cnt) cnt.textContent = chooserCountText();
     }
 
     function renderChooser() {
-      main.innerHTML = '<div class="wizard"><div class="wz-chooser">' +
-        '<h3>어떤 방법으로 시작할까요? 딱 1개만 고르세요</h3>' +
-        '<p>아래 3개 중 하나를 누르면 바로 1단계가 열려요. 다른 방법을 찾고 싶으면 맨 아래 ‘전체 36개 방법’을 펼쳐 보세요. 모든 기록은 이 기기에만 저장돼요.</p>' +
-        starterCards() +
-        '<details class="all-methods" id="wizAll">' +
-        '<summary>전체 36개 방법 중에서 고르기 (접기/펼치기)</summary>' +
-        '<div class="all-methods-body">' + pickGrid() + '</div>' +
-        '</details>' +
+      var counts = chooserCounts();
+      var hasItems = state.items.length > 0;
+      var act = activeItem();
+      var note = hasItems
+        ? '<p class="wz-chooser-note">새 방법을 누르면 ‘다음에 할 것’에 담겨요. 지금 하는 ' + (act && PB[act.id] ? '‘' + pipeEsc(PB[act.id].name) + '’' : '부업') + '을 끝내면 이어서 열려요.</p>'
+        : '';
+      main.innerHTML = '<div class="wizard"><div class="wz-chooser" id="wzChooser">' +
+        '<div class="wz-chooser-head"><span class="pill group-pill">36개 전체 열림</span><span class="pill ghost">처음부터 다 보여요</span></div>' +
+        '<h3>마음에 드는 방법 1개를 고르세요</h3>' +
+        '<p>처음부터 <strong>36개 전체</strong>가 열려 있어요. 위의 버튼(초보 추천·0원 시작·글쓰기·그림·디자인·AI 자동·영상·전자책·자료)으로 입맛대로 골라 보고, 마음에 드는 <strong>1개만</strong> 누르면 바로 1단계가 열려요. 모든 기록은 이 기기에만 저장돼요.</p>' +
+        note +
+        '<div class="hchooser-chips" role="group" aria-label="입맛 필터">' + chooserChipsHtml(counts) + '</div>' +
+        '<div class="glance-meta"><span id="wzChooserCount" aria-live="polite">' + chooserCountText() + '</span></div>' +
+        '<div class="wz-chooser-grid" id="wzChooserGrid">' + chooserCardsHtml() + '</div>' +
+        (hasItems ? '<p class="wz-back-link"><button type="button" data-wiz-cancel-pick="1">← 지금 하던 방법 화면으로 돌아가기</button></p>' : '') +
         '</div></div>';
+      applyChooserFilter();
     }
 
     function guide(list) {
@@ -1084,14 +1180,11 @@
           '<div class="wz-steps">' + stepsHtml + '</div>' +
         '</article>' +
         waitingHtml(p) +
-        '<details class="all-methods" style="margin-top:18px">' +
-          '<summary>다른 방법으로 바꾸고 싶어요? (36개 방법 보기)</summary>' +
-          '<div class="all-methods-body">' +
-            '<p class="all-methods-note">새 방법을 누르면 ‘다음에 할 것’에 담겨요. 지금 하는 1개를 끝내면 이어서 열려요. 지금 방법을 그만두려면 맨 아래 버튼을 누르세요.</p>' +
-            pickGrid() +
-            '<p class="wz-back-link"><button type="button" data-wiz-quit="1">지금 하는 부업 그만두기 (이 방법의 체크 내용 지우기)</button></p>' +
-          '</div>' +
-        '</details>' +
+        '<div class="wz-switch">' +
+          '<p class="wz-switch-note">새 방법을 고르면 ‘다음에 할 것’에 담겨요. 지금 하는 1개를 끝내면 이어서 열려요. 아래 버튼을 누르면 36개 전체를 필터 칩과 함께 다시 열어요.</p>' +
+          '<button type="button" class="btn ghost" data-wiz-choose="1">다른 방법으로 바꾸고 싶어요? 36개 전체 보기 →</button>' +
+          '<p class="wz-back-link"><button type="button" data-wiz-quit="1">지금 하는 부업 그만두기 (이 방법의 체크 내용 지우기)</button></p>' +
+        '</div>' +
       '</div>';
     }
 
@@ -1116,6 +1209,7 @@
           '<small>' + pipeEsc(np.diff) + ' · ' + pipeEsc(np.earn) + ' · 첫 돈까지 ' + pipeEsc(np.first) + '</small></div>' +
           '<button type="button" class="btn primary" data-wiz-start="' + np.id + '">' + (doneN + 1) + '번 부업 시작하기 →</button></div>' : '') +
         '<div class="wz-celebrate-alt">' +
+          '<button type="button" class="btn primary" data-wiz-choose="1">36개 중에서 직접 고르기 →</button>' +
           '<button type="button" class="btn ghost" data-wiz-reopen="' + donePb.id + '">완성한 부업 다시 보기</button>' +
           '<button type="button" class="btn ghost" data-wiz-reset="1">처음부터 다시 하기</button>' +
         '</div>' +
@@ -1151,6 +1245,7 @@
         }
       }
       if (!total) { renderChooser(); return; }
+      if (picking) { renderChooser(); return; }
       if (state.celebrate && PB[state.celebrate]) { renderCelebrate(PB[state.celebrate]); return; }
       var act2 = activeItem();
       if (!act2) { renderAllDone(); return; }
@@ -1177,16 +1272,34 @@
     }
 
     app.addEventListener("click", function (e) {
-      var t = e.target.closest ? e.target.closest("[data-wiz-start],[data-wz-done],[data-wiz-copy],[data-wiz-reopen],[data-wiz-quit],[data-wiz-reset],[data-wiz-choose]") : null;
+      var t = e.target.closest ? e.target.closest("[data-wiz-start],[data-wz-done],[data-wiz-copy],[data-wiz-reopen],[data-wiz-quit],[data-wiz-reset],[data-wiz-choose],[data-wz-filter],[data-wiz-cancel-pick]") : null;
       if (!t) return;
 
+      if (t.hasAttribute("data-wz-filter")) {
+        var fkey = t.getAttribute("data-wz-filter") || "";
+        chooserFilter = (fkey === "" || chooserFilter === fkey) ? "" : fkey;
+        applyChooserFilter();
+        return;
+      }
+      if (t.hasAttribute("data-wiz-cancel-pick")) {
+        picking = false;
+        chooserFilter = "";
+        render();
+        return;
+      }
       if (t.hasAttribute("data-wiz-start")) {
         startItem(t.getAttribute("data-wiz-start"));
         return;
       }
       if (t.hasAttribute("data-wiz-choose")) {
         state = pipeLoad(); state.celebrate = ""; pipeSave(state);
+        picking = true;
+        chooserFilter = "";
         render();
+        try {
+          var wr = document.getElementById("wizRoot");
+          if (wr && wr.scrollIntoView) wr.scrollIntoView({ behavior: "smooth", block: "start" });
+        } catch (err) {}
         return;
       }
       if (t.hasAttribute("data-wz-done")) {
@@ -1454,6 +1567,7 @@
     initTrafficCalc();
     initRecurringCalc();
     initGlance();
+    initHomeChooser();
     initCopy();
     initChecklist();
     initPipelineToggles();

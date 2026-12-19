@@ -728,6 +728,107 @@ def build_glance_board(context="home"):
 </div>'''
 
 
+# ─────────────────────────── 입맛대로 고르기: 36개 전체 열기 + 필터 칩 ───────────────────────────
+# 홈과 순서대로 따라하기 첫 화면에서 36개 전체를 처음부터 열어 두고, 큰 필터 칩으로 좁혀 고르게 한다.
+HOME_POPULAR = [s["pb"] for s in EASY_START]  # 인기 3개 (인기 + 초보 추천 뱃지)
+HOME_TASTE = {
+    "write": {"naver-blog", "adsense-media", "threads-funnel", "naver-kin-expert", "webnovel-serialization",
+              "newsletter-community", "cold-email-leadgen", "domestic-cpa", "travel-ota", "lead-cpa",
+              "ai-tools-recurring", "b2b-saas"},
+    "design": {"stock-assets", "digital-templates", "minc-designhub", "emoticon-creator",
+               "ai-creative-outsourcing", "ai-virtual-model"},
+    "video": {"youtube-shopping", "youtube-shorts-longform", "instagram-dm", "ai-creative-outsourcing",
+              "ai-narration-dubbing"},
+    "doc": {"kdp-niche", "knowledge-products", "digital-templates", "kmong-taling", "webnovel-serialization",
+            "ai-prompt-templates"},
+}
+HOME_FILTERS = [
+    ("", "전체"),
+    ("beginner", "초보 추천"),
+    ("zero", "0원 시작"),
+    ("write", "글쓰기"),
+    ("design", "그림·디자인"),
+    ("auto", "AI 자동"),
+    ("video", "영상"),
+    ("doc", "전자책·자료"),
+]
+
+
+def pb_home_tags(p):
+    """홈·따라하기 필터 칩에 걸리는 태그 목록(한 방법이 여러 태그에 들어갈 수 있음)."""
+    pid = p["id"]
+    flags = p.get("glance", {}).get("flags", [])
+    tags = []
+    if pid in HOME_POPULAR or diff_bucket(p["meta"].get("difficulty", "")) == "easy":
+        tags.append("beginner")
+    if "zero" in flags:
+        tags.append("zero")
+    if "auto" in flags:
+        tags.append("auto")
+    for k in ("write", "design", "video", "doc"):
+        if pid in HOME_TASTE[k]:
+            tags.append(k)
+    return tags
+
+
+def easy_one_line(desc):
+    """쉬운 한 줄 설명: 첫 문장을 쓰고, 너무 짧으면 둘째 문장까지 붙인다."""
+    s = str(desc).strip()
+    parts = [x for x in re.split(r"(?<=[.!?])\s+", s) if x]
+    out = parts[0] if parts else s
+    if len(out) < 34 and len(parts) > 1:
+        out = out + " " + parts[1]
+    return out
+
+
+def home_filter_counts():
+    counts = {k: 0 for k, _ in HOME_FILTERS}
+    for p in PLAYBOOKS:
+        counts[""] += 1
+        for t in pb_home_tags(p):
+            if t in counts:
+                counts[t] += 1
+    return counts
+
+
+def home_chooser_html():
+    """홈: 36개 전체를 처음부터 펼쳐 두고, 필터 칩 + 카드마다 큰 시작 버튼."""
+    counts = home_filter_counts()
+    chips = ""
+    for key, label in HOME_FILTERS:
+        active = " active" if key == "" else ""
+        pressed = "true" if key == "" else "false"
+        chips += (f'<button class="hchip{active}" type="button" data-hfilter="{key}" aria-pressed="{pressed}">'
+                  f'{esc(label)} <em>{counts[key]}</em></button>')
+    cards = ""
+    _by_id = {p["id"]: p for p in PLAYBOOKS}
+    # 인기 3개를 맨 앞에 두어 눈에 잘 띄게 하고, 나머지는 번호 순서대로 이어 보여 준다.
+    _ordered = [_by_id[pid] for pid in HOME_POPULAR] + [p for p in PLAYBOOKS if p["id"] not in HOME_POPULAR]
+    for p in _ordered:
+        ez = EASY_PB[p["id"]]
+        tags = pb_home_tags(p)
+        is_pop = p["id"] in HOME_POPULAR
+        badges = ""
+        if is_pop:
+            badges += '<span class="hm-badge pop">인기</span>'
+        if "beginner" in tags:
+            badges += '<span class="hm-badge beg">초보 추천</span>'
+        cards += f'''<article class="hm-card cat-{p["group"]}{" is-pop" if is_pop else ""}" data-home-card data-id="{p["id"]}" data-tags="{esc(" ".join(tags))}">
+  <div class="hm-top"><span class="hm-no">{p["no"]:02d}</span><span class="hm-badges">{badges}</span><span class="hm-ic">{icon_svg(p["group"])}</span></div>
+  <h3 class="hm-name">{esc(ez["name"])}</h3>
+  <p class="hm-desc">{esc(easy_one_line(ez["desc"]))}</p>
+  <ul class="hm-facts"><li><b>한 달 예상 돈</b><span>{esc(ez["earn"])}</span></li><li><b>첫 돈까지</b><span>{esc(p["meta"].get("first", "—"))}</span></li></ul>
+  <a class="btn primary hm-go" href="pipeline.html?start={p["id"]}">이걸로 1단계 시작하기 →</a>
+  <a class="hm-more" href="playbooks.html#pb-{p["id"]}">안내서 자세히 보기 →</a>
+</article>'''
+    return f'''<div class="home-chooser" id="homeChooser">
+  <div class="home-chips" role="group" aria-label="입맛대로 고르기 필터">{chips}</div>
+  <div class="home-chooser-meta"><span id="homeCount" aria-live="polite">전체 {len(PLAYBOOKS)}개 방법</span><span class="home-chooser-hint">칩을 누르면 골라 보기 쉬워요 · 아무거나 눌러도 1단계부터 차근차근!</span></div>
+  <div class="hm-grid" id="homeGrid">{cards}</div>
+  <p class="glance-empty" id="homeEmpty" hidden>조건에 맞는 방법이 없어요. ‘전체’를 눌러 주세요.</p>
+</div>'''
+
+
 # ─────────────────────────── INDEX ───────────────────────────
 def easy_start_cards():
     cards = ""
@@ -827,7 +928,7 @@ def build_index():
         ("가입만 하면 돈이 들어오나요?",
          "아니요. 가입한 뒤 통장(또는 페이팔·페이오니어)과 세금 정보를 꼭 등록해야 돈이 들어와요. 각 방법의 4단계 '돈 받을 통장 연결하기'를 따라 하세요."),
         ("처음에는 어떤 방법을 고르면 좋나요?",
-         "홈 첫 화면의 3가지 카드 중 하나를 누르면 돼요. 글쓰기·그림·전자책 중 끌리는 것을 하나만 고르고, 4단계를 끝낸 뒤 다음 방법으로 넘어가세요."),
+         "홈 첫 화면에 36개 방법이 모두 열려 있어요. 위쪽 필터 칩(초보 추천·0원 시작·글쓰기·그림·디자인·AI 자동·영상·전자책·자료)으로 입맛대로 좁혀 보고, 마음에 드는 것 하나만 눌러 4단계를 끝낸 뒤 다음 방법으로 넘어가세요."),
         ("이 사이트의 기록은 어디에 저장되나요?",
          "내가 고른 방법과 체크한 내용은 내 기기(브라우저)에만 저장돼요. 서버로 보내지 않아요."),
     ]
@@ -870,7 +971,7 @@ def build_index():
     <aside class="hero-panel" aria-label="처음 시작하면 이렇게 돼요">
       <div class="hp-head"><span class="dot"></span> 처음 시작하면 이렇게 돼요</div>
       <ol class="hero-flow">
-        <li><b>1</b><span><strong>마음에 드는 1개 고르기</strong><small>아래 3개 중 하나만 누르세요</small></span></li>
+        <li><b>1</b><span><strong>마음에 드는 1개 고르기</strong><small>아래 36개 중 하나만 누르세요</small></span></li>
         <li><b>2</b><span><strong>사이트에 가입하기</strong><small>초록 버튼을 누르고 무료로 가입</small></span></li>
         <li><b>3</b><span><strong>AI에게 시킬 말을 복사해서 붙여넣기</strong><small>글·그림·명령어를 AI가 만들어 줘요</small></span></li>
         <li><b>4</b><span><strong>올리고 통장 연결하기</strong><small>4단계만 누르면 끝!</small></span></li>
@@ -885,11 +986,10 @@ def build_index():
 <section class="section tight" id="start-here">
   <div class="wrap">
     <div class="sec-head">
-      <div><p class="eyebrow">지금 딱 1개만 고르세요</p><h2>지금 딱 1개만 골라 시작해요</h2></div>
-      <p class="sec-desc">셋 중에 마음에 드는 것을 <strong>하나만</strong> 누르세요. 누르면 바로 순서대로 따라하기 화면으로 넘어가요. 나머지는 그 1개를 끝낸 다음에 해요.</p>
+      <div><p class="eyebrow">36개 전체 활짝 열어 두었어요</p><h2>마음에 드는 걸 입맛대로 골라 보세요</h2></div>
+      <p class="sec-desc">이제 3개만 보여주지 않아요. <strong>36개 전체</strong>를 처음부터 다 열어 두었어요. 위의 버튼으로 글쓰기·그림·영상처럼 좋아하는 것만 골라 보고, 어느 것이든 <strong>딱 1개만</strong> 큰 초록 버튼을 누르면 바로 1단계가 열려요. 하나를 끝낸 다음에 다음 것을 고르면 돼요.</p>
     </div>
-    <div class="easy-start-grid">{_start_cards}</div>
-    <p class="easy-start-more">셋 다 마음에 안 들면? <a href="#all-methods">전체 36개 방법 다 보기 ↓</a></p>
+    {home_chooser_html()}
   </div>
 </section>
 
@@ -909,13 +1009,11 @@ def build_index():
 
 <section class="section tight" id="all-methods">
   <div class="wrap">
-    <details class="all-methods" id="allMethodsDetails">
-      <summary>전체 36개 방법 다 보기 (접기/펼치기)</summary>
-      <div class="all-methods-body">
-        <p class="all-methods-note">처음에는 안 봐도 돼요. 궁금할 때만 열어서 36가지 방법을 한 줄씩 비교해 보세요. 줄을 누르면 그 방법의 안내서로 이동해요.</p>
-        {build_glance_board('home')}
-      </div>
-    </details>
+    <div class="sec-head">
+      <div><p class="eyebrow">한 줄 비교표</p><h2>36개 방법을 표로 한눈에 비교해요</h2></div>
+      <p class="sec-desc">줄을 누르면 그 방법의 안내서로 이동해요. ‘돈 안 들여요’·‘AI가 자동으로 해요’ 같은 버튼으로 조건에 맞는 방법만 남겨 볼 수 있어요.</p>
+    </div>
+    {build_glance_board('home')}
   </div>
 </section>
 
@@ -1464,7 +1562,10 @@ def wiz_payload():
         g = p.get("group", "platform")
         pb[p["id"]] = {
             "id": p["id"], "no": p["no"], "name": ez["name"], "desc": ez["desc"],
+            "line": easy_one_line(ez["desc"]),
             "earn": ez["earn"], "diff": ez["diff"], "prep": ez["prep"],
+            "tags": pb_home_tags(p), "popular": p["id"] in HOME_POPULAR,
+            "beginner": "beginner" in pb_home_tags(p),
             "first": humanize_text(p["meta"].get("first", "—")),
             "capital": humanize_text(p["meta"].get("capital", "—")),
             "group": g, "groupLabel": GROUP_LABEL.get(g, g),
@@ -1482,6 +1583,7 @@ def wiz_payload():
         "order": EASY_ORDER,
         "starters": [s["pb"] for s in EASY_START],
         "easyStart": EASY_START,
+        "homeFilters": [{"key": k, "label": l} for k, l in HOME_FILTERS],
         "steps": WIZ_STEPS,
     }, ensure_ascii=False)
     return raw.replace("</", "<\\/")
@@ -1495,9 +1597,9 @@ def build_pipeline():
     hero = page_hero(
         "순서대로 따라하기",
         "한 번에 딱 1개만,<br>큰 버튼 4번 누르면 끝나요",
-        "마음에 드는 방법 <strong>1개만</strong> 고르세요. 그러면 ① 사이트 가입하기 → ② AI로 세팅하기 → ③ 완성한 것 올리기 → ④ 돈 받을 통장 연결하기 순서로 <strong>큰 버튼이 하나씩 열려요</strong>. 한 단계를 끝내고 ‘했어요’ 버튼을 누르면 다음 단계가 열립니다. 기록은 이 기기에만 저장돼요.",
+        "처음에는 <strong>36개 전체</strong>가 필터 칩과 함께 열려 있어 입맛대로 고를 수 있어요. 마음에 드는 방법 <strong>1개만</strong> 고르세요. 그러면 ① 사이트 가입하기 → ② AI로 세팅하기 → ③ 완성한 것 올리기 → ④ 돈 받을 통장 연결하기 순서로 <strong>큰 버튼이 하나씩 열려요</strong>. 한 단계를 끝내고 ‘했어요’ 버튼을 누르면 다음 단계가 열립니다. 기록은 이 기기에만 저장돼요.",
         '<div class="pipe-hero-actions">'
-        '<a class="btn primary" href="#wizRoot">1단계 시작하러 가기 ↓</a>'
+        '<a class="btn primary" href="#wizRoot">36개 중에서 고르러 가기 ↓</a>'
         '<a class="btn ghost" href="playbooks.html">쉬운 방법 36개 보기</a>'
         '</div>',
     )
