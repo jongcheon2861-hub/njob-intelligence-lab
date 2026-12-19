@@ -15,7 +15,7 @@
 | `guides.html` | 심층 가이드 6편 (세금·정산, 대가성 표시, 애드센스 승인, 심사 병목, 자동화 스택, **가입·결제·정산 계좌 세팅 — Payoneer·Wise·PayPal·W-8BEN·국내 3.3%**) |
 | `about.html` `privacy.html` `contact.html` `disclaimer.html` `404.html` | 소개·편집 원칙, 개인정보처리방침, 문의, 면책·제휴 고지, 커스텀 404 |
 | `robots.txt` `sitemap.xml` `ads.txt` `favicon.svg` `assets/img/og-cover.png` `.nojekyll` | 검색·애드센스·소셜 미리보기(OG 1200×630) 파일 |
-| `assets/css/style.css` `assets/js/app.js` | 스타일·프론트엔드 스크립트 (외부 라이브러리 없음) |
+| `assets/css/style.css` `assets/js/app.js` `assets/js/ads-config.js` | 스타일·프론트엔드 스크립트, **Google AdSense 중앙 설정(1곳 수정)** · 고단가 슬롯 가이드 · 다음 추천 단계 · 이탈 방지 토스트 (외부 라이브러리 없음) |
 | `build.py` `content_*.py` | 정적 HTML을 생성하는 빌드 스크립트와 콘텐츠 데이터(원천 자료) |
 
 ## 확인 기준
@@ -45,7 +45,17 @@ python3 build.py
 ```
 
 - 사이트 주소(저장소 이름)를 바꾸면 `build.py`의 `SITE_URL`을 고치고 다시 빌드하세요(canonical·sitemap에 반영).
-- 애드센스 승인 후 `ads.txt`의 주석 처리된 `google.com, pub-..., DIRECT, f08c47fec0942fa0` 줄을 발급받은 pub ID로 바꾸세요.
+- 애드센스 승인 후에는 아래 **「애드센스 승인 후 설정」**대로 `assets/js/ads-config.js` 한 곳만 수정하고 `python3 build.py`를 다시 실행하세요(`ads.txt`·`<head>` 태그 자동 동기화).
+
+## 애드센스 승인 후 설정 (1곳만 수정)
+
+1. `assets/js/ads-config.js`의 `client`에 발급받은 게시자 ID(`ca-pub-...`)를, `slots`에 광고 단위 슬롯 ID 3종(`leaderboard`·`inarticle`·`multiplex`)을 입력합니다.
+2. `python3 build.py`를 실행하면 `ads.txt`의 `google.com, pub-..., DIRECT, f08c47fec0942fa0` 줄과 모든 페이지 `<head>`의 애드센스 스크립트(하단 앵커 `data-overlays="bottom"`)가 자동으로 생성되고, 모든 `.ad-slot`이 실광고로 전환됩니다.
+3. 애드센스 > 광고 > 사이트 편집 > 오버레이 형식에서 **Vignette ads(전면광고)**를 ON으로 두면 내부 페이지 이동 시 Vignette가 노출됩니다. Auto Ads 스크립트가 전 페이지에 들어가므로 앵커·전면광고가 공식 방식으로 동작합니다.
+
+- 미승인 상태(플레이스홀더)에서는 모든 광고 슬롯이 `display:none`으로 접혀 방문자에게 빈 회색 박스가 보이지 않습니다.
+- `?adpreview=1`로 접속할 때만 고단가 배치 위치·슬롯 타입·예상 역할을 담은 가이드 박스가 보입니다(광고 스크립트는 불러오지 않음).
+- 이탈 방지 토스트(광고 아님): 스크롤 65% 이상 또는 데스크톱 상단 이탈 의도 시 세션당 1회만 표시되고, 닫기·`다시 보지 않기`(localStorage)를 지원합니다. 모바일에서는 하단 슬라이드업으로 화면을 가리지 않습니다.
 
 ## 배포 (GitHub Pages)
 

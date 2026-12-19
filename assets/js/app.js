@@ -173,7 +173,15 @@
       else if (mode === "cookie") sorted.sort(function (a, b) { return (+b.dataset.cookie) - (+a.dataset.cookie); });
       else if (mode === "min") sorted.sort(function (a, b) { return (+a.dataset.min) - (+b.dataset.min); });
       else if (mode === "name") sorted.sort(function (a, b) { return (a.dataset.name || "").localeCompare(b.dataset.name || "", "ko"); });
-      sorted.forEach(function (c) { grid.appendChild(c); });
+      // 카드 그리드 중간의 인아티클 광고 슬롯은 "보이는 카드" 중간에 유지한다
+      var adSlot = grid.querySelector(".ad-slot");
+      var visible = sorted.filter(function (c) { return !c.classList.contains("is-hidden"); });
+      var midCard = visible.length ? visible[Math.ceil(visible.length / 2) - 1] : null;
+      sorted.forEach(function (c) {
+        grid.appendChild(c);
+        if (adSlot && c === midCard) grid.appendChild(adSlot);
+      });
+      if (adSlot && visible.length === 0) grid.appendChild(adSlot);
     }
 
     Object.keys(sel).forEach(function (k) {
@@ -1328,6 +1336,86 @@
     setTimeout(markAll, 300);
   }
 
+  /* ── 10. 비침해적 이탈 방지 안내 토스트 (광고 아님 · 세션당 1회) ── */
+  function initExitToast() {
+    var el = document.getElementById("exitToast");
+    if (!el) return;
+    var page = (document.body && document.body.getAttribute("data-page")) || "";
+    var allowed = { index: 1, playbooks: 1, pipeline: 1, affiliates: 1, calculator: 1, guides: 1 };
+    if (!allowed[page]) return;
+
+    var SESSION_KEY = "sih_exit_toast_v1";
+    var MUTE_KEY = "sih_exit_toast_muted_v1";
+    var shown = false;
+
+    try { if (window.localStorage && localStorage.getItem(MUTE_KEY) === "1") return; } catch (e) {}
+
+    function alreadySeen() {
+      try { return !!(window.sessionStorage && sessionStorage.getItem(SESSION_KEY) === "1"); }
+      catch (e) { return shown; }
+    }
+    function markSeen() {
+      try { if (window.sessionStorage) sessionStorage.setItem(SESSION_KEY, "1"); } catch (e) {}
+    }
+
+    var go = document.getElementById("exitToastGo");
+    if (go && page === "pipeline") {
+      go.setAttribute("href", "#roadmap");
+      go.textContent = "1단계부터 하나만 골라 시작하기 →";
+    }
+
+    function hide() {
+      if (el.hidden) return;
+      el.classList.remove("show");
+      document.body.classList.remove("exit-toast-on");
+      setTimeout(function () { el.hidden = true; }, 240);
+    }
+    function show() {
+      if (shown || alreadySeen()) return;
+      shown = true;
+      markSeen();
+      el.hidden = false;
+      document.body.classList.add("exit-toast-on");
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () { el.classList.add("show"); });
+      });
+    }
+
+    var closeBtn = document.getElementById("exitToastClose");
+    if (closeBtn) closeBtn.addEventListener("click", hide);
+    var muteBtn = document.getElementById("exitToastMute");
+    if (muteBtn) muteBtn.addEventListener("click", function () {
+      try { if (window.localStorage) localStorage.setItem(MUTE_KEY, "1"); } catch (e) {}
+      hide();
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !el.hidden) hide();
+    });
+
+    // 1) 스크롤 65% 이상 읽었을 때
+    var ticking = false;
+    function onScroll() {
+      if (shown) return;
+      ticking = false;
+      var doc = document.documentElement;
+      var scrollable = doc.scrollHeight - window.innerHeight;
+      if (scrollable < 240) return;
+      var ratio = (window.scrollY || window.pageYOffset || 0) / scrollable;
+      if (ratio >= 0.65) show();
+    }
+    window.addEventListener("scroll", function () {
+      if (!ticking) { ticking = true; requestAnimationFrame(onScroll); }
+    }, { passive: true });
+
+    // 2) 데스크톱 상단 이탈 의도 (마우스가 뷰포트 밖으로 나갈 때)
+    document.addEventListener("mouseout", function (e) {
+      if (e.relatedTarget || e.toElement) return;
+      if (typeof e.clientY === "number" && e.clientY <= 0) show();
+    });
+
+    onScroll();
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     initNav();
     initPlaybooks();
@@ -1342,5 +1430,6 @@
     initPipelineBuilder();
     initToTop();
     initTableHints();
+    initExitToast();
   });
 })();

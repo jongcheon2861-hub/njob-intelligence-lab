@@ -195,6 +195,41 @@ FAVICON = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
 </svg>"""
 
 
+# ── AdSense 중앙 설정(assets/js/ads-config.js) ↔ ads.txt · <head> 동기화 ──
+ADS_CONFIG_PATH = os.path.join(ROOT, "assets", "js", "ads-config.js")
+
+
+def _read_ads_config_flags():
+    """ads-config.js 의 client · autoAds.anchor 를 읽어 ads.txt/head 정적 태그에 반영한다."""
+    try:
+        with open(ADS_CONFIG_PATH, "r", encoding="utf-8") as f:
+            src = f.read()
+    except OSError:
+        return "", True
+    m = re.search(r'client\s*:\s*["\']([^"\']+)["\']', src)
+    cid = (m.group(1) if m else "").strip().replace(" ", "")
+    if re.fullmatch(r"pub-\d{16}", cid):
+        cid = "ca-" + cid
+    if not (re.fullmatch(r"ca-pub-\d{16}", cid) and not re.fullmatch(r"ca-pub-0{16}", cid)):
+        cid = ""
+    ma = re.search(r'anchor\s*:\s*(true|false)', src)
+    anchor = (ma.group(1) == "true") if ma else True
+    return cid, anchor
+
+
+ADS_CLIENT, ADS_ANCHOR = _read_ads_config_flags()
+
+
+def adsense_head_tag():
+    """승인 후 ads-config.js에 pub ID를 넣으면 모든 페이지 <head>에 정적 태그가 생성된다."""
+    if not ADS_CLIENT:
+        return ""
+    overlays = ' data-overlays="bottom"' if ADS_ANCHOR else ""
+    return (f'<meta name="google-adsense-account" content="{ADS_CLIENT}">\n'
+            f'<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={ADS_CLIENT}"'
+            f'{overlays} crossorigin="anonymous" data-sih-adsense="1"></script>')
+
+
 def head(page_id, title, description, canonical_path, extra_jsonld="", extra_css="", robots="index, follow"):
     canonical = f"{SITE_URL}/{canonical_path}" if canonical_path else SITE_URL + "/"
     return f"""<!DOCTYPE html>
@@ -224,6 +259,8 @@ def head(page_id, title, description, canonical_path, extra_jsonld="", extra_css
 <meta property="og:image:alt" content="{esc(title)}">
 <meta name="author" content="{BRAND}">
 <link rel="stylesheet" href="assets/css/style.css">
+<script src="assets/js/ads-config.js"></script>
+{adsense_head_tag()}
 {extra_css}
 {extra_jsonld}
 </head>
@@ -292,6 +329,7 @@ def footer():
   </div>
 </footer>
 <button class="to-top" id="toTop" type="button" aria-label="페이지 맨 위로 이동"><span aria-hidden="true">↑</span><em>맨 위로</em></button>
+{exit_toast()}
 <script src="assets/js/app.js" defer></script>
 </body>
 </html>
@@ -312,6 +350,122 @@ def page_hero(eyebrow, h1, lead, extra=""):
 
 def badge(text, kind=""):
     return f'<span class="badge {kind}">{esc(text)}</span>'
+
+
+# ─────────────────────────── ADSENSE 고단가 슬롯 · 다음 추천 단계 · 이탈 방지(v6) ───────────────────────────
+AD_ROLE_META = {
+    "top-leaderboard": {
+        "cls": "ad-slot--top-leaderboard", "key": "leaderboard",
+        "type": "상단 리더보드 · 인피드",
+        "size": "반응형 디스플레이 · 970×90 / 320×100",
+        "format": "auto", "layout": "",
+        "role": "히어로 직후 첫 시선 구간. 첫 화면 100%를 가리지 않아 바운스를 막으면서 고단가 금융·제휴 광고를 노출합니다.",
+    },
+    "in-article": {
+        "cls": "ad-slot--in-article", "key": "inarticle",
+        "type": "본문 중간 인아티클",
+        "size": "In-Article Fluid · 반응형 (높이 예약)",
+        "format": "fluid", "layout": "in-article",
+        "role": "본문 체류 구간. 읽던 흐름을 끊지 않고 결과·카드 사이에서 체류 시간을 수익으로 연결하는 고단가 자리입니다.",
+    },
+    "bottom-multiplex": {
+        "cls": "ad-slot--bottom-multiplex", "key": "multiplex",
+        "type": "하단 멀티플렉스 · 마무리 추천형",
+        "size": "Multiplex (autorelaxed) · 추천 광고 2~8개",
+        "format": "autorelaxed", "layout": "",
+        "role": "본문 끝 푸터 위. 페이지를 다 읽은 방문자에게 관련 광고로 다음 페이지뷰를 유도합니다.",
+    },
+}
+
+
+def ad_slot(role, placement, inline=False, extra_cls=""):
+    """반응형 광고 컨테이너(.ad-slot). 미승인 시 CSS로 접히고 ?adpreview=1에서만 가이드 박스로 보인다."""
+    m = AD_ROLE_META[role]
+    fmt_attr = f' data-ad-format="{m["format"]}"' if m["format"] else ""
+    lay_attr = f' data-ad-layout="{m["layout"]}"' if m["layout"] else ""
+    cls = (m["cls"] + (" " + extra_cls if extra_cls else "")).strip()
+    inner = f"""<aside class="ad-slot {cls}" data-ad-slot-role="{role}" data-ad-slot-key="{m['key']}"{fmt_attr}{lay_attr} data-ad-placement="{esc(placement)}" aria-label="광고 영역">
+  <span class="ad-tag" aria-hidden="true">AD</span>
+  <div class="ad-frame">
+    <div class="ad-guide">
+      <div class="ad-guide-head"><span class="ad-guide-type">{esc(m['type'])}</span><span class="ad-guide-size">{esc(m['size'])}</span></div>
+      <strong class="ad-guide-title">{esc(placement)}</strong>
+      <p class="ad-guide-role">{esc(m['role'])}</p>
+      <div class="ad-guide-foot"><span>role: {role}</span><span>slot: {m['key']}</span><span>상태: 미승인 플레이스홀더</span></div>
+    </div>
+  </div>
+</aside>"""
+    if inline:
+        return inner
+    return f'<div class="ad-wrap">{inner}</div>'
+
+
+NEXT_STEPS = {
+    "index": [
+        ("01", "수익 계산기로 내 숫자 확인", "방문·전환·객단가로 실수령액 역산", "calculator.html"),
+        ("02", "파이프라인 빌더로 1단계 담기", "오늘 할 1단계만 골라 브라우저에 저장", "pipeline.html"),
+        ("03", f"실전 플레이북 {len(PLAYBOOKS)}편", "가입 → 실행 → 수익화 3단계 로드맵", "playbooks.html"),
+        ("04", f"제휴 채널 DB {len(AFFILIATES)}개", "수수료·쿠키·정산을 비교하고 바로 신청", "affiliates.html"),
+    ],
+    "playbooks": [
+        ("01", "제휴 채널 DB에서 가입처 찾기", "수수료·쿠키·정산 비교 후 공식 신청", "affiliates.html"),
+        ("02", "내 파이프라인에 담아 5단계로 관리", "담은 플레이북을 STEP별로 추적", "pipeline.html"),
+        ("03", "수익 계산기로 환산하기", "내 트래픽의 실수령액 계산", "calculator.html"),
+        ("04", "막히는 관문은 심층 가이드", "계좌·세금·승인·대가성 표시", "guides.html"),
+    ],
+    "pipeline": [
+        ("01", "플레이북에서 STEP 1 열기", "가입·준비 체크리스트부터 실행", "playbooks.html"),
+        ("02", "수익 계산기로 목표 역산", "필요 방문자·판매 건수 확인", "calculator.html"),
+        ("03", "제휴 채널 DB에서 가입", "내 조건에 맞는 채널 필터링", "affiliates.html"),
+        ("04", "계좌·세금 세팅 가이드", "Payoneer·Wise·PayPal·W-8BEN", "guides.html#g-account-setup"),
+    ],
+    "affiliates": [
+        ("01", "내 트래픽으로 수익 계산", "수수료율·전환율로 실수령액 계산", "calculator.html"),
+        ("02", "해당 플레이북 실행 로드맵", "가입 → 실행 → 수익화 3단계", "playbooks.html"),
+        ("03", "파이프라인에 담아 관리", "1단계부터 하나씩 저장", "pipeline.html"),
+        ("04", "가입·정산 계좌 세팅", "W-8BEN·국내 3.3%·출금 계좌", "guides.html#g-account-setup"),
+    ],
+    "calculator": [
+        ("01", "결과를 파이프라인에 담기", "1단계 파이프라인 하나만 골라 저장", "pipeline.html"),
+        ("02", "이 수치를 만들 플레이북", "방법·비용·첫 수익 기간 비교", "playbooks.html"),
+        ("03", "실제 수수료율 제휴 DB", f"채널 {len(AFFILIATES)}개의 요율·쿠키·정산", "affiliates.html"),
+        ("04", "세금·출금 실수령 가이드", "W-8BEN 10%·3.3%·Payoneer vs Wise", "guides.html#g-tax-payout"),
+    ],
+    "guides": [
+        ("01", "애드센스 승인 → 미디어 플레이북", "검색 미디어 + 애드센스 로드맵", "playbooks.html#pb-adsense-media"),
+        ("02", "계좌 세팅 후 파이프라인 시작", "1단계 파이프라인 하나만 담기", "pipeline.html"),
+        ("03", "내 수익 계산해 보기", "실수령액과 필요 트래픽 역산", "calculator.html"),
+        ("04", "제휴 채널 DB에서 수익원 찾기", f"채널 {len(AFFILIATES)}개 비교", "affiliates.html"),
+    ],
+}
+
+
+def next_steps(page_key):
+    """전면광고(Vignette)는 내부 페이지 이동에서 노출 — 다음 행동으로 잇는 1줄 내비게이션 카드."""
+    cards = "".join(
+        f'<a class="next-card" href="{href}"><span class="nc-step" aria-hidden="true">{no}</span>'
+        f'<span class="nc-body"><strong>{esc(title)}</strong><small>{esc(desc)}</small></span>'
+        f'<span class="nc-arrow" aria-hidden="true">→</span></a>'
+        for no, title, desc, href in NEXT_STEPS[page_key]
+    )
+    return (f'<section class="next-sec" aria-label="다음 추천 단계"><div class="wrap">'
+            f'<p class="next-eyebrow">NEXT STEP · 다음 추천 단계</p>'
+            f'<nav class="next-grid" aria-label="다음 추천 단계 바로가기">{cards}</nav>'
+            f'</div></section>')
+
+
+def exit_toast():
+    """광고가 아닌 비침해적 이탈 방지 안내 — 앱 스크립트가 세션당 1회만 노출."""
+    return """<div class="exit-toast" id="exitToast" role="region" aria-label="파이프라인 저장 제안" hidden>
+  <button class="et-close" id="exitToastClose" type="button" aria-label="닫기">✕</button>
+  <span class="et-badge">NEXT STEP · 저장 제안</span>
+  <p class="et-title">지금 1단계 파이프라인 하나만 담아두고 저장하기</p>
+  <p class="et-desc">고른 플레이북은 이 브라우저에만 저장되어 다음에 이어서 할 수 있어요.</p>
+  <div class="et-actions">
+    <a class="btn primary et-go" id="exitToastGo" href="pipeline.html">1단계 파이프라인 담기 →</a>
+    <button class="et-mute" id="exitToastMute" type="button">다시 보지 않기</button>
+  </div>
+</div>"""
 
 
 def build_matrix():
@@ -530,6 +684,8 @@ def build_index():
   </div>
 </section>
 
+{ad_slot("top-leaderboard", "홈 · 히어로 직후")}
+
 <section class="section tight glance-sec" id="glance">
   <div class="wrap">
     <div class="sec-head">
@@ -539,6 +695,8 @@ def build_index():
     {build_glance_board('home')}
   </div>
 </section>
+
+{ad_slot("in-article", "홈 · 통합 비교표 직후")}
 
 <section class="section tight" id="pipeline">
   <div class="wrap">
@@ -697,6 +855,8 @@ def build_index():
   </div>
 </section>
 
+{ad_slot("in-article", "홈 · 계산기 티저 직후")}
+
 <section class="section alt">
   <div class="wrap">
     <div class="sec-head"><div><p class="eyebrow">DEEP GUIDES</p><h2>막히는 지점은 가이드로</h2></div><a class="text-link" href="guides.html">전체 가이드 →</a></div>
@@ -722,6 +882,8 @@ def build_index():
     <div class="faq-list">{faq_html}</div>
   </div>
 </section>
+{next_steps("index")}
+{ad_slot("bottom-multiplex", "홈 · 본문 끝 푸터 위")}
 """
     return head(
         "index",
@@ -939,7 +1101,12 @@ def build_playbooks():
     toc = "".join(
         f'<a href="#pb-{p["id"]}" data-group="{p["group"]}"><span>{p["no"]:02d}</span>{esc(p["title"].split(" — ")[0])}</a>' for p in PLAYBOOKS
     )
-    arts = "".join(render_playbook(p) for p in PLAYBOOKS)
+    _pb_parts = []
+    for _i, _p in enumerate(PLAYBOOKS, 1):
+        _pb_parts.append(render_playbook(_p))
+        if _i in (12, 24):
+            _pb_parts.append(ad_slot("in-article", f"플레이북 {_i}편 간격 · 인아티클", inline=True))
+    arts = "".join(_pb_parts)
     ld = f"""<script type="application/ld+json">
 {{"@context":"https://schema.org","@type":"CollectionPage","name":"실전 수익화 플레이북","inLanguage":"ko","url":"{SITE_URL}/playbooks.html","hasPart":[{{"@type":"ItemList","numberOfItems":{len(PLAYBOOKS)},"itemListElement":[{",".join('{"@type":"ListItem","position":%d,"name":%s,"url":"%s/playbooks.html#pb-%s"}' % (p['no'], json_str(p['title']), SITE_URL, p['id']) for p in PLAYBOOKS)}]}}]}}
 </script>"""
@@ -948,7 +1115,7 @@ def build_playbooks():
         f"실전 수익화 플레이북 {len(PLAYBOOKS)}편",
         "단순 나열을 거부합니다. 각 플레이북은 <strong>가입 → 실행 → 수익화 3단계 로드맵(체크리스트·진행률 저장) → 손익분기 시뮬레이션 → 복붙 템플릿 → 함정&복구 처방전 → 설계도 → 오늘 할 일</strong> 순서로, 공식 가입·정산 계좌 세팅과 바로가기 버튼까지 담았습니다. 상단 <strong>통합 비교표</strong>에서 36개 모델을 한 화면으로 비교하거나, 아래 <strong>카테고리 탭과 키워드 검색</strong>으로 원하는 모델만 골라 보세요.",
         f'<div class="toc" aria-label="플레이북 목차">{toc}</div>',
-    ) + f"""<section class="section tight" id="glance"><div class="wrap">
+    ) + ad_slot("top-leaderboard", "플레이북 · 히어로 직후") + f"""<section class="section tight" id="glance"><div class="wrap">
   <div class="sec-head">
     <div><p class="eyebrow">GLANCE BOARD</p><h2>한눈에 보는 {len(PLAYBOOKS)}대 수익 모델 통합 비교표</h2></div>
     <p class="sec-desc">모델명·분야·초기자본·난이도·첫 수익까지 기간·월 예상치(가정)·핵심 병목을 한 줄씩 비교합니다. 필터 칩을 누르면 조건에 맞는 모델만 남고, 행을 누르면 해당 상세 플레이북으로 바로 이동합니다.</p>
@@ -974,7 +1141,7 @@ def build_playbooks():
   </div>
   <p class="empty-note" id="pbEmpty" hidden>조건에 맞는 플레이북이 없습니다. 다른 키워드나 카테고리를 선택해 보세요.</p>
   <div id="pbList">{arts}</div>
-</div></section>"""
+</div></section>""" + next_steps("playbooks") + ad_slot("bottom-multiplex", "플레이북 · 본문 끝 푸터 위")
     return head(
         "playbooks",
         f"실전 수익화 플레이북 {len(PLAYBOOKS)}편 — 가입·실행·수익화 3단계 로드맵 | {BRAND}",
@@ -1026,7 +1193,7 @@ def build_pipeline():
         '</div>'
         '<p class="pipe-hero-hint">처음이라면 <strong>‘1단계부터 하나만 골라 시작하기’</strong>로 Stage 1 추천 트랙을 열고 플레이북 1개만 담아 보세요. 익숙하면 <strong>‘추천 4단계 로드맵 깔기’</strong>로 4개 Stage를 한 번에 펼칠 수 있습니다.</p>',
     )
-    body = hero + f"""<div id="pipeApp">
+    body = hero + ad_slot("top-leaderboard", "파이프라인 · 히어로 직후") + f"""<div id="pipeApp">
 <section class="section tight" aria-label="내 파이프라인 요약 KPI">
   <div class="wrap">
     <div class="pipe-kpi" id="pipeKpi">
@@ -1052,6 +1219,8 @@ def build_pipeline():
     <div class="track-grid" id="trackGrid"></div>
   </div>
 </section>
+
+{ad_slot("in-article", "파이프라인 · 로드맵과 카드 보드 사이")}
 
 <section class="section tight" id="my-pipelines">
   <div class="wrap">
@@ -1080,7 +1249,7 @@ def build_pipeline():
   </div>
 </section>
 </div>
-<script type="application/json" id="pipeData">{payload}</script>"""
+<script type="application/json" id="pipeData">{payload}</script>""" + next_steps("pipeline") + ad_slot("bottom-multiplex", "파이프라인 · 본문 끝 푸터 위")
     return head(
         "pipeline",
         f"내 파이프라인 빌더 — 단계별 N잡 수익 파이프라인 로드맵 | {BRAND}",
@@ -1176,7 +1345,14 @@ def render_aff_card(a):
 
 
 def build_affiliates():
-    cards = "".join(render_aff_card(a) for a in AFFILIATES)
+    _aff_parts = []
+    _aff_mid = (len(AFFILIATES) + 1) // 2
+    for _i, _a in enumerate(AFFILIATES, 1):
+        _aff_parts.append(render_aff_card(_a))
+        if _i == _aff_mid:
+            _aff_parts.append(ad_slot("in-article", f"제휴 DB · {_i}번째 카드 뒤 카드 그리드 중간", inline=True,
+                                      extra_cls="ad-slot--in-grid"))
+    cards = "".join(_aff_parts)
     from collections import Counter
     cc = Counter(a["category"] for a in AFFILIATES)
     cat_order = [c for c in ["domestic", "travel", "creator", "finance", "global", "ads"] if cc.get(c)]
@@ -1197,7 +1373,7 @@ def build_affiliates():
         "국내·글로벌 제휴 채널 DB",
         f"<strong>{len(AFFILIATES)}개 채널</strong>의 수수료율, 쿠키 기간, 최소 정상액, 승인 조건, 장단점을 <strong>공개 출처 확인일 {VERIFIED}</strong> 기준으로 정리했습니다. 카드마다 <strong>가입 3줄 체크(준비물·승인 팁·정산 방식)</strong>와 <strong>공식 가입·신청 바로가기</strong> 버튼을 두어, 조건을 비교한 뒤 바로 신청할 수 있습니다. 초기자본·영어 필요 여부·심사 난이도·통화·수익 형태로 즉시 걸러 보세요.",
         f'<div class="hero-cats" aria-label="카테고리별 채널 수">{hero_cats}</div>',
-    ) + f"""<section class="section tight"><div class="wrap">
+    ) + ad_slot("top-leaderboard", "제휴 DB · 히어로 직후") + f"""<section class="section tight"><div class="wrap">
   <form class="filter-panel" id="affFilters" onsubmit="return false" aria-label="제휴 채널 필터">
     <div class="filter-search">
       <label for="affSearch">검색</label>
@@ -1227,7 +1403,7 @@ def build_affiliates():
   <div class="drawer-head"><div><p class="eyebrow" id="drawerEyebrow">제휴 채널 상세</p><h3 id="drawerTitle">채널</h3></div><button class="drawer-close" type="button" id="drawerClose" aria-label="닫기">✕</button></div>
   <div class="drawer-body" id="drawerBody"></div>
 </dialog>
-"""
+""" + next_steps("affiliates") + ad_slot("bottom-multiplex", "제휴 DB · 본문 끝 푸터 위")
     return head(
         "affiliates",
         f"제휴(어필리에이트) 채널 DB {len(AFFILIATES)}개 — 수수료율·쿠키·정산 비교 | {BRAND}",
@@ -1242,7 +1418,7 @@ def build_calculator():
         "CALCULATOR",
         "수익·마진 계산기 &amp; 리커링 시뮬레이터",
         "목표 월 실수령액, 예상 트래픽·전환율, 객단가·수수료율, 플랫폼 비용·출금 수수료·세율을 넣으면 <strong>예상 실수령액과 필요 트래픽</strong>을 계산합니다. 구독형 제휴는 12개월 누적 커미션을 시뮬레이션합니다.",
-    ) + """<section class="section tight"><div class="wrap">
+    ) + ad_slot("top-leaderboard", "계산기 · 히어로 직후") + """<section class="section tight"><div class="wrap">
   <div class="calc-tabs" role="tablist" aria-label="계산기 모드">
     <button class="calc-tab active" role="tab" aria-selected="true" data-tab="tab-traffic" id="tabBtnTraffic" type="button">① 제휴 수익 계산기</button>
     <button class="calc-tab" role="tab" aria-selected="false" data-tab="tab-recurring" id="tabBtnRecurring" type="button">② 리커링 시뮬레이터</button>
@@ -1324,9 +1500,10 @@ def build_calculator():
       </div>
     </div>
   </div>
+""" + ad_slot("in-article", "계산기 · 수익 계산 결과 바로 아래", extra_cls="ad-slot--result") + """
   <p class="calc-disclaimer">이 계산기는 가정치 기반 참고 도구입니다. 실제 수익은 전환율·취소율·플랫폼 정책·환율에 따라 달라지며 수익을 보장하지 않습니다. 수익이 나면 <a href="guides.html#g-account-setup">가입·결제·정산 계좌 세팅 가이드</a>에서 실제 입금 준비를 확인하세요.</p>
 </div></section>
-"""
+""" + next_steps("calculator") + ad_slot("bottom-multiplex", "계산기 · 본문 끝 푸터 위")
     ld = f"""<script type="application/ld+json">
 {{"@context":"https://schema.org","@type":"WebApplication","name":"제휴 수익·마진 계산기","url":"{SITE_URL}/calculator.html","applicationCategory":"FinanceApplication","operatingSystem":"Web","inLanguage":"ko","isAccessibleForFree":true}}
 </script>"""
@@ -1368,14 +1545,19 @@ def render_guide(g):
 
 def build_guides():
     toc = "".join(f'<a href="#g-{g["id"]}">{esc(g["title"].split(" — ")[0])}</a>' for g in GUIDES)
-    arts = "".join(render_guide(g) for g in GUIDES)
+    _g_parts = []
+    for _i, _g in enumerate(GUIDES, 1):
+        _g_parts.append(render_guide(_g))
+        if _i in (2, 4):
+            _g_parts.append(ad_slot("in-article", f"가이드 {_i}편과 {_i + 1}편 사이 · 인아티클", inline=True))
+    arts = "".join(_g_parts)
     body = page_hero(
         "DEEP GUIDES",
         "심층 가이드 — 세금·정산·가입 계좌·고지·승인·자동화",
         "제휴 수익의 실수령액을 깎는 것은 수수료율이 아니라 세금·환전·고지·승인 관문입니다. Payoneer·Wise·PayPal 계좌 만들기, W-8BEN, 국내 3.3% 정산 등록까지 실제 신청과 정산에서 막히는 여섯 주제를 공식 자료 기준으로 정리했습니다.",
         f'<div class="toc" aria-label="가이드 목차">{toc}</div>',
-    ) + f"""<section class="section tight"><div class="wrap narrow">{arts}</div></section>
-"""
+    ) + ad_slot("top-leaderboard", "가이드 · 히어로 직후") + f"""<section class="section tight"><div class="wrap narrow">{arts}</div></section>
+""" + next_steps("guides") + ad_slot("bottom-multiplex", "가이드 · 본문 끝 푸터 위")
     return head(
         "guides",
         f"심층 가이드 {len(GUIDES)}편 — 가입·정산 계좌(Payoneer·Wise·PayPal·W-8BEN), 세금, 대가성, 애드센스 | {BRAND}",
@@ -1513,9 +1695,14 @@ Allow: /
 
 Sitemap: {SITE_URL}/sitemap.xml
 """
-    ads = """# ads.txt — Google AdSense 게시자 ID로 교체하세요.
+    if ADS_CLIENT:
+        _pub = ADS_CLIENT[3:] if ADS_CLIENT.startswith("ca-") else ADS_CLIENT
+        ads = (f"# ads.txt — assets/js/ads-config.js 의 client 값으로 자동 생성됩니다 ({ADS_CLIENT})\n"
+               f"google.com, {_pub}, DIRECT, f08c47fec0942fa0\n")
+    else:
+        ads = """# ads.txt — assets/js/ads-config.js 의 client 값을 발급받은 pub ID로 바꾸고 build.py를 다시 실행하면 자동 생성됩니다.
 # 형식: google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0
-# 승인 후 Google 애드센스 > 사이트 > ads.txt 에서 발급된 pub ID를 아래에 적고 #을 지우세요.
+# 승인 후 Google 애드센스 > 사이트 > ads.txt 에서 발급된 pub ID를 ads-config.js 한 곳에 입력하세요.
 # google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0
 """
     with open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8") as f:
