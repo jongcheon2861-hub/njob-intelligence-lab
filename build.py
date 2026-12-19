@@ -548,7 +548,7 @@ def build_affiliates():
       <div><label for="fEarn">수익 형태</label><select id="fEarn"><option value="">전체</option>{earn_opts}</select></div>
       <div><label for="fSort">정렬</label><select id="fSort">
         <option value="default">기본(편집 추천)</option>
-        <option value="rate">수수료율 높은 순</option>
+        <option value="rate">수수료·보상 큰 순</option>
         <option value="cookie">쿠키 긴 순</option>
         <option value="min">최소 지급액 낮은 순</option>
         <option value="name">이름 가나다순</option>
