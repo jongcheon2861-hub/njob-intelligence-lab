@@ -3,6 +3,7 @@
 결과물(HTML/CSS/JS)은 빌드 도구 없이 그대로 열리고 GitHub Pages에서 동작한다.
 """
 import html
+import json
 import os
 import re
 from content_affiliates import (
@@ -75,9 +76,111 @@ def strip_tags(s):
     return re.sub(r"<[^>]+>", "", str(s))
 
 
+# ─────────────────────────── PIPELINE BUILDER (단계별 성장 트랙) ───────────────────────────
+PIPELINE_TRACKS = [
+    {
+        "key": "stage1", "stage": 1, "short": "빠른 첫 수익",
+        "sub": "기반 · 빠른 첫 수익",
+        "title": "1호 파이프라인 · 무자본 빠른 첫 수익",
+        "desc": "1~2주 안에 첫 현금 흐름을 만드는 단계입니다. 고단가 좌담회·리뷰·AI 제작 외주처럼 자본 0원으로 시작하는 실행형 파이프라인을 먼저 하나 채웁니다.",
+        "primary": "ai-creative-outsourcing",
+        "picks": [
+            ("ai-creative-outsourcing", "주력", "샘플 3개로 1~3주 내 첫 의뢰·현금화"),
+            ("research-panel", "보조", "패널 가입 즉시 좌담회 3~20만 원(가정)"),
+            ("replyalba-cpa", "보조", "승인 1건 6천~4만 원대 · 2일~2주 정산"),
+        ],
+    },
+    {
+        "key": "stage2", "stage": 2, "short": "트래픽 자산",
+        "sub": "트래픽 자산",
+        "title": "2호 파이프라인 · 검색/SNS 트래픽 자산",
+        "desc": "검색(티스토리·워드프레스·애드센스)과 SNS(스레드·쇼츠)에 콘텐츠를 쌓아 방문자가 반복해서 찾아오는 자산을 만듭니다. 첫 수익 파이프라인이 돌아가는 동안 같이 키웁니다.",
+        "primary": "adsense-media",
+        "picks": [
+            ("adsense-media", "주력", "검색 미디어 + 애드센스 · RPM 5,000원 가정"),
+            ("threads-funnel", "보조", "도달 10만 회 → 블로그·링크 유입 퍼널"),
+            ("youtube-shorts-longform", "보조", "쇼츠·롱폼으로 유튜브 YPP 수익화"),
+        ],
+    },
+    {
+        "key": "stage3", "stage": 3, "short": "디지털 자동 판매",
+        "sub": "디지털 · 자동 판매",
+        "title": "3호 파이프라인 · 잠자는 동안 팔리는 디지털 자산",
+        "desc": "아마존 KDP·미리캔버스·크몽 전자책·AI 프롬프트/BGM처럼 한 번 만들어 두면 반복 판매되는 디지털 상품을 쌓습니다. 트래픽 자산이 있으면 판매 속도가 붙습니다.",
+        "primary": "kdp-niche",
+        "picks": [
+            ("kdp-niche", "주력", "아마존 KDP 틈새 출판 · 첫 판매 2~6주"),
+            ("minc-designhub", "보조", "단일 요소 판매 시 35% 로열티"),
+            ("kmong-taling", "보조", "크몽·탈잉 전자책 & 자동화 대행"),
+        ],
+    },
+    {
+        "key": "stage4", "stage": 4, "short": "고단가·리커링",
+        "sub": "고단가 · 리커링/AI 사업화",
+        "title": "4호 파이프라인 · 고단가 제휴/리커링/자동화",
+        "desc": "해외 SaaS 리커링 제휴, 메리츠파트너스, 노코드 AI 마이크로 SaaS처럼 단가와 반복 수익이 큰 파이프라인으로 확장합니다. 앞의 세 파이프라인이 만든 트래픽·신뢰를 레버리지합니다.",
+        "primary": "ai-tools-recurring",
+        "picks": [
+            ("ai-tools-recurring", "주력", "AI 툴 리커링 제휴 · 유지 50명 시 월 약 40만 원(가정)"),
+            ("meritz-partners", "보조", "수익자 첫 달 평균 150만 원(공식) · 개인차"),
+            ("ai-micro-saas", "보조", "노코드 AI 마이크로 SaaS · $29 × 100명 가정"),
+        ],
+    },
+]
+
+PIPE_STEPS = [
+    {"label": "후보 담기", "no": "①",
+     "action": "이 플레이북이 내 조건(시간·자본·언어)에 맞는지 5분 점검하고, 첫 실행 날짜를 정하세요. 오늘 할 일 1개만 골라도 충분합니다.",
+     "cta": "플레이북 개요 보기", "href": ""},
+    {"label": "가입·계좌", "no": "②",
+     "action": "플레이북 STEP 1의 가입 체크리스트를 끝내고, 정산 계좌(Payoneer·Wise·PayPal·W-8BEN 또는 국내 계좌)를 등록하세요.",
+     "cta": "가입·계좌 세팅 가이드", "href": "guides.html#g-account-setup"},
+    {"label": "첫 실행", "no": "③",
+     "action": "STEP 2의 첫 실행 항목을 1개 이상 완료해 첫 결과물·첫 상품·첫 제안을 세상에 올리세요. 완벽함보다 첫 공개가 먼저입니다.",
+     "cta": "플레이북 STEP 2 열기", "href": ""},
+    {"label": "첫 수익", "no": "④",
+     "action": "첫 결제·정산을 확인하고, 수익이 난 채널과 문구를 기록하세요. 아래 ‘현재 월 수익’에 금액을 입력하면 KPI에 합산됩니다.",
+     "cta": "플레이북 STEP 3 열기", "href": ""},
+    {"label": "루틴/자동화", "no": "⑤",
+     "action": "매주 반복할 루틴과 자동화 도구를 정해 투입 시간을 줄이세요. 루틴이 자리 잡으면 다음 Stage 파이프라인을 채울 차례입니다.",
+     "cta": "자동화 스택 가이드", "href": "guides.html#g-automation-stack"},
+]
+
+_PB_MAP = {_p["id"]: _p for _p in PLAYBOOKS}
+for _t in PIPELINE_TRACKS:
+    assert _t["primary"] in _PB_MAP, "파이프라인 주력 플레이북 누락: %s" % _t["primary"]
+    for _pid, _role, _why in _t["picks"]:
+        assert _pid in _PB_MAP, "파이프라인 추천 플레이북 누락: %s" % _pid
+
+PLAYBOOK_TRACK = {}
+for _t in PIPELINE_TRACKS:
+    for _pid in [_t["primary"]] + [_x[0] for _x in _t["picks"]]:
+        PLAYBOOK_TRACK.setdefault(_pid, _t["key"])
+
+
+def cl_total(p):
+    """플레이북 체크리스트(data-cl) 항목 총수 — STEP1~3 + 오늘 할 일."""
+    j = JOURNEY[p["id"]]
+    return (len(j["step1"]["items"]) + len(j["step2"]["items"]) + len(j["step3"]["items"])
+            + len(p["today"]))
+
+
+def pipe_toggle_html(pid, sm=False):
+    """사이트 어디서든 내 파이프라인에 담는 토글 버튼."""
+    p = _PB_MAP[pid]
+    short_title = p["title"].split(" — ")[0]
+    track = PLAYBOOK_TRACK.get(pid, "")
+    cls = "pipe-toggle sm" if sm else "pipe-toggle"
+    txt = "담기" if sm else "내 파이프라인에 추가"
+    return (f'<button class="{cls}" type="button" data-pipe-toggle="{pid}" data-track="{track}" '
+            f'data-title="{esc(short_title)}" aria-pressed="false" aria-label="내 파이프라인에 추가: {esc(short_title)}">'
+            f'<span class="pt-ico" aria-hidden="true">+</span><span class="pt-txt">{txt}</span></button>')
+
+
 NAV = [
     ("index", "index.html", "홈"),
     ("playbooks", "playbooks.html", "플레이북"),
+    ("pipeline", "pipeline.html", "파이프라인"),
     ("affiliates", "affiliates.html", "제휴 채널 DB"),
     ("calculator", "calculator.html", "수익 계산기"),
     ("guides", "guides.html", "가이드"),
@@ -170,6 +273,7 @@ def footer():
     <div class="foot-col">
       <h4>콘텐츠</h4>
       <a href="playbooks.html">실전 플레이북 {len(PLAYBOOKS)}편</a>
+      <a href="pipeline.html">내 파이프라인 빌더 (4단계 로드맵)</a>
       <a href="affiliates.html">제휴 채널 DB {len(AFFILIATES)}개</a>
       <a href="calculator.html">수익·마진 계산기</a>
       <a href="guides.html">심층 가이드 {len(GUIDES)}편</a>
@@ -272,6 +376,7 @@ def build_glance_board(context="home"):
             f'<td class="g-first">{esc(gl.get("first", "—"))}</td>'
             f'<td class="g-earn">{esc(p["meta"].get("earn", "—"))}</td>'
             f'<td class="g-bottleneck">{esc(gl.get("bottleneck", "—"))}</td>'
+            f'<td class="g-pipe">{pipe_toggle_html(p["id"], sm=True)}</td>'
             f'<td class="g-go"><span aria-hidden="true">→</span></td>'
             f'</tr>'
         )
@@ -289,12 +394,12 @@ def build_glance_board(context="home"):
   </div>
   <div class="glance-scroll" id="glanceScroll" tabindex="0">
     <table class="glance-table">
-      <thead><tr><th scope="col" class="g-no">#</th><th scope="col">모델명</th><th scope="col">분야</th><th scope="col">초기자본</th><th scope="col">난이도</th><th scope="col">첫 수익</th><th scope="col">월 예상치 (가정)</th><th scope="col">핵심 병목 (1줄)</th><th scope="col"><span class="sr-only">상세</span></th></tr></thead>
+      <thead><tr><th scope="col" class="g-no">#</th><th scope="col">모델명</th><th scope="col">분야</th><th scope="col">초기자본</th><th scope="col">난이도</th><th scope="col">첫 수익</th><th scope="col">월 예상치 (가정)</th><th scope="col">핵심 병목 (1줄)</th><th scope="col" class="g-pipe">내 파이프라인</th><th scope="col"><span class="sr-only">상세</span></th></tr></thead>
       <tbody>{rows}</tbody>
     </table>
   </div>
   <p class="glance-empty" id="glanceEmpty" hidden>조건에 맞는 모델이 없습니다. 다른 필터나 '전체'를 눌러 주세요.</p>
-  <p class="glance-note">행을 누르면 해당 상세 플레이북으로 바로 이동합니다. 월 예상치는 공개 자료·가정 기반이며 수익을 보장하지 않습니다. <a href="calculator.html">수익 계산기</a>로 내 숫자를 넣어 확인하세요.</p>
+  <p class="glance-note">행을 누르면 해당 상세 플레이북으로 바로 이동합니다. ‘+ 담기’를 누르면 <a href="pipeline.html">내 파이프라인 빌더</a>의 5단계 보드에 담깁니다. 월 예상치는 공개 자료·가정 기반이며 수익을 보장하지 않습니다. <a href="calculator.html">수익 계산기</a>로 내 숫자를 넣어 확인하세요.</p>
 </div>'''
 
 
@@ -400,8 +505,9 @@ def build_index():
       <p class="lead">{len(AFFILIATES)}개 제휴(어필리에이트) 채널의 수수료율·쿠키·최소 지급액·승인 조건을 공개 출처로 검증하고, {len(PLAYBOOKS)}개 실전 플레이북에 마진·세금·실패 지점까지 담았습니다. 숫자로 비교하고, 계산기로 내 트래픽의 실수령액을 확인하세요.</p>
       <div class="hero-cta">
         <a class="btn primary" href="#glance">한눈에 비교표 보기</a>
-        <a class="btn ghost" href="affiliates.html">제휴 채널 DB 비교하기</a>
-        <a class="btn ghost" href="calculator.html">수익 계산기 열기</a>
+        <a class="btn ghost" href="pipeline.html">내 파이프라인 빌더</a>
+        <a class="btn ghost" href="affiliates.html">제휴 채널 DB</a>
+        <a class="btn ghost" href="calculator.html">수익 계산기</a>
       </div>
       <ul class="hero-chips">
         <li><strong>{len(AFFILIATES)}</strong> 검증 채널</li>
@@ -431,6 +537,28 @@ def build_index():
       <p class="sec-desc">스크롤을 길게 내리지 않아도 <strong>모델명 · 분야 · 초기자본 · 난이도 · 첫 수익까지 · 월 예상치(가정) · 핵심 병목</strong>을 한 줄씩 비교합니다. 위 필터 칩을 누르면 조건에 맞는 모델만 남고, 행을 누르면 해당 상세 플레이북으로 바로 열립니다.</p>
     </div>
     {build_glance_board('home')}
+  </div>
+</section>
+
+<section class="section tight" id="pipeline">
+  <div class="wrap">
+    <div class="pipe-promo">
+      <div class="pipe-promo-copy">
+        <p class="eyebrow">PIPELINE BUILDER · 단계별 성장 로드맵</p>
+        <h2>내 파이프라인 빌더 — 하나씩 채우는 N잡 수익 파이프라인</h2>
+        <p>플레이북 {len(PLAYBOOKS)}편을 읽고 끝내지 마세요. <strong>Stage 1 빠른 첫 수익 → Stage 2 트래픽 자산 → Stage 3 디지털 자동 판매 → Stage 4 고단가·리커링/AI 사업화</strong> 순서로 내 파이프라인을 하나씩 채웁니다. 파이프라인마다 5단계 스텝퍼(후보 담기 → 가입·계좌 → 첫 실행 → 첫 수익 → 루틴/자동화), 현재 월 수익, 체크리스트 진행률을 한 화면에서 관리하고, 데이터는 브라우저에만 저장됩니다. 비교표와 플레이북 카드의 <strong>‘+ 내 파이프라인에 추가’</strong> 버튼으로 어디서든 바로 담을 수 있습니다.</p>
+        <div class="pipe-promo-cta">
+          <a class="btn primary" href="pipeline.html">내 파이프라인 빌더 열기</a>
+          <a class="btn ghost" href="pipeline.html#roadmap">4단계 로드맵 보기</a>
+        </div>
+      </div>
+      <ol class="pipe-promo-stages">
+        <li><span>STAGE 1</span><strong>무자본 빠른 첫 수익</strong><small>AI 제작 외주 · 좌담회 · 리뷰</small></li>
+        <li><span>STAGE 2</span><strong>검색/SNS 트래픽 자산</strong><small>애드센스 · 스레드 · 쇼츠</small></li>
+        <li><span>STAGE 3</span><strong>잠자는 동안 팔리는 디지털 자산</strong><small>KDP · 미리캔버스 · 전자책</small></li>
+        <li><span>STAGE 4</span><strong>고단가 제휴·리커링·자동화</strong><small>SaaS 리커링 · 메리츠 · AI 마이크로 SaaS</small></li>
+      </ol>
+    </div>
   </div>
 </section>
 
@@ -746,6 +874,7 @@ def render_playbook(p):
     <div class="pb-head-top">
       {icon_svg(g)}
       <div class="pb-kicker"><span class="num">{p['no']:02d}</span><span class="pill group-pill">{esc(GROUP_LABEL.get(g, g))}</span><span class="pill ghost">{esc(p['category'])}</span></div>
+      <div class="pb-pipe">{pipe_toggle_html(p['id'])}</div>
     </div>
     <h2>{esc(p['title'])}</h2>
     <p class="pb-tagline">{esc(p['tagline'])}</p>
@@ -851,6 +980,112 @@ def build_playbooks():
         f"실전 수익화 플레이북 {len(PLAYBOOKS)}편 — 가입·실행·수익화 3단계 로드맵 | {BRAND}",
         f"미리캔버스 35% 로열티, 메리츠파트너스, 리플알바, 유튜브 쇼츠·롱폼, 인스타 DM, 스레드 퍼널, 네이버 블로그, 크몽·탈잉, 해외구매대행, 이모티콘, 웹소설, 콜드메일, 뉴스레터, 리서치 패널, 정부 지원사업, AI 마이크로 SaaS, AI 자동화 에이전시, AI 음악·가상모델·더빙·프롬프트까지 {len(PLAYBOOKS)}개 수익화 모델의 손익분기·템플릿·함정·세금을 정리한 실전 플레이북.",
         "playbooks.html",
+        ld,
+    ) + body + footer()
+
+
+# ─────────────────────────── PIPELINE BUILDER PAGE ───────────────────────────
+def build_pipeline():
+    pmeta = {}
+    for p in PLAYBOOKS:
+        g = p.get("group", "platform")
+        pmeta[p["id"]] = {
+            "id": p["id"], "no": p["no"],
+            "title": p["title"].split(" — ")[0],
+            "group": g, "groupLabel": GROUP_LABEL.get(g, g),
+            "earn": p["meta"].get("earn", "—"),
+            "capital": p["meta"].get("capital", "—"),
+            "first": p["meta"].get("first", "—"),
+            "clTotal": cl_total(p),
+            "href": f"playbooks.html#pb-{p['id']}",
+        }
+    tracks = []
+    for t in PIPELINE_TRACKS:
+        tracks.append({
+            "key": t["key"], "stage": t["stage"], "short": t["short"], "sub": t["sub"],
+            "title": t["title"], "desc": t["desc"], "primary": t["primary"],
+            "picks": [{"id": pid, "role": role, "why": why} for pid, role, why in t["picks"]],
+        })
+    payload = json.dumps({
+        "goalDefault": 3000000,
+        "steps": PIPE_STEPS,
+        "playbooks": pmeta,
+        "tracks": tracks,
+    }, ensure_ascii=False).replace("</", "<\\/")
+
+    ld = f"""<script type="application/ld+json">
+{{"@context":"https://schema.org","@type":"WebPage","name":"내 파이프라인 빌더","url":"{SITE_URL}/pipeline.html","inLanguage":"ko","description":"Stage 1→Stage 4 단계별 성장 로드맵과 5단계 스텝퍼로 나만의 온라인 수익 파이프라인을 하나씩 채우고 관리하는 무료 도구."}}
+</script>"""
+    hero = page_hero(
+        "PIPELINE BUILDER · 단계별 성장 로드맵",
+        "내 파이프라인 빌더 — 단계별로 하나씩 채우는<br>N잡 수익 파이프라인",
+        "플레이북 36편을 한꺼번에 벌이지 마세요. <strong>Stage 1 빠른 첫 수익 → Stage 2 트래픽 자산 → Stage 3 디지털 자동 판매 → Stage 4 고단가·리커링/AI 사업화</strong> 순서로 파이프라인을 하나씩 채웁니다. 각 파이프라인은 <strong>5단계(① 후보 담기 → ② 가입·계좌 → ③ 첫 실행 → ④ 첫 수익 → ⑤ 루틴/자동화)</strong> 중 <strong>지금 할 1단계</strong>만 하이라이트합니다. 모든 데이터는 이 브라우저의 <code>localStorage</code>에만 저장됩니다.",
+        '<div class="pipe-hero-actions">'
+        '<button class="btn primary" id="pipeStartStage1" type="button">1단계부터 하나만 골라 시작하기</button>'
+        '<button class="btn ghost" id="pipeApplySet" type="button">추천 4단계 로드맵 깔기</button>'
+        '</div>'
+        '<p class="pipe-hero-hint">처음이라면 <strong>‘1단계부터 하나만 골라 시작하기’</strong>로 Stage 1 추천 트랙을 열고 플레이북 1개만 담아 보세요. 익숙하면 <strong>‘추천 4단계 로드맵 깔기’</strong>로 4개 Stage를 한 번에 펼칠 수 있습니다.</p>',
+    )
+    body = hero + f"""<div id="pipeApp">
+<section class="section tight" aria-label="내 파이프라인 요약 KPI">
+  <div class="wrap">
+    <div class="pipe-kpi" id="pipeKpi">
+      <div class="pipe-kpi-card"><span class="pk-lab">운영 중 파이프라인</span><strong id="kpiCount">0<em>개</em></strong><small id="kpiCountSub">아직 없음 — 아래에서 시작</small></div>
+      <div class="pipe-kpi-card"><span class="pk-lab">완료 단계 합계</span><strong id="kpiSteps">0<em> / 0</em></strong><small>5단계 × 파이프라인 수</small></div>
+      <div class="pipe-kpi-card goal"><label class="pk-lab" for="pipeGoal">목표 월 수익</label><span class="kpi-input"><input id="pipeGoal" type="number" inputmode="numeric" min="0" step="100000" value="3000000" aria-label="목표 월 수익(원)"><i>원</i></span><small>내 목표를 입력하면 달성률에 바로 반영됩니다</small></div>
+      <div class="pipe-kpi-card income"><span class="pk-lab">현재 월 합산 수익</span><strong id="kpiIncome">0<em>원</em></strong><small id="kpiIncomeSub">목표의 0%</small></div>
+      <div class="pipe-goalbar">
+        <div class="pipe-goalbar-head"><span>목표 달성률 <b id="kpiPct">0%</b></span><span id="kpiRemain">남은 목표 3,000,000원</span></div>
+        <span class="pg-bar pipe-goal-track" role="progressbar" aria-label="목표 월 수익 달성률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="kpiTrack"><i id="kpiBar"></i></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section tight" id="roadmap">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><p class="eyebrow">STAGE ROADMAP · 4단계 성장 로드맵</p><h2>지금 몇 단계를 채우고 있나요?</h2></div>
+      <p class="sec-desc">Stage 1에서 <strong>첫 수익(4단계)</strong>에 도달하면 Stage 2 추천 슬롯이 열리고, 그다음 Stage 3 → Stage 4 순서로 채웁니다. 한 번에 다 하지 않아도 됩니다. <strong>지금 단계 하나만</strong> 먼저 끝내세요.</p>
+    </div>
+    <ol class="stage-bar" id="stageBar" aria-label="Stage 1~4 성장 로드맵 진행 상태"></ol>
+    <div class="track-grid" id="trackGrid"></div>
+  </div>
+</section>
+
+<section class="section tight" id="my-pipelines">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><p class="eyebrow">MY PIPELINES · 내 파이프라인 보드</p><h2>내 파이프라인 카드 보드</h2></div>
+      <div class="pipe-tools">
+        <button class="btn small ghost" id="pipeExport" type="button">JSON 내보내기</button>
+        <label class="btn small ghost pipe-import-label" for="pipeImport">JSON 가져오기</label>
+        <input id="pipeImport" type="file" accept="application/json,.json" hidden>
+        <button class="btn small ghost pipe-reset" id="pipeReset" type="button">전체 초기화</button>
+      </div>
+    </div>
+    <p class="pipe-status" id="pipeStatus" role="status" aria-live="polite"></p>
+    <div id="pipeBoard" class="pipe-board"></div>
+    <p class="note">모든 데이터는 이 브라우저의 <code>localStorage</code>(<code>sih_pipeline_v1</code>)에만 저장되며 서버로 전송하지 않습니다. ‘JSON 내보내기’로 백업하고 다른 기기에서 ‘JSON 가져오기’로 복원할 수 있습니다. 플레이북 체크리스트 진행률(<code>sih_checklist_v1</code>)은 자동으로 연동됩니다.</p>
+  </div>
+</section>
+
+<section class="section tight" id="next-slot">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><p class="eyebrow">NEXT SLOT · 다음 채울 파이프라인</p><h2>다음에 채울 파이프라인 추천</h2></div>
+      <p class="sec-desc">아직 비어 있는 Stage와 분야를 자동으로 분석해 2~3개를 제안합니다. 지금 채울 Stage가 가장 위에 강조됩니다.</p>
+    </div>
+    <div class="slot-grid" id="slotGrid"></div>
+  </div>
+</section>
+</div>
+<script type="application/json" id="pipeData">{payload}</script>"""
+    return head(
+        "pipeline",
+        f"내 파이프라인 빌더 — 단계별 N잡 수익 파이프라인 로드맵 | {BRAND}",
+        "Stage 1 빠른 첫 수익 → Stage 2 트래픽 자산 → Stage 3 디지털 자동 판매 → Stage 4 고단가·리커링까지, 4단계 성장 로드맵과 5단계 스텝퍼로 내 수익 파이프라인을 하나씩 채우고 월 수익·체크리스트를 관리하는 무료 파이프라인 빌더.",
+        "pipeline.html",
         ld,
     ) + body + footer()
 
@@ -1262,12 +1497,12 @@ def build_disclaimer():
 
 # ─────────────────────────── TECH FILES ───────────────────────────
 def build_tech():
-    pages = ["", "playbooks.html", "affiliates.html", "calculator.html", "guides.html",
+    pages = ["", "playbooks.html", "pipeline.html", "affiliates.html", "calculator.html", "guides.html",
              "about.html", "contact.html", "privacy.html", "disclaimer.html"]
     urls = ""
     for p in pages:
         loc = f"{SITE_URL}/" + p
-        prio = "1.0" if p == "" else ("0.9" if p in ("affiliates.html", "playbooks.html", "calculator.html") else "0.7")
+        prio = "1.0" if p == "" else ("0.9" if p in ("affiliates.html", "playbooks.html", "pipeline.html", "calculator.html") else "0.7")
         urls += f"  <url><loc>{loc}</loc><lastmod>{VERIFIED}</lastmod><changefreq>weekly</changefreq><priority>{prio}</priority></url>\n"
     sitemap = f"""<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
@@ -1299,6 +1534,7 @@ def build_404():
     quick = "".join(
         f'<a class="btn ghost" href="{href}">{esc(label)}</a>'
         for href, label in [("index.html", "홈"), ("playbooks.html", "플레이북 36편"),
+                            ("pipeline.html", "내 파이프라인 빌더"),
                             ("affiliates.html", "제휴 채널 DB 59개"), ("guides.html", "심가이드"),
                             ("calculator.html", "수익 계산기")]
     )
@@ -1326,6 +1562,7 @@ def main():
     files = {
         "index.html": build_index(),
         "playbooks.html": build_playbooks(),
+        "pipeline.html": build_pipeline(),
         "affiliates.html": build_affiliates(),
         "calculator.html": build_calculator(),
         "guides.html": build_guides(),
