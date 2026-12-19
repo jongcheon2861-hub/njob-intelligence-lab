@@ -18,6 +18,43 @@ BRAND_EN = "N-JOB INTELLIGENCE LAB"
 VERIFIED = "2026-12-19"
 REPO_URL = "https://github.com/jongcheon2861-hub/njob-intelligence-lab"
 
+# ── 수익화 유형(그룹) · 아이콘 ──
+GROUP_LABEL = {
+    "platform": "플랫폼 수익화",
+    "affiliate": "제휴/CPA",
+    "digital": "디지털 상품",
+    "finance": "금융/보험",
+    "ai": "AI/자동화",
+}
+GROUP_ORDER = ["platform", "affiliate", "digital", "finance", "ai"]
+
+ICONS = {
+    "domestic": '<path d="M5.5 8h13l-1.1 11.5H6.6L5.5 8Z"/><path d="M9 8V6.2a3 3 0 0 1 6 0V8"/>',
+    "travel": '<path d="M3 13.5 21 5l-4.2 15-4-5.6-5.4 2.6.8-4.8L3 13.5Z"/>',
+    "global": '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.6 2.4 4 5.3 4 8.5s-1.4 6.1-4 8.5c-2.6-2.4-4-5.3-4-8.5s1.4-6.1 4-8.5Z"/>',
+    "ads": '<path d="M4 10v4h3l5 4V6l-5 4H4Z"/><path d="M16 9a4.5 4.5 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>',
+    "creator": '<path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-3-3L5 17v3Z"/><path d="M14.5 7.5l3 3"/>',
+    "finance": '<path d="M12 3.5 19 6v5.5c0 4.3-2.8 7.5-7 9-4.2-1.5-7-4.7-7-9V6l7-2.5Z"/><path d="m9 12 2.2 2.2L15.2 10"/>',
+    "platform": '<rect x="3" y="5" width="18" height="13" rx="2.5"/><path d="m10 9 4.5 2.5L10 14V9Z"/><path d="M8 21h8"/>',
+    "affiliate": '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.2 1.2"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.2-1.2"/>',
+    "digital": '<path d="M12 3.5 20 8v8l-8 4.5L4 16V8l8-4.5Z"/><path d="m4 8 8 4.5L20 8M12 12.5v8"/>',
+    "ai": '<rect x="6" y="6" width="12" height="12" rx="2.5"/><path d="M9.5 3v3M14.5 3v3M9.5 18v3M14.5 18v3M3 9.5h3M3 14.5h3M18 9.5h3M18 14.5h3"/><path d="m10.5 13.5 1.5-3 1.5 3"/>',
+}
+
+
+def icon_svg(key):
+    body = ICONS.get(key, ICONS["platform"])
+    return ('<span class="ic ic-%s" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" '
+            'stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">%s</svg></span>') % (key, body)
+
+
+def diff_bucket(d):
+    if "어려움" in d and "쉬움" not in d:
+        return "hard"
+    if "쉬움" in d:
+        return "easy"
+    return "normal"
+
 
 def esc(s):
     return html.escape(str(s), quote=True)
@@ -95,7 +132,7 @@ def header(page_id):
     </nav>
   </div>
 </header>
-<div class="verified-bar"><div class="wrap"><span class="dot"></span> 모든 수치는 공개 자료로 확인 · <strong>최종 확인일 {VERIFIED}</strong> · 제휴 링크 포함 가능</div></div>
+<div class="verified-bar"><div class="wrap"><span class="dot"></span><span>모든 수치는 공개 자료로 확인 · <strong>최종 확인일 {VERIFIED}</strong> · 제휴 링크 포함 가능</span></div></div>
 """
 
 
@@ -153,16 +190,53 @@ def badge(text, kind=""):
     return f'<span class="badge {kind}">{esc(text)}</span>'
 
 
+def build_matrix():
+    """홈: 한눈에 보는 N잡 수익화 지도 (유형 × 난이도)."""
+    buckets = [
+        ("easy", "쉬움", "첫 수익 2주~2개월"),
+        ("normal", "보통", "학습·툴 준비 1~3개월"),
+        ("hard", "어려움", "승인·자본·영어 장벽"),
+    ]
+    cells = {}
+    for p in PLAYBOOKS:
+        cells.setdefault((p["group"], diff_bucket(p["meta"]["difficulty"])), []).append(p)
+    head = "".join(
+        f'<th scope="col"><span class="mh mh-{b}">{label}</span><small>{sub}</small></th>'
+        for b, label, sub in buckets
+    )
+    rows = ""
+    for g in GROUP_ORDER:
+        tds = ""
+        for b, _, _ in buckets:
+            items = cells.get((g, b), [])
+            if items:
+                chips = "".join(
+                    f'<a class="map-chip" href="playbooks.html#pb-{p["id"]}"><b>{esc(p["title"].split(" — ")[0])}</b><small>{esc(p["meta"]["earn"])}</small></a>'
+                    for p in items
+                )
+            else:
+                chips = '<span class="map-none">—</span>'
+            tds += f'<td>{chips}</td>'
+        cnt = sum(1 for p in PLAYBOOKS if p["group"] == g)
+        rows += (
+            f'<tr class="map-row cat-{g}"><th scope="row"><div class="map-rowhead">{icon_svg(g)}'
+            f'<span><strong>{esc(GROUP_LABEL[g])}</strong><small>{cnt}편</small></span></div></th>{tds}</tr>'
+        )
+    return f'''<div class="matrix-wrap"><table class="matrix">
+<thead><tr><th scope="col" class="corner">유형 \\ 난이도</th>{head}</tr></thead>
+<tbody>{rows}</tbody></table></div>'''
+
+
 # ─────────────────────────── INDEX ───────────────────────────
 def build_index():
     zero_count = sum(1 for a in AFFILIATES if a["capital"] == "zero")
-    card_ids = ["coupang-partners", "myrealtrip", "writesonic", "trip-com"]
+    card_ids = ["coupang-partners", "minc-designhub", "myrealtrip", "writesonic"]
     amap = {a["id"]: a for a in AFFILIATES}
     picks = ""
     for cid in card_ids:
         a = amap[cid]
-        picks += f"""<article class="pick-card">
-  <div class="pick-top"><span class="pill">{esc(CATEGORY_LABEL[a['category']])}</span><span class="pill ghost">{esc(a['currency'])}</span></div>
+        picks += f"""<article class="pick-card cat-{a['category']}">
+  <div class="pick-top"><span class="pick-ic">{icon_svg(a['category'])}</span><span class="pick-pills"><span class="pill group-pill">{esc(CATEGORY_LABEL[a['category']])}</span><span class="pill ghost">{esc(a['currency'])}</span></span></div>
   <h3>{esc(a['name'])}</h3>
   <p class="pick-rate">{esc(a['rate_display'])}</p>
   <p class="pick-note">{esc(a['rate_note'])}</p>
@@ -170,13 +244,22 @@ def build_index():
   <a class="text-link" href="affiliates.html#aff-{a['id']}">상세 조건 보기 →</a>
 </article>"""
 
+    pb_pick = ["minc-designhub", "meritz-partners", "youtube-shorts-longform", "instagram-dm", "naver-blog", "ai-agent-pipeline"]
+    pbm = {p["id"]: p for p in PLAYBOOKS}
     pb_cards = ""
-    for p in PLAYBOOKS[:6]:
-        pb_cards += f"""<article class="pb-mini">
-  <div class="pb-mini-top"><span class="num">{p['no']:02d}</span><span class="pill">{esc(p['category'])}</span></div>
-  <h3><a href="playbooks.html#pb-{p['id']}">{esc(p['title'])}</a></h3>
+    for pid in pb_pick:
+        p = pbm[pid]
+        pb_cards += f"""<article class="pb-mini cat-{p['group']}">
+  <div class="pb-mini-top"><span class="pb-mini-ic">{icon_svg(p['group'])}</span><span class="num">{p['no']:02d}</span></div>
+  <div class="pb-mini-pills"><span class="pill group-pill">{esc(GROUP_LABEL[p['group']])}</span><span class="pill ghost">{esc(p['category'])}</span></div>
+  <h3><a href="playbooks.html#pb-{p['id']}">{esc(p['title'].split(' — ')[0])}</a></h3>
   <p>{esc(p['tagline'])}</p>
-  <div class="meta-row"><span>자본 {esc(p['meta']['capital'])}</span><span>첫 수익 {esc(p['meta']['first'])}</span></div>
+  <div class="kpi-strip mini">
+    <span class="kpi-chip"><i>예상 수익</i><b>{esc(p['meta']['earn'])}</b></span>
+    <span class="kpi-chip"><i>초기 비용</i><b>{esc(p['meta']['capital'])}</b></span>
+    <span class="kpi-chip"><i>난이도</i><b>{esc(p['meta']['difficulty'])}</b></span>
+    <span class="kpi-chip"><i>정산 통화</i><b>{esc(p['meta']['currency'])}</b></span>
+  </div>
 </article>"""
 
     tbl_rows = ""
@@ -212,6 +295,8 @@ def build_index():
          "월 방문자 수, 링크 클릭률, 구매 전환율, 객단가, 수수료율, 비용·출금 수수료·세율을 넣으면 예상 월 실수령액과 목표 금액에 필요한 방문자·판매 건수를 계산합니다. '리커링 시뮬레이터' 탭에서는 구독형 제휴의 12개월 누적 커미션을 볼 수 있습니다."),
         ("해외 플랫폼 수익의 세금은 어떻게 되나요?",
          "미국 계열 플랫폼은 W-8BEN을 제출하면 한미 조세조약에 따라 원천징수 10%가 적용되고(미제출 30%, 3년마다 갱신), 국내에서는 전 세계 소득을 5월 종합소득세로 신고합니다. 국내 제휴는 지급 시 3.3%가 원천징수됩니다. 자세한 내용은 세금·정산 가이드에 정리했습니다."),
+        ("미리캔버스·메리츠파트너스·유튜브 쇼핑은 어떻게 시작하나요?",
+         "미리캔버스 디자인허브는 기여자 가입 후 요소를 제출해 심사를 받고, 신규는 심사 대기 20개 제한이 있습니다. 메리츠파트너스는 손해보험 설계사 시험(2과목 60점 이상)과 30시간 등록교육 후 위촉됩니다. 유튜브 쇼핑 제휴는 YPP 가입과 구독자 500명이 기준입니다. 각 절차·수수료는 해당 플레이북과 채널 카드에 정리했습니다."),
     ]
     faq_html = "".join(
         f'<details class="faq"><summary>{esc(q)}</summary><p>{esc(a)}</p></details>' for q, a in faqs
@@ -228,6 +313,7 @@ def build_index():
 ]}}
 </script>"""
 
+    map_html = build_matrix()
     body = f"""<section class="hero">
   <div class="wrap hero-grid">
     <div class="hero-copy">
@@ -247,12 +333,13 @@ def build_index():
     </div>
     <aside class="hero-panel" aria-label="이번 주 핵심 수치">
       <div class="hp-head"><span class="dot"></span> 이번 주 먼저 볼 숫자</div>
+      <div class="hp-row"><span>미리캔버스 디자인허브</span><strong>단일 35% · 월 10만 원~</strong></div>
+      <div class="hp-row"><span>유튜브 광고 배분</span><strong>롱폼 55% · 쇼츠 45%</strong></div>
+      <div class="hp-row"><span>유튜브 쇼핑 (알리)</span><strong>최대 13% · 구독자 500명</strong></div>
+      <div class="hp-row"><span>크몽 · 탈잉 전자책</span><strong>수수료 약 21.7% · 20%</strong></div>
+      <div class="hp-row"><span>메리츠파트너스</span><strong>수익자 첫 달 평균 150만 원</strong></div>
       <div class="hp-row"><span>쿠팡 파트너스</span><strong>기본 3% · 24시간</strong></div>
-      <div class="hp-row"><span>마이리얼트립</span><strong>최대 7% · 7일</strong></div>
-      <div class="hp-row"><span>트립닷컴</span><strong>최대 7% · 최소 $200</strong></div>
       <div class="hp-row"><span>Writesonic</span><strong>30% 평생 리커링</strong></div>
-      <div class="hp-row"><span>PartnerStack</span><strong>상위 오퍼 20~30%</strong></div>
-      <div class="hp-row"><span>KDP 페이퍼백 $9.99</span><strong>60% − 인쇄비</strong></div>
       <div class="hp-foot">출처·확인일은 각 채널 카드와 플레이북에 표시</div>
     </aside>
   </div>
@@ -261,28 +348,55 @@ def build_index():
 <section class="section">
   <div class="wrap">
     <div class="sec-head">
-      <div><p class="eyebrow">START HERE</p><h2>내 조건에서 3분 만에 출발점 찾기</h2></div>
-      <p class="sec-desc">자본·언어·콘텐츠에 따라 먼저 손대야 할 채널이 다릅니다. 아래 경로 중 하나를 고르면 조건에 맞는 채널만 걸러 보여줍니다.</p>
+      <div><p class="eyebrow">START HERE · 3초 루트</p><h2>내 조건에서 3초 만에 출발점 찾기</h2></div>
+      <p class="sec-desc">자본·언어·가진 채널에 따라 먼저 손대야 할 곳이 다릅니다. 아래 4개 경로 중 하나를 고르면 조건에 맞는 채널·플레이북만 걸러 보여줍니다.</p>
     </div>
     <div class="path-grid">
-      <a class="path-card" href="affiliates.html?capital=zero&amp;english=none">
+      <a class="path-card cat-domestic" href="affiliates.html?capital=zero&amp;english=none">
         <span class="path-tag">A · 무자본·한국어</span>
         <h3>블로그·SNS가 있다</h3>
-        <p>쿠팡 파트너스 · 네이버 브랜드 커넥트 · 애드픽 · 텐핑부터. 글 1편으로 방문자당 수익을 먼저 측정합니다.</p>
+        <p>쿠팡 파트너스 · 네이버 쇼핑 커넥트 · 리플알바 · 애드픽부터. 글 1편으로 방문자당 수익을 먼저 측정합니다.</p>
         <span class="text-link">해당 채널만 보기 →</span>
       </a>
-      <a class="path-card" href="affiliates.html?category=travel">
+      <a class="path-card cat-travel" href="affiliates.html?category=travel">
         <span class="path-tag">B · 여행 콘텐츠</span>
         <h3>여행 기록이 쌓여 있다</h3>
         <p>마이리얼트립(원화·7일)을 시작으로 트립닷컴·아고다·클룩. 객단가 30만 원의 5%를 계산해 봅니다.</p>
         <span class="text-link">여행 채널만 보기 →</span>
       </a>
-      <a class="path-card" href="affiliates.html?category=global&amp;earn=recurring">
-        <span class="path-tag">C · 영어·고단가</span>
+      <a class="path-card cat-digital" href="playbooks.html?group=digital">
+        <span class="path-tag">C · 디자인·지식 자산</span>
+        <h3>만든 것을 팔고 싶다</h3>
+        <p>미리캔버스 35% 로열티 · 크몽 전자책 · 탈잉 클래스 · KDP. 한 번 만들어 반복 판매하는 구조입니다.</p>
+        <span class="text-link">디지털 상품 플레이북 →</span>
+      </a>
+      <a class="path-card cat-global" href="affiliates.html?category=global&amp;earn=recurring">
+        <span class="path-tag">D · 영어·고단가</span>
         <h3>B2B·AI 리커링을 노린다</h3>
         <p>Writesonic 30% 평생, PartnerStack·Impact의 20~30% 리커링. 비교·대안 콘텐츠로 전환을 잡습니다.</p>
         <span class="text-link">글로벌 리커링만 보기 →</span>
       </a>
+    </div>
+  </div>
+</section>
+
+<section class="section alt" id="income-map">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><p class="eyebrow">N잡 수익화 지도</p><h2>한눈에 보는 N잡 수익화 지도</h2></div>
+      <p class="sec-desc"><strong>수익화 유형(행) × 난이도(열)</strong>로 {len(PLAYBOOKS)}개 플레이북을 정리한 매트릭스입니다. 칸을 누르면 해당 플레이북으로 바로 이동하고, 칩 아래 작은 글씨는 예상 수익(가정 포함)입니다.</p>
+    </div>
+    <div class="map-legend" aria-label="범례">
+      <span><i class="lg lg-easy"></i>쉬움</span><span><i class="lg lg-normal"></i>보통</span><span><i class="lg lg-hard"></i>어려움</span>
+      <span class="map-legend-note">초기 자본·정산 통화는 각 플레이북 카드의 KPI 칩 참고</span>
+    </div>
+    {map_html}
+    <div class="map-routes">
+      <a class="route-chip" href="playbooks.html#pb-threads-funnel"><b>얼굴 없이 시작</b><span>스레드 → 블로그 → 제휴</span></a>
+      <a class="route-chip" href="playbooks.html#pb-youtube-shorts-longform"><b>영상 공략</b><span>쇼츠로 도달 → 롱폼 → 쇼핑 제휴</span></a>
+      <a class="route-chip" href="playbooks.html#pb-minc-designhub"><b>디자인 자산</b><span>미리캔버스 35% → 템플릿</span></a>
+      <a class="route-chip" href="playbooks.html#pb-meritz-partners"><b>자격증형</b><span>손해보험 설계사 → 위촉 수수료</span></a>
+      <a class="route-chip" href="playbooks.html#pb-naver-blog"><b>국내 검색</b><span>네이버 블로그 → 애드포스트·쇼핑 커넥트</span></a>
     </div>
   </div>
 </section>
@@ -396,11 +510,26 @@ def render_playbook(p):
         f'<a href="{esc(u)}" target="_blank" rel="noopener nofollow">{esc(n)} ↗</a>' for n, u in p["sources"]
     )
     structure = "".join(f"<p>{x}</p>" for x in p["structure"])
-    return f"""<article class="playbook" id="pb-{p['id']}">
+    g = p.get("group", "platform")
+    search_blob = " ".join([
+        p["title"], p["tagline"], p["category"], GROUP_LABEL.get(g, ""),
+        strip_tags(p["summary"]), p["meta"]["capital"], p["meta"].get("earn", ""),
+        " ".join(a + " " + b for a, b, c in p["numbers"]),
+    ]).lower()
+    return f"""<article class="playbook cat-{g}" id="pb-{p['id']}" data-group="{g}" data-search="{esc(search_blob)}">
   <header class="pb-head">
-    <div class="pb-kicker"><span class="num">{p['no']:02d}</span><span class="pill">{esc(p['category'])}</span></div>
+    <div class="pb-head-top">
+      {icon_svg(g)}
+      <div class="pb-kicker"><span class="num">{p['no']:02d}</span><span class="pill group-pill">{esc(GROUP_LABEL.get(g, g))}</span><span class="pill ghost">{esc(p['category'])}</span></div>
+    </div>
     <h2>{esc(p['title'])}</h2>
     <p class="pb-tagline">{esc(p['tagline'])}</p>
+    <div class="pb-kpis">
+      <span class="kpi-chip"><i>예상 수익</i><b>{esc(p['meta'].get('earn', '—'))}</b></span>
+      <span class="kpi-chip"><i>초기 비용</i><b>{esc(p['meta']['capital'])}</b></span>
+      <span class="kpi-chip"><i>난이도</i><b>{esc(p['meta']['difficulty'])}</b></span>
+      <span class="kpi-chip"><i>정산 통화</i><b>{esc(p['meta'].get('currency', 'KRW'))}</b></span>
+    </div>
     <dl class="pb-meta">
       <div><dt>시작 자본</dt><dd>{esc(p['meta']['capital'])}</dd></div>
       <div><dt>첫 수익까지</dt><dd>{esc(p['meta']['first'])}</dd></div>
@@ -436,8 +565,15 @@ def render_playbook(p):
 
 
 def build_playbooks():
+    from collections import Counter
+    counts = Counter(p["group"] for p in PLAYBOOKS)
+    tabs = [("", "전체", len(PLAYBOOKS))] + [(g, GROUP_LABEL[g], counts.get(g, 0)) for g in GROUP_ORDER]
+    tabs_html = "".join(
+        f'<button class="pb-tab{" active" if g == "" else ""}" type="button" role="tab" aria-selected="{"true" if g == "" else "false"}" data-group="{g}">{esc(label)} <em>{n}</em></button>'
+        for g, label, n in tabs
+    )
     toc = "".join(
-        f'<a href="#pb-{p["id"]}"><span>{p["no"]:02d}</span>{esc(p["title"].split(" — ")[0])}</a>' for p in PLAYBOOKS
+        f'<a href="#pb-{p["id"]}" data-group="{p["group"]}"><span>{p["no"]:02d}</span>{esc(p["title"].split(" — ")[0])}</a>' for p in PLAYBOOKS
     )
     arts = "".join(render_playbook(p) for p in PLAYBOOKS)
     ld = f"""<script type="application/ld+json">
@@ -445,18 +581,28 @@ def build_playbooks():
 </script>"""
     body = page_hero(
         "PLAYBOOKS",
-        "실전 수익화 플레이북 13편",
-        "단순 나열을 거부합니다. 각 플레이북은 <strong>구조 → 핵심 수치 → 설계도 → 단위 경제성 → 실패 지점 → 세무·정산 → 자동화 범위 → 오늘 할 일 → 출처</strong> 순서로, 실제 사업자 수준의 판단 근거를 담았습니다.",
+        f"실전 수익화 플레이북 {len(PLAYBOOKS)}편",
+        "단순 나열을 거부합니다. 각 플레이북은 <strong>구조 → 핵심 수치 → 설계도 → 단위 경제성 → 실패 지점 → 세무·정산 → 자동화 범위 → 오늘 할 일 → 출처</strong> 순서로, 실제 사업자 수준의 판단 근거를 담았습니다. 아래 <strong>카테고리 탭과 키워드 검색</strong>으로 원하는 모델만 골라 비교하세요.",
         f'<div class="toc" aria-label="플레이북 목차">{toc}</div>',
     ) + f"""<section class="section tight"><div class="wrap">
-  <div class="pb-toolbar"><span class="muted">{len(PLAYBOOKS)}편 · 모든 수치는 확인일 {VERIFIED} 기준</span><button class="btn small ghost" id="toggleAllPb" type="button">모두 접기 / 펼치기</button></div>
-  {arts}
-</div></section>
-"""
+  <div class="pb-toolbar" id="pbToolbar">
+    <div class="pb-tabs" role="tablist" aria-label="플레이북 카테고리 필터">{tabs_html}</div>
+    <div class="pb-tools">
+      <div class="pb-search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+        <input id="pbSearch" type="search" placeholder="키워드 검색: 미리캔버스, 35%, 쇼츠, 메리츠, DM" aria-label="플레이북 키워드 검색" autocomplete="off">
+      </div>
+      <span class="muted" id="pbCount">총 {len(PLAYBOOKS)}편</span>
+      <button class="btn small ghost" id="toggleAllPb" type="button">모두 접기 / 펼치기</button>
+    </div>
+  </div>
+  <p class="empty-note" id="pbEmpty" hidden>조건에 맞는 플레이북이 없습니다. 다른 키워드나 카테고리를 선택해 보세요.</p>
+  <div id="pbList">{arts}</div>
+</div></section>"""
     return head(
         "playbooks",
-        f"실전 수익화 플레이북 {len(PLAYBOOKS)}편 — KDP·스톡·AI 리커링·플리핑·CTA | {BRAND}",
-        "KDP 틈새 출판, 스톡·디자인 에셋, AI 툴 리커링 제휴, B2B SaaS, 디지털 템플릿, 플리핑, 자동화 파이프라인 등 13개 수익화 모델의 마진·세금·실패 지점을 정리한 실전 플레이북.",
+        f"실전 수익화 플레이북 {len(PLAYBOOKS)}편 — 미리캔버스·메리츠파트너스·유튜브 쇼츠·스레드·네이버 블로그·크몽 | {BRAND}",
+        "미리캔버스 35% 로열티, 메리츠파트너스 보험설계사, 리플알바·체험단, 유튜브 쇼츠·롱폼, 인스타 DM 자동화, 스레드 퍼널, 네이버 지식인·엑스퍼트, 네이버 블로그, 크몽·탈잉 전자책까지 22개 수익화 모델의 마진·세금·실패 지점을 정리한 실전 플레이북.",
         "playbooks.html",
         ld,
     ) + body + footer()
@@ -470,6 +616,9 @@ MIN_KRW = {
     "partnerstack": 7000, "impact-com": 0, "cj-affiliate": 70000, "amazon-associates": 14000,
     "clickbank": 14000, "lemon-squeezy": 0, "writesonic": 35000, "jasper": 35000, "synthesia": 45000,
     "elevenlabs": 0, "semrush": 0, "hubspot": 0, "shopify-affiliate": 0, "surfer-seo": 0, "google-adsense": 0,
+    "meritz-partners": 0, "replyalba": 30000, "dbdbdeep": 30000, "leaderscpa": 0, "revu": 0,
+    "gangnam-matjip": 10000, "minc-designhub": 100000, "naver-expert": 0, "kmong": 0, "taling": 33333,
+    "youtube-shopping": 140000, "youtube-ypp": 140000, "adobe-stock": 0,
 }
 
 
@@ -498,21 +647,22 @@ def render_aff_card(a):
   <h4>운영 메모</h4><ul class="note-list">{notes}</ul>
   <p class="aff-source">출처: <a href="{esc(a['source_url'])}" target="_blank" rel="noopener nofollow">{esc(a['source_name'])} ↗</a>{src2}<br>확인일 {esc(a['verified'])} · 조건은 변경될 수 있으니 신청 전 공식 공지 확인</p>
 </div>"""
-    return f"""<article class="aff-card" id="aff-{a['id']}" data-category="{a['category']}" data-capital="{a['capital']}" data-english="{a['english']}" data-difficulty="{a['difficulty']}" data-currency="{a['currency']}" data-earn="{a['earn_type']}" data-rate="{a['rate_num']}" data-cookie="{a['cookie_days']}" data-min="{min_krw}" data-name="{esc(a['name'])}">
+    return f"""<article class="aff-card cat-{a['category']}" id="aff-{a['id']}" data-category="{a['category']}" data-capital="{a['capital']}" data-english="{a['english']}" data-difficulty="{a['difficulty']}" data-currency="{a['currency']}" data-earn="{a['earn_type']}" data-rate="{a['rate_num']}" data-cookie="{a['cookie_days']}" data-min="{min_krw}" data-name="{esc(a['name'])}">
   <div class="aff-top">
-    <span class="pill">{esc(CATEGORY_LABEL[a['category']])}</span>
+    <div class="aff-id">{icon_svg(a['category'])}<div class="aff-id-txt"><span class="pill group-pill">{esc(CATEGORY_LABEL[a['category']])}</span><p class="aff-provider">{esc(a['provider'])} · {esc(a['type'])}</p></div></div>
     <span class="badges">{badge(DIFFICULTY_LABEL[a['difficulty']], 'diff-' + a['difficulty'])}{badge(EARN_LABEL[a['earn_type']], 'earn-' + a['earn_type'])}</span>
   </div>
   <h3>{esc(a['name'])}</h3>
-  <p class="aff-provider">{esc(a['provider'])} · {esc(a['type'])}</p>
   <p class="aff-rate">{esc(a['rate_display'])}</p>
-  <dl class="aff-facts">
-    <div><dt>쿠키</dt><dd>{esc(a['cookie_display'])}</dd></div>
-    <div><dt>최소 지급</dt><dd>{esc(a['min_payout'])}</dd></div>
-    <div><dt>통화</dt><dd>{esc(a['currency'])}</dd></div>
-    <div><dt>영어</dt><dd>{esc(ENGLISH_LABEL[a['english']])}</dd></div>
-    <div><dt>자본</dt><dd>{esc(CAPITAL_LABEL[a['capital']])}</dd></div>
-  </dl>
+  <p class="aff-rate-note">{esc(a['rate_note'])}</p>
+  <div class="kpi-strip">
+    <span class="kpi-chip"><i>예상 수익</i><b>{esc(a['rate_display'])}</b></span>
+    <span class="kpi-chip"><i>초기 비용</i><b>{esc(CAPITAL_LABEL[a['capital']])}</b></span>
+    <span class="kpi-chip"><i>난이도</i><b>{esc(DIFFICULTY_LABEL[a['difficulty']])}</b></span>
+    <span class="kpi-chip"><i>정산 통화</i><b>{esc(a['currency'])}</b></span>
+    <span class="kpi-chip"><i>쿠키</i><b>{esc(a['cookie_display'])}</b></span>
+    <span class="kpi-chip"><i>최소 지급</i><b>{esc(a['min_payout'])}</b></span>
+  </div>
   <button class="btn small primary aff-open" type="button" data-target="aff-{a['id']}">상세 조건 보기</button>
   {detail}
 </article>
@@ -521,6 +671,13 @@ def render_aff_card(a):
 
 def build_affiliates():
     cards = "".join(render_aff_card(a) for a in AFFILIATES)
+    from collections import Counter
+    cc = Counter(a["category"] for a in AFFILIATES)
+    cat_order = [c for c in ["domestic", "travel", "creator", "finance", "global", "ads"] if cc.get(c)]
+    hero_cats = "".join(
+        f'<a class="hero-cat cat-{c}" href="affiliates.html?category={c}">{icon_svg(c)}<span>{esc(CATEGORY_LABEL[c])} <b>{cc[c]}</b></span></a>'
+        for c in cat_order
+    )
     # select 옵션
     def opts(d):
         return "".join(f'<option value="{k}">{v}</option>' for k, v in d.items())
@@ -532,7 +689,8 @@ def build_affiliates():
     body = page_hero(
         "AFFILIATE DATABASE",
         "국내·글로벌 제휴 채널 DB",
-        f"<strong>{len(AFFILIATES)}개 채널</strong>의 수수료율, 쿠키 기간, 최소 정산액, 승인 조건, 장단점을 <strong>공개 출처 확인일 {VERIFIED}</strong> 기준으로 정리했습니다. 초기자본·영어 필요 여부·심사 난이도·통화·수익 형태로 즉시 걸러 보세요.",
+        f"<strong>{len(AFFILIATES)}개 채널</strong>의 수수료율, 쿠키 기간, 최소 정산액, 승인 조건, 장단점을 <strong>공개 출처 확인일 {VERIFIED}</strong> 기준으로 정리했습니다. 카테고리 아이콘과 KPI 칩으로 한눈에 비교하고, 초기자본·영어 필요 여부·심사 난이도·통화·수익 형태로 즉시 걸러 보세요.",
+        f'<div class="hero-cats" aria-label="카테고리별 채널 수">{hero_cats}</div>',
     ) + f"""<section class="section tight"><div class="wrap">
   <form class="filter-panel" id="affFilters" onsubmit="return false" aria-label="제휴 채널 필터">
     <div class="filter-search">
@@ -734,8 +892,8 @@ def build_about():
 <p><strong>{BRAND}</strong>는 온라인 수익화와 제휴(어필리에이트) 마케팅을 '유튜브식 요약'이 아니라 실제 사업자가 판단에 쓰는 숫자 — 수수료율, 쿠키 기간, 최소 지급액, 승인 조건, 세금·환전 비용 — 으로 정리하는 독립 리서치 미디어입니다.</p>
 <h2>무엇을 다루나</h2>
 <ul>
-<li><strong>실전 플레이북 {len(PLAYBOOKS)}편</strong>: KDP 틈새 출판, 스톡·디자인 에셋, AI 툴 리커링, B2B SaaS 제휴, 디지털 템플릿, 플리핑, 자동화 파이프라인, 유튜브 쇼핑, 국내 CPA·위탁판매, 여행 OTA, 애드센스, 리드젠 CPA, 지식 상품 직판.</li>
-<li><strong>제휴 채널 DB {len(AFFILIATES)}개</strong>: 국내 커머스·CPA, 여행·숙박, 글로벌 SaaS·AI, 트래픽 광고. 조건별 필터와 상세 드로어 제공.</li>
+<li><strong>실전 플레이북 {len(PLAYBOOKS)}편</strong>: KDP·스톡·미리캔버스 디자인허브, AI 툴 리커링, B2B SaaS 제휴, 디지털 템플릿, 플리핑, 자동화 파이프라인, 유튜브 쇼츠·롱폼·쇼핑, 인스타 DM 자동화, 스레드 퍼널, 네이버 지식인·엑스퍼트, 네이버 블로그, 메리츠파트너스, 리플알바·체험단, 여행 OTA, 국내 CPA, 크몽·탈잉 전자책, 지식 상품 직판.</li>
+<li><strong>제휴 채널 DB {len(AFFILIATES)}개</strong>: 국내 커머스·CPA, 여행·숙박, 콘텐츠·크리에이터, 금융·보험, 글로벌 SaaS·AI, 트래픽 광고. 조건별 필터와 상세 드로어 제공.</li>
 <li><strong>수익·마진 계산기</strong>: 방문자·전환율·객단가·수수료율·비용·세율로 실수령액과 필요 트래픽을 계산, 구독형 제휴 12개월 시뮬레이션.</li>
 <li><strong>심층 가이드 {len(GUIDES)}편</strong>: 세금·정산, 대가성 표시, 애드센스 승인, 심사 병목, 자동화 스택.</li>
 </ul>
@@ -880,8 +1038,9 @@ def main():
     for name, content in files.items():
         with open(os.path.join(ROOT, name), "w", encoding="utf-8") as f:
             f.write(content)
-        # 실명 노출 금지 점검
-        assert "김종천" not in content, name
+        # 실명 노출 금지 점검 (이름을 소스에 그대로 적지 않고 유니코드로 비교)
+        _banned = "\uae40\uc885\ucc9c"
+        assert _banned not in content, name
     build_tech()
     print("built:", ", ".join(files.keys()))
     print("affiliates:", len(AFFILIATES), "playbooks:", len(PLAYBOOKS), "guides:", len(GUIDES))

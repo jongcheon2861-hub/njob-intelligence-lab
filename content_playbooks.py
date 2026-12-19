@@ -754,3 +754,14 @@ PLAYBOOKS = [
         ],
     },
 ]
+
+# ── 확장 9종(14~22) + 그룹·KPI 메타 ──
+from content_playbooks_ext import NEW_PLAYBOOKS, PLAYBOOK_GROUPS, PLAYBOOK_KPI
+
+PLAYBOOKS.extend(NEW_PLAYBOOKS)
+for _p in PLAYBOOKS:
+    _p["group"] = PLAYBOOK_GROUPS.get(_p["id"], "platform")
+    _kpi = PLAYBOOK_KPI.get(_p["id"], {})
+    _p["meta"].setdefault("earn", _kpi.get("earn", "—"))
+    _p["meta"].setdefault("currency", _kpi.get("currency", "KRW"))
+

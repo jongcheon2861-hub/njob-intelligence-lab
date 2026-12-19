@@ -22,15 +22,94 @@
     });
   }
 
-  /* ── 2. 플레이북 모두 접기/펼치기 ── */
+  /* ── 2. 플레이북 필터·검색·모두 접기/펼치기 ── */
   function initPlaybooks() {
+    var articles = $$("#pbList article.playbook");
+    if (!articles.length) return;
     var btn = $("#toggleAllPb");
-    if (!btn) return;
-    var bodies = $$(".playbook .pb-body");
-    btn.addEventListener("click", function () {
-      var anyOpen = bodies.some(function (d) { return d.open; });
-      bodies.forEach(function (d) { d.open = !anyOpen; });
+    var search = $("#pbSearch");
+    var tabs = $$(".pb-tab");
+    var countEl = $("#pbCount");
+    var emptyEl = $("#pbEmpty");
+    var tocLinks = $$(".toc a[data-group]");
+    var state = { group: "" };
+
+    function setActiveTab(group) {
+      tabs.forEach(function (x) {
+        var on = (x.getAttribute("data-group") || "") === group;
+        x.classList.toggle("active", on);
+        x.setAttribute("aria-selected", on ? "true" : "false");
+      });
+    }
+
+    function apply() {
+      var text = (search && search.value || "").trim().toLowerCase();
+      var shown = 0;
+      articles.forEach(function (a) {
+        var okGroup = !state.group || a.getAttribute("data-group") === state.group;
+        var hay = (a.getAttribute("data-search") || "") + " " + (a.textContent || "").toLowerCase();
+        var okText = !text || hay.indexOf(text) !== -1;
+        var on = okGroup && okText;
+        a.classList.toggle("is-hidden", !on);
+        if (on) shown++;
+      });
+      tocLinks.forEach(function (a) {
+        var on = !state.group || a.getAttribute("data-group") === state.group;
+        a.classList.toggle("is-hidden", !on);
+      });
+      if (countEl) {
+        countEl.textContent = (state.group || text)
+          ? ("총 " + articles.length + "편 중 " + shown + "편 표시")
+          : ("총 " + articles.length + "편");
+      }
+      if (emptyEl) emptyEl.hidden = shown !== 0;
+    }
+
+    tabs.forEach(function (t) {
+      t.addEventListener("click", function () {
+        state.group = t.getAttribute("data-group") || "";
+        setActiveTab(state.group);
+        apply();
+      });
     });
+    if (search) search.addEventListener("input", apply);
+
+    // URL ?group= 반영
+    try {
+      var q = new URLSearchParams(window.location.search);
+      var g = q.get("group");
+      if (g && tabs.some(function (t) { return (t.getAttribute("data-group") || "") === g; })) {
+        state.group = g;
+        setActiveTab(g);
+      }
+    } catch (e) {}
+
+    if (btn) {
+      btn.addEventListener("click", function () {
+        var visible = articles.filter(function (a) { return !a.classList.contains("is-hidden"); });
+        var anyOpen = visible.some(function (d) { var b = $(".pb-body", d); return b && b.open; });
+        visible.forEach(function (d) { var b = $(".pb-body", d); if (b) b.open = !anyOpen; });
+      });
+    }
+
+    function handleHash() {
+      var h = window.location.hash;
+      if (!h || h.indexOf("#pb-") !== 0) return;
+      var el = document.getElementById(h.slice(1));
+      if (!el) return;
+      if (el.classList.contains("is-hidden")) {
+        state.group = "";
+        if (search) search.value = "";
+        setActiveTab("");
+        apply();
+      }
+      var body = $(".pb-body", el);
+      if (body) body.open = true;
+      setTimeout(function () { el.scrollIntoView({ behavior: "instant", block: "start" }); }, 60);
+    }
+    window.addEventListener("hashchange", handleHash);
+    apply();
+    if (window.location.hash) setTimeout(handleHash, 120);
   }
 
   /* ── 3. 제휴 채널 DB 필터·정렬·드로어 ── */

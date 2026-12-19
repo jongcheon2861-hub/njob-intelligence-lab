@@ -8,6 +8,8 @@ CATEGORY_LABEL = {
     "travel": "여행·숙박",
     "global": "글로벌 SaaS·AI",
     "ads": "트래픽 광고",
+    "creator": "콘텐츠·크리에이터",
+    "finance": "금융·보험",
 }
 
 CAPITAL_LABEL = {"zero": "0원", "low": "소액", "paid": "유료"}
@@ -1131,3 +1133,9 @@ AFFILIATES = [
         "verified": "2026-12-19",
     },
 ]
+
+# ── 확장 13종(29→42개) ──
+from content_affiliates_ext import NEW_AFFILIATES
+
+AFFILIATES.extend(NEW_AFFILIATES)
+
