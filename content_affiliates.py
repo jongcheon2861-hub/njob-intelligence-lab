@@ -1139,3 +1139,8 @@ from content_affiliates_ext import NEW_AFFILIATES
 
 AFFILIATES.extend(NEW_AFFILIATES)
 
+# ── 확장 v3(43→59개): 판매 채널·크리에이터 10종 + AI/자동화 7종 ──
+from content_affiliates_v3 import NEW_AFFILIATES_V3
+
+AFFILIATES.extend(NEW_AFFILIATES_V3)
+

@@ -5,6 +5,9 @@
   var $ = function (sel, root) { return (root || document).querySelector(sel); };
   var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
 
+  // 해시 앵커 이동 시 이전 페이지 스크롤 복원이 더해져 과도하게 내려가는 것을 막는다
+  try { if ("scrollRestoration" in history) history.scrollRestoration = "manual"; } catch (e) {}
+
   /* ── 1. 모바일 메뉴 ── */
   function initNav() {
     var btn = $("#navToggle"), menu = $("#navMenu");
@@ -109,7 +112,12 @@
     }
     window.addEventListener("hashchange", handleHash);
     apply();
-    if (window.location.hash) setTimeout(handleHash, 120);
+    if (window.location.hash) {
+      setTimeout(handleHash, 120);
+      // 브라우저의 네이티브 앵커 점프(load 이후) 뒤에 한 번 더 보정한다
+      window.addEventListener("load", function () { if (window.location.hash) setTimeout(handleHash, 40); });
+      setTimeout(handleHash, 600);
+    }
   }
 
   /* ── 3. 제휴 채널 DB 필터·정렬·드로어 ── */
@@ -447,6 +455,135 @@
     calcRecurring();
   }
 
+  /* ── 5. 통합 비교 보드(Glance Board) ── */
+  function initGlance() {
+    var board = document.getElementById("glanceBoard");
+    if (!board) return;
+    var rows = $$(".glance-row", board);
+    var chips = $$(".gchip", board);
+    var countEl = document.getElementById("glanceCount");
+    var emptyEl = document.getElementById("glanceEmpty");
+    var expandBtn = document.getElementById("glanceExpand");
+    var current = "";
+
+    function apply() {
+      var shown = 0;
+      rows.forEach(function (r) {
+        var flags = (r.getAttribute("data-flags") || "").split(/\s+/);
+        var ok = !current || flags.indexOf(current) !== -1;
+        r.classList.toggle("is-hidden", !ok);
+        if (ok) shown++;
+      });
+      chips.forEach(function (c) {
+        var on = (c.getAttribute("data-gfilter") || "") === current;
+        c.classList.toggle("active", on);
+        c.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      if (countEl) countEl.textContent = current
+        ? ("필터 결과 " + shown + "개 / 전체 " + rows.length + "개")
+        : ("전체 " + rows.length + "개 모델");
+      if (emptyEl) emptyEl.hidden = shown !== 0;
+    }
+
+    chips.forEach(function (c) {
+      c.addEventListener("click", function () {
+        var f = c.getAttribute("data-gfilter") || "";
+        current = (f === "" || current === f) ? "" : f;
+        apply();
+      });
+    });
+
+    if (expandBtn) {
+      expandBtn.addEventListener("click", function () {
+        var on = board.classList.toggle("expanded");
+        expandBtn.setAttribute("aria-expanded", on ? "true" : "false");
+        expandBtn.textContent = on ? "접기" : "전체 펼치기";
+      });
+    }
+
+    function go(row) {
+      var id = row.getAttribute("data-id");
+      var page = document.body.getAttribute("data-page");
+      if (page === "playbooks") {
+        var el = document.getElementById("pb-" + id);
+        if (!el) return;
+        if (el.classList.contains("is-hidden")) {
+          var tabAll = document.querySelector('.pb-tab[data-group=""]');
+          if (tabAll) tabAll.click();
+          var search = document.getElementById("pbSearch");
+          if (search && search.value) { search.value = ""; search.dispatchEvent(new Event("input")); }
+        }
+        var body = $(".pb-body", el);
+        if (body) body.open = true;
+        try { history.replaceState(null, "", "#pb-" + id); } catch (e) {}
+        var far = Math.abs(el.getBoundingClientRect().top) > 3000;
+        el.scrollIntoView({ behavior: far ? "instant" : "smooth", block: "start" });
+        return;
+      }
+      window.location.href = "playbooks.html#pb-" + id;
+    }
+
+    rows.forEach(function (r) {
+      r.addEventListener("click", function (e) {
+        var a = e.target.closest("a");
+        if (a) {
+          // 같은 페이지(플레이북)에서는 앵커 이동을 막고 부드럽게 스크롤, 다른 페이지는 앵커 기본 이동에 맡긴다
+          if (document.body.getAttribute("data-page") === "playbooks") {
+            e.preventDefault();
+            go(r);
+          }
+          return;
+        }
+        go(r);
+      });
+      r.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(r); }
+      });
+    });
+
+    apply();
+  }
+
+  /* ── 6. 복붙 템플릿 복사 버튼 ── */
+  function fallbackCopy(text, cb) {
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      cb();
+    } catch (e) {}
+  }
+
+  function initCopy() {
+    $$("[data-copy]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var box = btn.closest(".tpl-box");
+        if (!box) return;
+        var pre = $(".tpl-pre", box);
+        var text = pre ? (pre.innerText || pre.textContent || "") : "";
+        function done() {
+          btn.textContent = "복사됨 ✓";
+          btn.classList.add("copied");
+          setTimeout(function () {
+            btn.textContent = "복사";
+            btn.classList.remove("copied");
+          }, 1600);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text, done); });
+        } else {
+          fallbackCopy(text, done);
+        }
+      });
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     initNav();
     initPlaybooks();
@@ -454,5 +591,7 @@
     initTabs();
     initTrafficCalc();
     initRecurringCalc();
+    initGlance();
+    initCopy();
   });
 })();

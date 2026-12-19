@@ -765,3 +765,33 @@ for _p in PLAYBOOKS:
     _p["meta"].setdefault("earn", _kpi.get("earn", "—"))
     _p["meta"].setdefault("currency", _kpi.get("currency", "KRW"))
 
+# ── 확장 v3(23~30) · AI 특화 v4(31~36) + 보강 메타(손익분기·템플릿·함정·비교보드) ──
+from content_playbooks_v3 import NEW_PLAYBOOKS_V3, PLAYBOOK_GROUPS_V3, PLAYBOOK_KPI_V3
+from content_playbooks_v4 import NEW_PLAYBOOKS_V4, PLAYBOOK_GROUPS_V4, PLAYBOOK_KPI_V4
+from content_enhance import ENHANCE, GLANCE, GLANCE_FILTERS
+
+_ALL_GROUPS = {}
+_ALL_GROUPS.update(PLAYBOOK_GROUPS)
+_ALL_GROUPS.update(PLAYBOOK_GROUPS_V3)
+_ALL_GROUPS.update(PLAYBOOK_GROUPS_V4)
+_ALL_KPI = {}
+_ALL_KPI.update(PLAYBOOK_KPI)
+_ALL_KPI.update(PLAYBOOK_KPI_V3)
+_ALL_KPI.update(PLAYBOOK_KPI_V4)
+
+PLAYBOOKS.extend(NEW_PLAYBOOKS_V3)
+PLAYBOOKS.extend(NEW_PLAYBOOKS_V4)
+for _p in PLAYBOOKS:
+    _p["group"] = _ALL_GROUPS.get(_p["id"], _p.get("group", "platform"))
+    _kpi = _ALL_KPI.get(_p["id"], {})
+    _p["meta"].setdefault("earn", _kpi.get("earn", "—"))
+    _p["meta"].setdefault("currency", _kpi.get("currency", "KRW"))
+    _enh = ENHANCE.get(_p["id"], {})
+    _p["bep"] = _enh.get("bep")
+    _p["template"] = _enh.get("template")
+    _p["pitfalls"] = _enh.get("pitfalls", [])
+    _p["glance"] = GLANCE.get(_p["id"], {})
+
+_missing_enh = [p["id"] for p in PLAYBOOKS if not (p.get("bep") and p.get("template") and p.get("pitfalls") and p.get("glance"))]
+assert not _missing_enh, "보강 데이터 누락: %s" % _missing_enh
+

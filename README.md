@@ -7,9 +7,9 @@
 
 | 파일 | 내용 |
 |---|---|
-| `index.html` | 홈 — 3초 출발 루트, **한눈에 보는 N잡 수익화 지도(유형×난이도 매트릭스)**, 주목 채널, 플레이북 미리보기, 계산기 티저, 검증 방법, FAQ(JSON-LD) |
-| `playbooks.html` | 실전 수익화 플레이북 **22편** — 카테고리 탭 필터(전체·플랫폼 수익화·제휴/CPA·디지털 상품·금융/보험·AI/자동화) + 키워드 검색, KPI 칩, 구조·핵심 수치·설계도·단위 경제성·실패 지점·세무·자동화·출처 |
-| `affiliates.html` | 제휴 채널 DB **42개** — 카테고리 컬러·SVG 아이콘·KPI 칩, 필터(분야·자본·영어·난이도·통화·수익 형태·정렬), 검색, 상세 드로어 |
+| `index.html` | 홈 — **한눈에 보는 36대 수익 모델 통합 비교표(Interactive Glance Board, 필터 5종)**, 3초 출발 루트, **한눈에 보는 N잡 수익화 지도(유형×난이도 매트릭스)**, 주목 채널, 플레이북 미리보기, 계산기 티저, 검증 방법, FAQ(JSON-LD) |
+| `playbooks.html` | 실전 수익화 플레이북 **36편**(AI/자동화 8편 포함) — 상단 통합 비교표 + 카테고리 탭 필터(전체·플랫폼 수익화·제휴/CPA·디지털 상품·금융/보험·AI/자동화·실무·사업) + 키워드 검색, KPI 칩, **손익분기 시뮬레이션 · 복붙 템플릿(복사 버튼) · 함정&복구 처방전** · 설계도 · 오늘 할 일 + 접이식 심화 블록(구조·핵심 수치·단위 경제성·실패 지점·세무·자동화·출처) |
+| `affiliates.html` | 제휴 채널 DB **59개**(판매 채널·크리에이터 10종 + AI/자동화 어필리에이트 7종 포함) — 카테고리 컬러·SVG 아이콘·KPI 칩, 필터(분야·자본·영어·난이도·통화·수익 형태·정렬), 검색, 상세 드로어 |
 | `calculator.html` | 제휴 수익·마진 계산기 + 리커링 12개월 시뮬레이터 |
 | `guides.html` | 심층 가이드 5편 (세금·정산, 대가성 표시, 애드센스 승인, 심사 병목, 자동화 스택) |
 | `about.html` `privacy.html` `contact.html` `disclaimer.html` | 소개·편집 원칙, 개인정보처리방침, 문의, 면책·제휴 고지 |
@@ -35,7 +35,7 @@ python3 -m http.server 8000
 
 ## 수정·재빌드
 
-콘텐츠를 바꾸려면 `content_affiliates.py` / `content_affiliates_ext.py` / `content_playbooks.py` / `content_playbooks_ext.py` / `content_guides.py` 또는 `build.py`의 템플릿을 고친 뒤:
+콘텐츠를 바꾸려면 `content_affiliates.py` / `content_affiliates_ext.py` / `content_affiliates_v3.py` / `content_playbooks.py` / `content_playbooks_ext.py` / `content_playbooks_v3.py` / `content_playbooks_v4.py` / `content_enhance_a.py` / `content_enhance_b.py` / `content_enhance.py` / `content_guides.py` 또는 `build.py`의 템플릿을 고친 뒤:
 
 ```bash
 python3 build.py
