@@ -304,10 +304,10 @@
     var note = $("#outNetNote");
     if (goal > 0) {
       var pct = net / goal * 100;
-      if (net >= goal) note.textContent = "목표 " + fmtWon(goal) + " 달성 (" + pct.toFixed(0) + "%)";
+      if (net >= goal) note.textContent = "목표 " + fmtWon(goal) + " 이뤘어요 (" + pct.toFixed(0) + "%)";
       else {
         var needMore = goal - net;
-        note.textContent = "목표 " + fmtWon(goal) + "까지 " + fmtWon(needMore) + " 부족 (" + pct.toFixed(1) + "% 달성)";
+        note.textContent = "목표 " + fmtWon(goal) + "까지 " + fmtWon(needMore) + " 모자라요 (" + pct.toFixed(1) + "% 이뤘어요)";
       }
     } else note.textContent = "";
 
@@ -331,17 +331,17 @@
       needDetailEl.textContent = Math.ceil(clicksNeeded).toLocaleString("ko-KR") + "클릭 · " + Math.ceil(salesNeeded).toLocaleString("ko-KR") + "건";
     } else {
       needVisitorsEl.textContent = "—";
-      needDetailEl.textContent = "객단가·수수료율·클릭률·전환율을 확인하세요";
+      needDetailEl.textContent = "손님이 사는 금액·받는 비율·누르는 비율·사는 비율을 확인하세요";
     }
 
     // 구성 막대
     var maxV = Math.max(gross, Math.abs(net), 1);
     var rows = [
-      ["세전 수수료", gross, ""],
-      ["출금·환전", gross - afterWithdraw, "dim"],
-      ["플랫폼 비용", cost, "dim"],
+      ["세금 떼기 전 수수료", gross, ""],
+      ["돈을 뺄 때 비용", gross - afterWithdraw, "dim"],
+      ["사이트·도구 비용", cost, "dim"],
       ["세금", taxAmt, "dim"],
-      ["실수령액", Math.max(net, 0), ""]
+      ["실제 받는 돈", Math.max(net, 0), ""]
     ];
     $("#resultBars").innerHTML = rows.map(function (r) {
       var w = Math.min(100, Math.abs(r[1]) / maxV * 100);
@@ -396,7 +396,7 @@
     var cum = series.reduce(function (s, x) { return s + x.net; }, 0);
     var m12 = series[months - 1];
     $("#outR12").textContent = fmtWon(cum);
-    $("#outRNote").textContent = "월 신규 " + newCust + "명 · 구독료 " + fmtWon(price) + " · 커미션 " + comm + "% · 이탈 " + churn + "%/월" + (limit ? " · " + limit + "개월 한도" : " · 평생");
+    $("#outRNote").textContent = "한 달 새 고객 " + newCust + "명 · 한 달 구독료 " + fmtWon(price) + " · 내 비율 " + comm + "% · 그만두는 비율 " + churn + "%/달" + (limit ? " · " + limit + "개월까지만" : " · 평생");
 
     $("#outRMonth12").textContent = fmtWon(m12.gross);
     $("#outRActive12").textContent = Math.round(m12.active).toLocaleString("ko-KR") + "명";
@@ -410,7 +410,7 @@
     }
     if (r === 0 && limit === 0) {
       $("#outRSteady").textContent = "계속 증가";
-      $("#outRSteadyNet").textContent = "이탈 0% 기준";
+      $("#outRSteadyNet").textContent = "그만두는 사람 0% 기준";
     } else {
       for (var k = 0; k < K; k++) {
         var keptS = r === 0 ? newCust : newCust * Math.pow(1 - r, k);
@@ -488,8 +488,8 @@
         c.setAttribute("aria-pressed", on ? "true" : "false");
       });
       if (countEl) countEl.textContent = current
-        ? ("필터 결과 " + shown + "개 / 전체 " + rows.length + "개")
-        : ("전체 " + rows.length + "개 모델");
+        ? ("조건에 맞는 방법 " + shown + "개 / 전체 " + rows.length + "개")
+        : ("전체 " + rows.length + "개 방법");
       if (emptyEl) emptyEl.hidden = shown !== 0;
     }
 
@@ -555,7 +555,7 @@
     apply();
   }
 
-  /* ── 6. 복붙 템플릿 복사 버튼 ── */
+  /* ── 6. 복사 버튼(템플릿 · AI에게 시킬 말) + 복사 완료 안내 ── */
   function fallbackCopy(text, cb) {
     try {
       var ta = document.createElement("textarea");
@@ -568,7 +568,31 @@
       document.execCommand("copy");
       document.body.removeChild(ta);
       cb();
-    } catch (e) {}
+    } catch (e) { cb(); }
+  }
+
+  var toastTimer = null;
+  function showToast(msg) {
+    var t = document.getElementById("copyToast");
+    if (!t) return;
+    t.textContent = msg || "복사했어요!";
+    t.hidden = false;
+    requestAnimationFrame(function () {
+      requestAnimationFrame(function () { t.classList.add("show"); });
+    });
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      t.classList.remove("show");
+      setTimeout(function () { t.hidden = true; }, 260);
+    }, 3200);
+  }
+
+  function copyText(text, cb) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(cb, function () { fallbackCopy(text, cb); });
+    } else {
+      fallbackCopy(text, cb);
+    }
   }
 
   function initCopy() {
@@ -578,19 +602,35 @@
         if (!box) return;
         var pre = $(".tpl-pre", box);
         var text = pre ? (pre.innerText || pre.textContent || "") : "";
-        function done() {
+        copyText(text, function () {
           btn.textContent = "복사됨 ✓";
           btn.classList.add("copied");
-          setTimeout(function () {
-            btn.textContent = "복사";
-            btn.classList.remove("copied");
-          }, 1600);
-        }
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text, done); });
-        } else {
-          fallbackCopy(text, done);
-        }
+          showToast("복사했어요! 원하는 곳에 붙여넣으세요.");
+          setTimeout(function () { btn.textContent = "복사"; btn.classList.remove("copied"); }, 1800);
+        });
+      });
+    });
+
+    // 안내서 카드의 ‘AI에게 시킬 말 복사하기’ · 순서대로 따라하기의 복사 버튼 (다시 그려져도 동작하도록 위임)
+    document.addEventListener("click", function (e) {
+      var btn = e.target.closest ? e.target.closest("[data-ai-copy],[data-wiz-copy]") : null;
+      if (!btn) return;
+      var box = btn.closest(".pb-ai") || btn.closest(".wz-step") || btn.closest(".wz-step-body");
+      var pre = box ? $(".pb-ai-prompt, .wz-prompt", box) : null;
+      var text = pre ? (pre.innerText || pre.textContent || "") : "";
+      if (!text) {
+        // 위자드 프롬프트는 id로도 찾는다
+        var id = btn.getAttribute("data-wiz-copy");
+        var byId = id ? document.getElementById("wzPrompt-" + id) : null;
+        text = byId ? (byId.innerText || byId.textContent || "") : "";
+      }
+      if (!text) return;
+      copyText(text, function () {
+        var old = btn.textContent;
+        btn.textContent = "복사했어요 ✓";
+        btn.classList.add("is-copied");
+        showToast("복사했어요! ChatGPT·Claude·피클AI 채팅창에 붙여넣고 보내세요.");
+        setTimeout(function () { btn.textContent = old; btn.classList.remove("is-copied"); }, 2400);
       });
     });
   }
@@ -668,20 +708,28 @@
     }
   }
 
-  /* ── 7b. 내 파이프라인 빌더 (localStorage sih_pipeline_v1) ── */
+  /* ── 7b. 순서대로 따라하기 (한 번에 딱 1개 · 4단계 위자드) ── */
   var PIPE_KEY = "sih_pipeline_v1";
   var PIPE_GOAL_DEFAULT = 3000000;
 
-  function pipeBlank() { return { v: 1, goal: PIPE_GOAL_DEFAULT, items: [] }; }
+  function pipeBlank() { return { v: 2, goal: PIPE_GOAL_DEFAULT, items: [], celebrate: "" }; }
   function pipeLoad() {
     try {
       var raw = window.localStorage.getItem(PIPE_KEY);
       var s = raw ? JSON.parse(raw) : null;
       if (s && typeof s === "object" && !Array.isArray(s)) {
         if (!Array.isArray(s.items)) s.items = [];
-        s.items = s.items.filter(function (x) { return x && typeof x.id === "string"; });
-        s.goal = (typeof s.goal === "number" && isFinite(s.goal) && s.goal >= 0) ? s.goal : PIPE_GOAL_DEFAULT;
-        return s;
+        var items = [];
+        s.items.forEach(function (x) {
+          var it = pipeSanitizeItem(x);
+          if (it && !items.some(function (y) { return y.id === it.id; })) items.push(it);
+        });
+        return {
+          v: 2,
+          goal: (typeof s.goal === "number" && isFinite(s.goal) && s.goal >= 0) ? s.goal : PIPE_GOAL_DEFAULT,
+          items: items,
+          celebrate: typeof s.celebrate === "string" ? s.celebrate : ""
+        };
       }
     } catch (e) {}
     return pipeBlank();
@@ -695,7 +743,10 @@
   }
   function pipeAdd(s, id, track) {
     if (pipeHas(s, id)) return false;
-    s.items.push({ id: id, track: track || "", step: 1, income: 0, memo: "", addedAt: new Date().toISOString() });
+    s.items.push({
+      id: id, track: track || "", step: 1, done: [false, false, false, false],
+      income: 0, memo: "", addedAt: new Date().toISOString()
+    });
     return true;
   }
   function pipeRemove(s, id) {
@@ -703,39 +754,31 @@
     s.items = s.items.filter(function (x) { return x.id !== id; });
     return s.items.length !== before;
   }
-  function pipeFmt(n) {
-    n = Math.round(Number(n) || 0);
-    return n.toLocaleString("ko-KR");
-  }
   function pipeEsc(s) {
     return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;")
       .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-  }
-  function pipeClMap() {
-    try { return JSON.parse(window.localStorage.getItem("sih_checklist_v1") || "{}") || {}; }
-    catch (e) { return {}; }
-  }
-  function pipeClDone(map, id) {
-    var pre = "pb|" + id + "|", n = 0;
-    for (var k in map) if (Object.prototype.hasOwnProperty.call(map, k) && k.indexOf(pre) === 0 && map[k]) n++;
-    return n;
   }
   function pipeSanitizeItem(x) {
     if (!x || typeof x.id !== "string") return null;
     var step = Math.round(Number(x.step));
     if (!isFinite(step) || step < 1) step = 1;
     if (step > 5) step = 5;
+    var done = [];
+    for (var i = 0; i < 4; i++) {
+      var d = Array.isArray(x.done) ? !!x.done[i] : false;
+      done.push(d || step > i + 1);
+    }
     var income = Math.round(Number(x.income));
     if (!isFinite(income) || income < 0) income = 0;
     return {
       id: x.id, track: typeof x.track === "string" ? x.track : "",
-      step: step, income: income,
+      step: step, done: done, income: income,
       memo: typeof x.memo === "string" ? x.memo.slice(0, 200) : "",
       addedAt: typeof x.addedAt === "string" ? x.addedAt : new Date().toISOString()
     };
   }
 
-  /* 사이트 전역: ‘+ 내 파이프라인에 추가 / ✓ 담담’ 토글 */
+  /* 사이트 전역: '+ 담기 / ✓ 담김' 토글 (한 번에 1개 원칙: 이미 하는 방법이 있으면 '다음에 할 것'으로 담김) */
   function initPipelineToggles() {
     var btns = $$("[data-pipe-toggle]");
     if (!btns.length) return;
@@ -747,9 +790,9 @@
       b.setAttribute("aria-pressed", on ? "true" : "false");
       var ico = $(".pt-ico", b), txt = $(".pt-txt", b);
       if (ico) ico.textContent = on ? "✓" : "+";
-      if (txt) txt.textContent = on ? (short ? "담김" : "내 파이프라인에 담김") : (short ? "담기" : "내 파이프라인에 추가");
+      if (txt) txt.textContent = on ? (short ? "담김" : "내 진행판에 담김") : (short ? "담기" : "내 진행판에 담기");
       var title = b.getAttribute("data-title") || "";
-      b.setAttribute("aria-label", (on ? "내 파이프라인에서 빼기: " : "내 파이프라인에 추가: ") + title);
+      b.setAttribute("aria-label", (on ? "내 진행판에서 빼기: " : "내 진행판에 담기: ") + title);
     }
     function paintAll() {
       state = pipeLoad();
@@ -760,10 +803,20 @@
         e.stopPropagation();
         var id = b.getAttribute("data-pipe-toggle");
         state = pipeLoad();
-        if (pipeHas(state, id)) pipeRemove(state, id);
-        else pipeAdd(state, id, b.getAttribute("data-track") || "");
+        if (pipeHas(state, id)) {
+          pipeRemove(state, id);
+          pipeSave(state);
+          paintAll();
+          showToast("내 진행판에서 뺐어요.");
+          return;
+        }
+        pipeAdd(state, id, b.getAttribute("data-track") || "");
         pipeSave(state);
         paintAll();
+        var act = null;
+        for (var i = 0; i < state.items.length; i++) if (state.items[i].step < 5) { act = state.items[i]; break; }
+        if (act && act.id === id) showToast("내 진행판에 담았어요! ‘순서대로 따라하기’에서 1단계를 시작하세요.");
+        else showToast("‘다음에 할 것’에 담았어요. 지금 하는 1개를 끝내면 열려요.");
       });
       b.addEventListener("keydown", function (e) { e.stopPropagation(); });
     });
@@ -772,53 +825,63 @@
     window.addEventListener("storage", function (e) { if (e.key === PIPE_KEY) paintAll(); });
   }
 
-  /* 파이프라인 빌더 페이지 (pipeline.html) */
-  function initPipelineBuilder() {
-    var app = document.getElementById("pipeApp");
+  /* 홈: 한 번에 1개씩 채우는 내 진행판 요약 */
+  function initHomeProgress() {
+    var box = document.getElementById("homeProgress");
+    var dataEl = document.getElementById("homeData");
+    if (!box || !dataEl) return;
+    var data;
+    try { data = JSON.parse(dataEl.textContent); } catch (e) { return; }
+    var names = data.names || {}, steps = data.steps || [];
+
+    function render() {
+      var s = pipeLoad();
+      if (!s.items.length) return;
+      var act = null;
+      for (var i = 0; i < s.items.length; i++) if (s.items[i].step < 5) { act = s.items[i]; break; }
+      var doneItems = s.items.filter(function (x) { return x.step >= 5; });
+      if (!act) {
+        box.innerHTML = '<p class="hp-empty">🎉 지금까지 <strong>' + doneItems.length + '개</strong> 부업을 끝냈어요! 정말 대단해요.</p>' +
+          '<div class="hp-foot-row"><span>다음에 할 부업을 1개 골라 볼까요?</span>' +
+          '<a class="btn primary" href="pipeline.html#wizRoot">다음 부업 고르러 가기 →</a></div>' +
+          (doneItems.length ? '<ul class="hp-done-list">' + doneItems.map(function (x) {
+            return '<li>✓ ' + pipeEsc(names[x.id] || x.id) + '</li>';
+          }).join("") + '</ul>' : '');
+        return;
+      }
+      var step = Math.max(1, Math.min(4, act.step));
+      var pct = Math.round((step - 1) / 4 * 100);
+      var doneHtml = doneItems.length ? '<ul class="hp-done-list">' + doneItems.map(function (x) {
+        return '<li>✓ ' + pipeEsc(names[x.id] || x.id) + '</li>';
+      }).join("") + '</ul>' : '';
+      box.innerHTML =
+        '<div class="hp-row"><span class="hp-badge">지금 내가 하는 것</span>' +
+        '<strong class="hp-name">' + pipeEsc(names[act.id] || act.id) + '</strong>' +
+        '<span class="hp-step">' + step + ' / 4 단계</span></div>' +
+        '<div class="hp-bar" role="progressbar" aria-valuemin="0" aria-valuemax="4" aria-valuenow="' + (step - 1) + '" aria-label="진행 정도"><i style="width:' + pct + '%"></i></div>' +
+        '<div class="hp-foot-row"><span>다음에 할 일: <b>' + pipeEsc(steps[step - 1] || ("단계 " + step)) + '</b></span>' +
+        '<a class="btn primary" href="pipeline.html#wizRoot">이어하기 →</a></div>' + doneHtml;
+    }
+    render();
+    window.addEventListener("pageshow", render);
+    window.addEventListener("storage", function (e) { if (e.key === PIPE_KEY) render(); });
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) render(); });
+  }
+
+  /* 순서대로 따라하기 페이지 (pipeline.html) */
+  function initWizard() {
+    var app = document.getElementById("wizApp");
     if (!app) return;
-    var dataEl = document.getElementById("pipeData");
+    var dataEl = document.getElementById("wizData");
     if (!dataEl) return;
     var data;
     try { data = JSON.parse(dataEl.textContent); } catch (e) { return; }
-    var PB = data.playbooks || {}, TRACKS = data.tracks || [], STEPS = data.steps || [];
-    var TRACK_BY_KEY = {};
-    TRACKS.forEach(function (t) { TRACK_BY_KEY[t.key] = t; });
-
+    var PB = data.playbooks || {}, ORDER = data.order || [], STARTERS = data.easyStart || [];
+    var main = document.getElementById("wizMain");
+    var summaryEl = document.getElementById("wizSummary");
+    var statusEl = document.getElementById("wizStatus");
     var state = pipeLoad();
-    var statusEl = document.getElementById("pipeStatus");
-    var goalEl = document.getElementById("pipeGoal");
-    var boardEl = document.getElementById("pipeBoard");
-    var stageBar = document.getElementById("stageBar");
-    var trackGrid = document.getElementById("trackGrid");
-    var slotGrid = document.getElementById("slotGrid");
 
-    function pbTitle(id) { return (PB[id] && PB[id].title) || id; }
-    function pbHref(id) { return (PB[id] && PB[id].href) || ("playbooks.html#pb-" + id); }
-    function pbGroup(id) { return (PB[id] && PB[id].group) || "platform"; }
-    function trackOf(item) {
-      if (item.track && TRACK_BY_KEY[item.track]) return item.track;
-      for (var i = 0; i < TRACKS.length; i++) {
-        var t = TRACKS[i], ids = [t.primary].concat(t.picks.map(function (p) { return p.id; }));
-        if (ids.indexOf(item.id) !== -1) return t.key;
-      }
-      return "";
-    }
-    function trackItems(key) {
-      return state.items.filter(function (x) { return trackOf(x) === key; });
-    }
-    function trackStatus() {
-      return TRACKS.map(function (t) {
-        var its = trackItems(t.key);
-        if (!its.length) return "empty";
-        var best = 0;
-        its.forEach(function (x) { if (x.step > best) best = x.step; });
-        return best >= 4 ? "done" : "active";
-      });
-    }
-    function currentStageIndex(status) {
-      for (var i = 0; i < status.length; i++) if (status[i] !== "done") return i;
-      return -1;
-    }
     function setStatus(msg, warn) {
       if (!statusEl) return;
       if (!msg) { statusEl.classList.remove("show", "warn"); statusEl.textContent = ""; return; }
@@ -826,415 +889,384 @@
       statusEl.classList.add("show");
       statusEl.classList.toggle("warn", !!warn);
     }
-
-    function renderSummary() {
-      var n = state.items.length;
-      var steps = 0, income = 0, reached = 0;
-      state.items.forEach(function (x) {
-        steps += Math.max(1, Math.min(5, Number(x.step) || 1));
-        if ((Number(x.step) || 1) >= 4) reached++;
-        income += Number(x.income) || 0;
-      });
-      var goal = state.goal > 0 ? state.goal : 0;
-      var pctRaw = goal > 0 ? Math.round(income / goal * 100) : 0;
-      var pctBar = Math.max(0, Math.min(100, pctRaw));
-      var byId = function (i) { return document.getElementById(i); };
-      if (byId("kpiCount")) byId("kpiCount").innerHTML = n + '<em>개</em>';
-      if (byId("kpiCountSub")) byId("kpiCountSub").textContent = n ? (reached + "개 첫 수익 달성") : "아직 없음 — 아래에서 시작";
-      if (byId("kpiSteps")) byId("kpiSteps").innerHTML = steps + '<em> / ' + (n * 5) + '</em>';
-      if (byId("kpiIncome")) byId("kpiIncome").innerHTML = pipeFmt(income) + '<em>원</em>';
-      if (byId("kpiIncomeSub")) byId("kpiIncomeSub").textContent = "목표의 " + pctRaw + "%";
-      if (byId("kpiPct")) byId("kpiPct").textContent = pctRaw + "%";
-      if (byId("kpiBar")) byId("kpiBar").style.width = pctBar + "%";
-      var trackEl = byId("kpiTrack");
-      if (trackEl) trackEl.setAttribute("aria-valuenow", String(pctBar));
-      if (byId("kpiRemain")) byId("kpiRemain").textContent = goal > 0
-        ? (income >= goal ? "목표 달성! 🎉" : "남은 목표 " + pipeFmt(goal - income) + "원")
-        : "목표 금액을 입력하세요";
-      if (goalEl && document.activeElement !== goalEl) goalEl.value = state.goal || 0;
+    function pb(id) { return PB[id] || null; }
+    function activeItem() {
+      for (var i = 0; i < state.items.length; i++) if (state.items[i].step < 5) return state.items[i];
+      return null;
+    }
+    function completedItems() { return state.items.filter(function (x) { return x.step >= 5; }); }
+    function findItem(id) {
+      for (var i = 0; i < state.items.length; i++) if (state.items[i].id === id) return state.items[i];
+      return null;
     }
 
-    function renderStages() {
-      var status = trackStatus();
-      var cur = currentStageIndex(status);
-      var html = "";
-      TRACKS.forEach(function (t, i) {
-        var st = status[i];
-        var cls;
-        if (st === "done") cls = "done";
-        else if (i === cur) cls = (st === "active" ? "active" : "next");
-        else cls = (st === "active" ? "queued" : "upcoming");
-        var stTxt = cls === "done" ? "완료 · 첫 수익 달성" : cls === "active" ? "진행 중 (4단계 첫 수익 전)"
-          : cls === "next" ? "지금 채울 단계" : cls === "queued" ? ("Stage " + i + " 완료 후 진행") : "다음 단계";
-        html += '<li class="stage-node ' + cls + '" id="stage-node-' + t.key + '">' +
-          '<span class="sn-num" aria-hidden="true">' + (cls === "done" ? "✓" : t.stage) + '</span>' +
-          '<div class="sn-body"><span class="sn-label">STAGE ' + t.stage + '</span><strong>' +
-          pipeEsc(t.short) + '</strong><small>' + stTxt + '</small></div></li>';
-      });
-      stageBar.innerHTML = html;
-      return { status: status, cur: cur };
-    }
-
-    function addButton(id, trackKey, label) {
-      if (pipeHas(state, id)) return '<button class="pipe-toggle sm is-on" type="button" disabled>✓ 담김</button>';
-      return '<button class="pipe-toggle sm" type="button" data-pipe-add="' + id + '" data-track="' + trackKey + '">+ ' + pipeEsc(label || "추가") + '</button>';
-    }
-
-    function renderTracks(info) {
-      var html = "";
-      TRACKS.forEach(function (t, i) {
-        var st = info.status[i];
-        var cls;
-        if (st === "done") cls = "done";
-        else if (i === info.cur) cls = (st === "active" ? "active" : "next");
-        else cls = (st === "active" ? "queued" : "upcoming");
-        var stTxt = cls === "done" ? "✓ 완료" : cls === "active" ? "진행 중" : cls === "next" ? "지금 시작할 단계"
-          : cls === "queued" ? ("대기 중 · Stage " + i + " 완료 후") : "다음 단계";
-        var g = pbGroup(t.primary);
-        var picks = t.picks.map(function (pk) {
-          return '<li><span class="tp-role">' + pipeEsc(pk.role) + '</span>' +
-            '<div class="tp-txt"><strong>' + pipeEsc(pbTitle(pk.id)) + '</strong><small>' + pipeEsc(pk.why) + '</small></div>' +
-            addButton(pk.id, t.key, "추가") + '</li>';
-        }).join("");
-        var foot;
-        if (pipeHas(state, t.primary)) {
-          foot = '<a class="btn small ghost" href="#pipe-item-' + t.primary + '" data-goto-card="' + t.primary + '">내 보드에서 보기 ↓</a>' +
-            '<a class="text-link" href="' + pbHref(t.primary) + '">플레이북 보기 →</a>';
-        } else {
-          foot = '<button class="btn small primary" type="button" data-pipe-add="' + t.primary + '" data-track="' + t.key + '">이 트랙으로 시작하기 +</button>' +
-            '<a class="text-link" href="' + pbHref(t.primary) + '">플레이북 보기 →</a>';
-        }
-        html += '<article class="track-card cat-' + g + ' ' + cls + '" id="track-' + t.key + '" data-track="' + t.key + '">' +
-          '<div class="track-top"><span class="track-badge">STAGE ' + t.stage + '</span><span class="track-state">' + stTxt + '</span></div>' +
-          '<h3>' + pipeEsc(t.title) + '</h3>' +
-          '<p class="track-desc">' + pipeEsc(t.desc) + '</p>' +
-          '<ul class="track-picks">' + picks + '</ul>' +
-          '<div class="track-foot">' + foot + '</div></article>';
-      });
-      trackGrid.innerHTML = html;
-    }
-
-    function renderBoard() {
-      if (!state.items.length) {
-        boardEl.innerHTML = '<div class="pipe-empty"><strong>아직 담긴 파이프라인이 없습니다</strong>' +
-          '위의 <b>‘1단계부터 하나만 골라 시작하기’</b>로 Stage 1 추천 트랙을 열거나, <b>‘추천 4단계 로드맵 깔기’</b>로 4개 Stage를 한 번에 펼쳐 보세요.</div>';
-        return;
-      }
-      var clMap = pipeClMap();
-      var html = "";
-      state.items.forEach(function (it) {
-        var p = PB[it.id];
-        if (!p) return;
-        var tkey = trackOf(it), t = TRACK_BY_KEY[tkey];
-        var step = Math.max(1, Math.min(5, Number(it.step) || 1));
-        var st = STEPS[step - 1] || {};
-        var stepsHtml = "";
-        for (var i = 1; i <= 5; i++) {
-          var sd = STEPS[i - 1] || {};
-          var c = i < step ? "done" : (i === step ? "now" : "");
-          stepsHtml += '<button type="button" class="pstep ' + c + '" data-step-to="' + i + '" data-id="' + it.id + '"' +
-            (i === step ? ' aria-current="step"' : '') + ' aria-label="' + i + '단계 ' + pipeEsc(sd.label || "") + '로 이동">' +
-            '<span class="pstep-no" aria-hidden="true">' + pipeEsc(sd.no || i) + '</span><span class="pstep-lbl">' + pipeEsc(sd.label || "") + '</span></button>';
-        }
-        var stepHref = st.href || p.href;
-        var stepCta = st.cta || "플레이북 보기";
-        var done = pipeClDone(clMap, it.id), total = p.clTotal || 0;
-        var pct = total ? Math.round(done / total * 100) : 0;
-        var stageTag = t ? ('<span class="pipe-stage-tag">STAGE ' + t.stage + ' · ' + pipeEsc(t.short) + '</span>')
-          : '<span class="pipe-stage-tag free">자유 추가</span>';
-        html += '<article class="pipe-card cat-' + p.group + '" id="pipe-item-' + it.id + '" data-id="' + it.id + '">' +
-          '<header class="pipe-card-head"><div class="pipe-card-top">' + stageTag +
-            '<span class="pill group-pill">' + pipeEsc(p.groupLabel) + '</span><span class="pill ghost">#' + p.no + '</span>' +
-            '<button class="pipe-del" type="button" data-pipe-del="' + it.id + '" aria-label="' + pipeEsc(p.title) + ' 파이프라인에서 빼기">빼기 ×</button></div>' +
-            '<h3><a href="' + p.href + '">' + pipeEsc(p.title) + '</a></h3>' +
-            '<p class="pipe-card-meta">' + pipeEsc(p.earn) + ' · 초기 ' + pipeEsc(p.capital) + ' · 첫 수익 ' + pipeEsc(p.first) + '</p></header>' +
-          '<div class="pipe-steps" role="group" aria-label="5단계 진행 상태 (현재 ' + step + '단계)">' + stepsHtml + '</div>' +
-          '<div class="pipe-focus"><div class="pipe-focus-head"><span class="pf-badge">지금 할 1단계 · ' + step + '/5</span><strong>' +
-            pipeEsc(STEPS[step - 1] ? STEPS[step - 1].label : "") + '</strong></div>' +
-            '<p>' + pipeEsc(st.action || "") + '</p>' +
-            '<div class="pipe-focus-cta"><a class="btn small ghost" href="' + stepHref + '">' + pipeEsc(stepCta) + ' →</a>' +
-            (step < 5
-              ? '<button class="btn small primary" type="button" data-step-next="' + it.id + '">이 단계 완료 → 다음 단계로</button>'
-              : '<button class="btn small primary" type="button" disabled>✓ 루틴/자동화 단계 완료</button>') +
-            '</div></div>' +
-          '<div class="pipe-cl" data-cl-box="' + it.id + '"><div class="pipe-cl-head"><span>플레이북 체크리스트 진행률</span><b class="cl-pct">' + pct + '%</b><small class="cl-count">' + done + ' / ' + total + '</small></div>' +
-            '<span class="pg-bar" aria-hidden="true"><i class="cl-bar" style="width:' + pct + '%"></i></span>' +
-            '<a class="text-link" href="' + p.href + '">체크리스트 채우러 가기 →</a></div>' +
-          '<div class="pipe-fields">' +
-            '<label class="pipe-field"><span>현재 월 수익 (원)</span><input type="number" inputmode="numeric" min="0" step="10000" value="' + (Number(it.income) || 0) + '" data-pipe-income="' + it.id + '" placeholder="0"></label>' +
-            '<label class="pipe-field"><span>메모</span><input type="text" maxlength="200" value="' + pipeEsc(it.memo || "") + '" data-pipe-memo="' + it.id + '" placeholder="계정·다음 할 일·느낀 점"></label>' +
-          '</div></article>';
-      });
-      boardEl.innerHTML = html;
-    }
-
-    function trackRecCard(t, flag, mode) {
-      var g = pbGroup(t.primary);
-      var pk0 = t.picks[0] || { role: "주력", why: "" };
-      var prim = PB[t.primary] || { earn: "" };
-      var alts = t.picks.slice(1).map(function (pk) {
-        if (pipeHas(state, pk.id)) return '<button class="slot-alt-btn" type="button" disabled>✓ ' + pipeEsc(pbTitle(pk.id)) + '</button>';
-        return '<button class="slot-alt-btn" type="button" data-pipe-add="' + pk.id + '" data-track="' + t.key + '">+ ' + pipeEsc(pbTitle(pk.id)) + '</button>';
-      }).join("");
-      var mainBtn;
-      if (pipeHas(state, t.primary)) {
-        mainBtn = '<div class="slot-added"><span class="pill">✓ 내 파이프라인에 담김</span>' +
-          '<a class="text-link" href="#pipe-item-' + t.primary + '" data-goto-card="' + t.primary + '">보드에서 보기 ↓</a></div>';
-      } else {
-        mainBtn = '<button class="pipe-toggle" type="button" data-pipe-add="' + t.primary + '" data-track="' + t.key + '"><span class="pt-ico" aria-hidden="true">+</span><span class="pt-txt">내 파이프라인에 추가</span></button>';
-      }
-      return '<article class="slot-card cat-' + g + ' ' + (mode === "next" ? "is-next" : "is-later") + '">' +
-        '<span class="slot-flag">' + pipeEsc(flag) + '</span>' +
-        '<h3>' + pipeEsc(t.short) + '<small>STAGE ' + t.stage + '</small></h3>' +
-        '<p>' + pipeEsc(t.desc) + '</p>' +
-        '<div class="slot-main"><div class="slot-main-txt"><span class="pill group-pill">' + pipeEsc(pk0.role) + ' 추천</span><strong>' +
-        pipeEsc(pbTitle(t.primary)) + '</strong><small>' + pipeEsc(pk0.why) + (prim.earn ? ' · ' + pipeEsc(prim.earn) : '') + '</small></div>' + mainBtn + '</div>' +
-        (alts ? '<div class="slot-alts"><span>다른 선택</span>' + alts + '</div>' : '') +
-        '</article>';
-    }
-
-    function renderRecs(info) {
-      var status = info.status, cur = info.cur;
-      var html = "";
-      if (!state.items.length) {
-        html += trackRecCard(TRACKS[0], "지금 채울 슬롯 · STAGE 1 먼저", "next");
-        if (TRACKS[1]) html += trackRecCard(TRACKS[1], "다음 슬롯 · STAGE 1을 채우면 열림", "later");
-        slotGrid.innerHTML = html;
-        return;
-      }
-      if (cur === -1) {
-        var used = {};
-        state.items.forEach(function (x) { used[x.id] = 1; });
-        var groups = {};
-        state.items.forEach(function (x) { if (PB[x.id]) groups[PB[x.id].group] = 1; });
-        var cands = [];
-        Object.keys(PB).forEach(function (id) {
-          if (used[id]) return;
-          cands.push({ id: id, score: groups[PB[id].group] ? 0 : 1, no: PB[id].no });
-        });
-        cands.sort(function (a, b) { return (b.score - a.score) || (a.no - b.no); });
-        cands = cands.slice(0, 3);
-        var rows = cands.map(function (c) {
-          var p = PB[c.id];
-          return '<div class="slot-main-txt"><strong>' + pipeEsc(p.title) + '</strong><small>' + pipeEsc(p.groupLabel) + ' · ' + pipeEsc(p.earn) + '</small>' +
-            '<span style="margin-top:4px">' + addButton(c.id, "", "내 파이프라인에 추가") + '</span></div>';
-        }).join("");
-        slotGrid.innerHTML = '<article class="slot-card is-next"><span class="slot-flag">모든 Stage 완료 · 새 분야 확장 추천</span>' +
-          '<h3>4개 Stage를 모두 채웠습니다</h3><p>아직 담지 않은 분야에서 다음 파이프라인을 하나 더 넓혀 보세요.</p>' +
-          '<div class="slot-main">' + rows + '</div></article>';
-        return;
-      }
-      if (status[cur] === "active") {
-        var activeItems = trackItems(TRACKS[cur].key).slice().sort(function (a, b) { return b.step - a.step; });
-        var top = activeItems[0];
-        if (top) {
-          var tp = PB[top.id], sd = STEPS[top.step - 1] || {};
-          html += '<article class="slot-card is-next cat-' + tp.group + '">' +
-            '<span class="slot-flag">지금 진행 중 · STAGE ' + TRACKS[cur].stage + '</span>' +
-            '<h3>' + pipeEsc(TRACKS[cur].short) + '<small>STEP ' + top.step + '/5</small></h3>' +
-            '<p>이어서 <strong>' + pipeEsc(tp.title) + '</strong>의 <strong>' + pipeEsc(sd.label) + '</strong> 단계를 끝내면 다음 Stage 슬롯이 활성화됩니다.</p>' +
-            '<div class="slot-main"><div class="slot-main-txt"><strong>지금 할 1단계 · ' + pipeEsc(sd.label) + '</strong><small>' + pipeEsc(sd.action) + '</small></div>' +
-            '<a class="btn small primary slot-go" href="#pipe-item-' + top.id + '" data-goto-card="' + top.id + '">이어서 진행하기 ↓</a></div></article>';
-        }
-        var later = [];
-        for (var i = cur + 1; i < TRACKS.length; i++) later.push(TRACKS[i]);
-        if (later[0]) html += trackRecCard(later[0], "다음 슬롯 · STAGE " + TRACKS[cur].stage + " 완료 후 열림", "later");
-        if (later[1]) html += trackRecCard(later[1], "그다음 슬롯 · STAGE " + TRACKS[cur].stage + " 이후", "later");
-        slotGrid.innerHTML = html;
-        return;
-      }
-      html += trackRecCard(TRACKS[cur], "지금 채울 슬롯 · STAGE " + TRACKS[cur].stage, "next");
-      var later2 = [];
-      for (var j = cur + 1; j < TRACKS.length; j++) later2.push(TRACKS[j]);
-      if (later2[0]) html += trackRecCard(later2[0], "다음 슬롯 · STAGE " + TRACKS[cur].stage + " 완료 후 열림", "later");
-      slotGrid.innerHTML = html;
-    }
-
-    function refresh() {
+    function startItem(id) {
+      if (!PB[id]) return;
       state = pipeLoad();
-      renderSummary();
-      var info = renderStages();
-      renderTracks(info);
-      renderBoard();
-      renderRecs(info);
+      var existed = pipeHas(state, id);
+      if (!existed) pipeAdd(state, id, "");
+      state.celebrate = "";
+      pipeSave(state);
+      render();
+      var el = document.getElementById("wizRoot");
+      if (el && el.scrollIntoView) {
+        try { el.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) { el.scrollIntoView(); }
+      }
+      var it = findItem(id);
+      if (it && it.step < 5) {
+        var act = activeItem();
+        if (act && act.id !== id) showToast("‘다음에 할 것’에 담았어요. 지금 하는 1개를 끝내면 이어서 열려요.");
+        else showToast("좋아요! 1단계부터 시작해요.");
+      }
     }
 
-    function refreshChecklist() {
-      var clMap = pipeClMap();
-      state.items.forEach(function (it) {
-        var box = document.querySelector('[data-cl-box="' + it.id + '"]');
-        var p = PB[it.id];
-        if (!box || !p) return;
-        var done = pipeClDone(clMap, it.id), total = p.clTotal || 0;
-        var pct = total ? Math.round(done / total * 100) : 0;
-        var pctEl = box.querySelector(".cl-pct"), cntEl = box.querySelector(".cl-count"), barEl = box.querySelector(".cl-bar");
-        if (pctEl) pctEl.textContent = pct + "%";
-        if (cntEl) cntEl.textContent = done + " / " + total;
-        if (barEl) barEl.style.width = pct + "%";
+    function pickGrid() {
+      return '<div class="wz-chooser-grid">' + ORDER.map(function (id) {
+        var p = PB[id];
+        if (!p) return "";
+        return '<button type="button" class="wz-pick" data-wiz-start="' + id + '">' + pipeEsc(p.name) +
+          '<small>' + pipeEsc(p.diff) + ' · ' + pipeEsc(p.earn) + '</small></button>';
+      }).join("") + '</div>';
+    }
+
+    function starterCards() {
+      return '<div class="easy-start-grid">' + STARTERS.map(function (s) {
+        return '<article class="easy-card">' +
+          '<div class="easy-emoji" aria-hidden="true">' + pipeEsc(s.emoji) + '</div>' +
+          '<span class="pill group-pill easy-tag">' + pipeEsc(s.tag) + '</span>' +
+          '<h3>' + pipeEsc(s.title) + '</h3>' +
+          '<p class="easy-desc">' + pipeEsc(s.desc) + '</p>' +
+          '<ul class="easy-facts">' +
+          '<li><b>난이도</b><span>' + pipeEsc(s.difficulty) + '</span></li>' +
+          '<li><b>준비물</b><span>' + pipeEsc(s.prep) + '</span></li>' +
+          '<li><b>예상 첫 수익</b><span>' + pipeEsc(s.monthly) + ' · ' + pipeEsc(s.first_income) + '</span></li>' +
+          '</ul>' +
+          '<button type="button" class="btn primary easy-go" data-wiz-start="' + s.pb + '">이걸로 1단계 시작하기 →</button>' +
+          '</article>';
+      }).join("") + '</div>';
+    }
+
+    function renderChooser() {
+      main.innerHTML = '<div class="wizard"><div class="wz-chooser">' +
+        '<h3>어떤 방법으로 시작할까요? 딱 1개만 고르세요</h3>' +
+        '<p>아래 3개 중 하나를 누르면 바로 1단계가 열려요. 다른 방법을 찾고 싶으면 맨 아래 ‘전체 36개 방법’을 펼쳐 보세요. 모든 기록은 이 기기에만 저장돼요.</p>' +
+        starterCards() +
+        '<details class="all-methods" id="wizAll">' +
+        '<summary>전체 36개 방법 중에서 고르기 (접기/펼치기)</summary>' +
+        '<div class="all-methods-body">' + pickGrid() + '</div>' +
+        '</details>' +
+        '</div></div>';
+    }
+
+    function guide(list) {
+      return '<ol class="wz-guide">' + list.map(function (x) { return '<li>' + x + '</li>'; }).join("") + '</ol>';
+    }
+
+    function stepHtml(it, k, p, st, bodyHtml, title) {
+      var stateTxt = st === "done" ? "✓ 끝났어요" : st === "now" ? "지금 할 것" : "🔒 앞 단계를 끝내면 열려요";
+      var no = st === "done" ? "✓" : String(k);
+      return '<section class="wz-step ' + st + '" data-wz-step="' + k + '"' + (st === "now" ? ' aria-current="step"' : '') + '>' +
+        '<div class="wz-step-head"><span class="wz-no" aria-hidden="true">' + no + '</span>' +
+        '<h3 class="wz-step-title">' + k + '단계 · ' + title + '</h3>' +
+        '<span class="wz-state">' + stateTxt + '</span></div>' + bodyHtml + '</section>';
+    }
+
+    function checkBtn(it, k, label, doneLabel) {
+      var st = (it.done[k - 1] || it.step > k) ? "done" : "now";
+      return '<button type="button" class="btn wz-check' + (st === "done" ? " is-done" : "") + '" data-wz-done="' + k +
+        '" data-wz-id="' + it.id + '">' + (st === "done" ? doneLabel : label) + '</button>';
+    }
+
+    function stepState(it, k) {
+      if (it.done[k - 1] || it.step > k) return "done";
+      if (it.step === k) return "now";
+      return "locked";
+    }
+
+    function waitingHtml(p) {
+      var rows = [];
+      state.items.forEach(function (x) {
+        if (x.id !== p.id && x.step < 5 && PB[x.id]) {
+          rows.push({ id: x.id, queued: true });
+        }
       });
+      (p.next || []).forEach(function (id) {
+        if (id !== p.id && !pipeHas(state, id) && !rows.some(function (r) { return r.id === id; }) && PB[id]) {
+          rows.push({ id: id, queued: false });
+        }
+      });
+      ORDER.forEach(function (id) {
+        if (rows.length < 3 && id !== p.id && !pipeHas(state, id) && !rows.some(function (r) { return r.id === id; }) && PB[id]) {
+          rows.push({ id: id, queued: false });
+        }
+      });
+      return '<div class="wz-wait"><h3>🔒 다음에 할 것</h3>' +
+        '<p>한 번에 1개만 해요. 지금 하는 ‘' + pipeEsc(p.name) + '’을 끝내면 아래 방법이 열려요.</p>' +
+        '<ul class="wz-wait-list">' + rows.slice(0, 3).map(function (r) {
+          var q = PB[r.id];
+          return '<li class="wz-wait-item"><div class="ww-txt"><strong>' + pipeEsc(q.name) + '</strong>' +
+            '<small>' + (r.queued ? '이미 담아 둔 방법 · ' : '') + pipeEsc(q.diff) + ' · ' + pipeEsc(q.earn) + '</small></div>' +
+            '<span class="wz-lock" aria-label="잠김">🔒 지금 하는 방법을 끝내면 열려요</span></li>';
+        }).join("") + '</ul></div>';
+    }
+
+    function renderWizard(it) {
+      var p = pb(it.id);
+      if (!p) return;
+      var s1 = stepState(it, 1), s2 = stepState(it, 2), s3 = stepState(it, 3), s4 = stepState(it, 4);
+
+      var body1 =
+        guide([
+          '아래 <b>초록색 큰 버튼</b>을 누르면 새 창이 열립니다.',
+          pipeEsc(p.signupLine),
+          '가입이 끝나면 이 화면으로 돌아와서, 맨 아래 <b>‘가입했어요’</b> 버튼을 누르세요.'
+        ]) +
+        '<a class="btn primary wz-btn" href="' + pipeEsc(p.signupUrl) + '" target="_blank" rel="noopener noreferrer">지금 가입 페이지 열기 ↗</a>' +
+        '<p class="wz-site-line">가입할 곳: <b>' + pipeEsc(p.signupSite) + '</b></p>' +
+        checkBtn(it, 1, "✓ 가입했어요", "✓ 가입했어요 (끝났어요)");
+
+      var body2 =
+        guide([
+          '아래 <b>‘📋 AI에게 시킬 말 복사하기’</b> 버튼을 한 번 누르세요. (한 번에 통째로 복사돼요.)',
+          '<b>‘ChatGPT 열기’</b> 또는 <b>‘Claude 열기’</b>를 누르고, 평소에 쓰던 방법으로 로그인하세요.',
+          '채팅 입력칸을 길게 눌러 <b>‘붙여넣기’</b>를 누르고, 종이비행기(보내기)를 누르세요.',
+          'AI가 만든 글·그림을 복사해 두고, 맨 아래 <b>‘AI로 다 만들었어요’</b> 버튼을 누르세요.'
+        ]) +
+        '<pre class="wz-prompt" id="wzPrompt-' + it.id + '"><code>' + pipeEsc(p.prompt) + '</code></pre>' +
+        '<button type="button" class="btn primary wz-copy" data-wiz-copy="' + it.id + '">📋 AI에게 시킬 말 복사하기</button>' +
+        '<div class="wz-ai-row">' +
+          '<a class="btn ghost" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ChatGPT 열기 ↗</a>' +
+          '<a class="btn ghost" href="https://claude.ai/new" target="_blank" rel="noopener noreferrer">Claude 열기 ↗</a>' +
+        '</div>' +
+        '<p class="wz-ai-tip">💡 <b>피클AI에 시키고 싶다면?</b> 위 버튼으로 복사한 말을 피클AI 채팅창에 그대로 붙여넣고 보내면 돼요.</p>' +
+        checkBtn(it, 2, "✓ AI로 다 만들었어요", "✓ AI로 다 만들었어요 (끝났어요)");
+
+      var body3 =
+        guide([
+          '아래 <b>초록색 큰 버튼</b>을 눌러 올리는 화면을 여세요.',
+          pipeEsc(p.uploadLine),
+          'AI가 만든 내용을 붙여넣고, 화면에서 <b>‘등록·발행·업로드·Publish’</b> 중에 있는 버튼을 누르세요.',
+          '올라간 것이 눈에 보이면, 맨 아래 <b>‘올렸어요’</b> 버튼을 누르세요.'
+        ]) +
+        '<a class="btn primary wz-btn" href="' + pipeEsc(p.uploadUrl) + '" target="_blank" rel="noopener noreferrer">업로드/글쓰기 페이지 바로가기 ↗</a>' +
+        '<p class="wz-site-line">올릴 곳: <b>' + pipeEsc(p.uploadSite) + '</b></p>' +
+        checkBtn(it, 3, "✓ 올렸어요", "✓ 올렸어요 (끝났어요)");
+
+      var body4 =
+        guide([
+          '사이트 위쪽에서 <b>내 이름(또는 동그란 프로필 그림)</b>을 누르세요.',
+          '‘<b>정산·계좌·돈 받기·지급 정보</b>’ 중에 있는 메뉴를 찾아 누르세요.',
+          pipeEsc(p.payoutLine),
+          '본인 이름과 같은 통장을 적고 <b>저장</b>을 누르면 끝! 해외 사이트라면 ‘세금 서류(외국 수익용)’도 한 번 적어요.'
+        ]) +
+        '<a class="btn ghost wz-btn" href="guides.html#g-account-setup">통장 연결하는 방법 쉽게 보기 →</a>' +
+        checkBtn(it, 4, "✓ 완료! 다음 부업 열기 🎉", "✓ 완료! 다음 부업 열기 🎉");
+
+      var stepsHtml =
+        stepHtml(it, 1, p, s1, '<div class="wz-step-body">' + body1 + '</div>', "사이트 가입하기") +
+        stepHtml(it, 2, p, s2, '<div class="wz-step-body">' + body2 + '</div>', "AI로 세팅하기") +
+        stepHtml(it, 3, p, s3, '<div class="wz-step-body">' + body3 + '</div>', "완성한 것 올리기") +
+        stepHtml(it, 4, p, s4, '<div class="wz-step-body">' + body4 + '</div>', "돈 받을 통장 연결하기");
+
+      main.innerHTML = '<div class="wizard">' +
+        '<article class="wz-card cat-' + pipeEsc(p.group) + '">' +
+          '<header class="wz-head">' +
+            '<div class="wz-head-top"><span class="pill group-pill">지금 하는 부업</span>' +
+            '<span class="pill ghost">' + p.no + '번째 방법</span></div>' +
+            '<h2>' + pipeEsc(p.name) + '</h2>' +
+            '<p class="wz-desc">' + pipeEsc(p.desc) + '</p>' +
+            '<div class="wz-facts">' +
+              '<div class="wz-fact"><i>한 달 예상 돈</i><b>' + pipeEsc(p.earn) + '</b></div>' +
+              '<div class="wz-fact"><i>첫 돈까지</i><b>' + pipeEsc(p.first) + '</b></div>' +
+              '<div class="wz-fact"><i>처음 드는 돈</i><b>' + pipeEsc(p.capital) + '</b></div>' +
+            '</div>' +
+          '</header>' +
+          '<div class="wz-steps">' + stepsHtml + '</div>' +
+        '</article>' +
+        waitingHtml(p) +
+        '<details class="all-methods" style="margin-top:18px">' +
+          '<summary>다른 방법으로 바꾸고 싶어요? (36개 방법 보기)</summary>' +
+          '<div class="all-methods-body">' +
+            '<p class="all-methods-note">새 방법을 누르면 ‘다음에 할 것’에 담겨요. 지금 하는 1개를 끝내면 이어서 열려요. 지금 방법을 그만두려면 맨 아래 버튼을 누르세요.</p>' +
+            pickGrid() +
+            '<p class="wz-back-link"><button type="button" data-wiz-quit="1">지금 하는 부업 그만두기 (이 방법의 체크 내용 지우기)</button></p>' +
+          '</div>' +
+        '</details>' +
+      '</div>';
+    }
+
+    function renderCelebrate(donePb) {
+      var doneN = completedItems().length;
+      var nextId = null;
+      for (var i = 0; i < state.items.length; i++) {
+        if (state.items[i].step < 5) { nextId = state.items[i].id; break; }
+      }
+      if (!nextId) {
+        var cands = (donePb.next || []).filter(function (id) { return PB[id] && !pipeHas(state, id); });
+        if (!cands.length) cands = ORDER.filter(function (id) { return !pipeHas(state, id); });
+        nextId = cands[0] || null;
+      }
+      var np = nextId ? PB[nextId] : null;
+      main.innerHTML = '<div class="wz-celebrate" role="status">' +
+        '<span class="pill" style="background:#19c38a;color:#04231a">🎉 완성!</span>' +
+        '<h3>' + doneN + '번 부업 완성! 이제 ' + (doneN + 1) + '번 부업을 채울까요?</h3>' +
+        '<p>‘' + pipeEsc(donePb.name) + '’ 4단계를 모두 끝냈어요. 정말 잘했어요!<br>다음 방법도 같은 방법으로 하나씩 하면 돼요.</p>' +
+        (np ? '<div class="wz-next-rec"><div class="wn-txt">' +
+          '<strong>' + (doneN + 1) + '번 추천 · ' + pipeEsc(np.name) + '</strong>' +
+          '<small>' + pipeEsc(np.diff) + ' · ' + pipeEsc(np.earn) + ' · 첫 돈까지 ' + pipeEsc(np.first) + '</small></div>' +
+          '<button type="button" class="btn primary" data-wiz-start="' + np.id + '">' + (doneN + 1) + '번 부업 시작하기 →</button></div>' : '') +
+        '<div class="wz-celebrate-alt">' +
+          '<button type="button" class="btn ghost" data-wiz-reopen="' + donePb.id + '">완성한 부업 다시 보기</button>' +
+          '<button type="button" class="btn ghost" data-wiz-reset="1">처음부터 다시 하기</button>' +
+        '</div>' +
+      '</div>';
+    }
+
+    function renderAllDone() {
+      var doneItems = completedItems();
+      main.innerHTML = '<div class="wz-celebrate" role="status">' +
+        '<span class="pill" style="background:#19c38a;color:#04231a">🎉 전부 완성!</span>' +
+        '<h3>고른 부업을 모두 끝냈어요!</h3>' +
+        '<p>' + doneItems.length + '개 부업을 끝냈어요. 다음 부업을 1개 더 골라 볼까요?</p>' +
+        '<ul class="hp-done-list" style="margin-bottom:14px">' + doneItems.map(function (x) {
+          return '<li>✓ ' + pipeEsc(PB[x.id] ? PB[x.id].name : x.id) + '</li>';
+        }).join("") + '</ul>' +
+        '<div class="wz-celebrate-alt"><button type="button" class="btn primary" data-wiz-choose="1">새 부업 고르기 →</button>' +
+        '<button type="button" class="btn ghost" data-wiz-reset="1">처음부터 다시 하기</button></div>' +
+      '</div>';
+    }
+
+    function render() {
+      state = pipeLoad();
+      var total = state.items.length, doneN = completedItems().length;
+      if (summaryEl) {
+        if (total) {
+          var act = activeItem();
+          summaryEl.classList.add("show");
+          summaryEl.innerHTML = '<span>고른 방법 <b>' + total + '개</b></span><span>·</span><span>끝낸 방법 <b>' + doneN + '개</b></span>' +
+            '<span>·</span><span>지금 하는 방법 <b>' + (act ? 1 : 0) + '개</b></span>';
+        } else {
+          summaryEl.classList.remove("show");
+          summaryEl.innerHTML = "";
+        }
+      }
+      if (!total) { renderChooser(); return; }
+      if (state.celebrate && PB[state.celebrate]) { renderCelebrate(PB[state.celebrate]); return; }
+      var act2 = activeItem();
+      if (!act2) { renderAllDone(); return; }
+      renderWizard(act2);
+    }
+
+    function handleQuery() {
+      var q = null;
+      try { q = new URLSearchParams(window.location.search); } catch (e) {}
+      if (!q) return;
+      var sid = q.get("start") || q.get("pb") || "";
+      if (!sid || !PB[sid]) return;
+      state = pipeLoad();
+      if (!pipeHas(state, sid)) pipeAdd(state, sid, "");
+      state.celebrate = "";
+      pipeSave(state);
+      try {
+        var url = window.location.pathname;
+        if (window.location.search) url += window.location.search.replace(/([?&])(start|pb)=[^&]*/g, "$1").replace(/[?&]$/, "");
+        history.replaceState(null, "", url + "#wizRoot");
+      } catch (e) {}
+      render();
+      setTimeout(function () { showToast("이 방법을 1단계부터 시작해요!"); }, 350);
     }
 
     app.addEventListener("click", function (e) {
-      var t = e.target;
-      if (!t || !t.closest) return;
-      var add = t.closest("[data-pipe-add]");
-      if (add) {
-        var aid = add.getAttribute("data-pipe-add");
-        state = pipeLoad();
-        if (!pipeHas(state, aid)) {
-          pipeAdd(state, aid, add.getAttribute("data-track") || "");
-          pipeSave(state);
-          setStatus("‘" + pbTitle(aid) + "’을(를) 내 파이프라인에 담았습니다. 보드에서 ‘지금 할 1단계’부터 시작하세요.");
-          refresh();
-        }
+      var t = e.target.closest ? e.target.closest("[data-wiz-start],[data-wz-done],[data-wiz-copy],[data-wiz-reopen],[data-wiz-quit],[data-wiz-reset],[data-wiz-choose]") : null;
+      if (!t) return;
+
+      if (t.hasAttribute("data-wiz-start")) {
+        startItem(t.getAttribute("data-wiz-start"));
         return;
       }
-      var del = t.closest("[data-pipe-del]");
-      if (del) {
-        var did = del.getAttribute("data-pipe-del");
-        state = pipeLoad();
-        if (pipeRemove(state, did)) {
-          pipeSave(state);
-          setStatus("‘" + pbTitle(did) + "’을(를) 내 파이프라인에서 뺐습니다.");
-          refresh();
-        }
+      if (t.hasAttribute("data-wiz-choose")) {
+        state = pipeLoad(); state.celebrate = ""; pipeSave(state);
+        render();
         return;
       }
-      var stepTo = t.closest("[data-step-to]");
-      if (stepTo) {
-        var sid = stepTo.getAttribute("data-id");
-        var to = parseInt(stepTo.getAttribute("data-step-to"), 10) || 1;
+      if (t.hasAttribute("data-wz-done")) {
+        var k = Number(t.getAttribute("data-wz-done")) || 1;
+        var id = t.getAttribute("data-wz-id");
         state = pipeLoad();
-        state.items.forEach(function (x) { if (x.id === sid) x.step = Math.max(1, Math.min(5, to)); });
+        var it = findItem(id);
+        if (!it) return;
+        if (k >= 1 && k <= 4) {
+          it.done[k - 1] = true;
+          if (k === 4) {
+            it.step = 5;
+            state.celebrate = it.id;
+          } else if (it.step <= k) {
+            it.step = k + 1;
+          }
+        }
         pipeSave(state);
-        refresh();
+        render();
+        var cel = $(".wz-celebrate");
+        if (cel && cel.scrollIntoView) {
+          try { cel.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (err) {}
+        } else {
+          var now = $(".wz-step.now");
+          if (now && now.scrollIntoView) {
+            try { now.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (err2) {}
+          }
+          showToast(k === 3 ? "좋아요! 마지막 단계예요. 통장을 연결해 봐요." : "잘했어요! 다음 단계가 열렸어요.");
+        }
         return;
       }
-      var next = t.closest("[data-step-next]");
-      if (next) {
-        var nid = next.getAttribute("data-step-next");
+      if (t.hasAttribute("data-wiz-reopen")) {
         state = pipeLoad();
-        var moved = false, newStep = 1;
-        state.items.forEach(function (x) { if (x.id === nid && x.step < 5) { x.step += 1; moved = true; newStep = x.step; } });
-        if (moved) {
-          pipeSave(state);
-          var sd = STEPS[newStep - 1];
-          setStatus("‘" + pbTitle(nid) + "’ " + newStep + "단계 · " + (sd ? sd.label : "") + "로 넘어갔습니다. 지금은 이 단계 하나만 하면 됩니다.");
-          refresh();
-        }
+        state.celebrate = "";
+        pipeSave(state);
+        render();
         return;
       }
-      var go = t.closest("[data-goto-card]");
-      if (go) {
-        e.preventDefault();
-        var gid = go.getAttribute("data-goto-card");
-        var card = document.getElementById("pipe-item-" + gid);
-        if (card) {
-          card.scrollIntoView({ behavior: "smooth", block: "center" });
-          card.classList.add("is-flash");
-          setTimeout(function () { card.classList.remove("is-flash"); }, 1500);
-        }
+      if (t.hasAttribute("data-wiz-quit")) {
+        var cur = activeItem();
+        if (!cur) return;
+        var ok = true;
+        try { ok = window.confirm("지금 하는 부업을 그만둘까요? 이 방법의 체크 내용이 지워져요."); } catch (err) { ok = true; }
+        if (!ok) return;
+        state = pipeLoad();
+        pipeRemove(state, cur.id);
+        state.celebrate = "";
+        pipeSave(state);
+        render();
+        showToast("이 부업을 내 진행판에서 뺐어요.");
+        return;
+      }
+      if (t.hasAttribute("data-wiz-reset")) {
+        var ok2 = true;
+        try { ok2 = window.confirm("처음부터 다시 할까요? 이 기기에 저장된 진행 내용이 모두 지워져요."); } catch (err) { ok2 = true; }
+        if (!ok2) return;
+        state = pipeBlank();
+        pipeSave(state);
+        render();
+        showToast("처음부터 다시 시작할 수 있어요.");
         return;
       }
     });
 
-    app.addEventListener("input", function (e) {
-      var t = e.target;
-      if (!t || !t.matches) return;
-      if (t.matches("[data-pipe-income]")) {
-        var id = t.getAttribute("data-pipe-income");
-        var v = Math.max(0, Math.round(Number(t.value) || 0));
-        state = pipeLoad();
-        state.items.forEach(function (x) { if (x.id === id) x.income = v; });
-        pipeSave(state);
-        renderSummary();
-        return;
-      }
-      if (t.matches("[data-pipe-memo]")) {
-        var mid = t.getAttribute("data-pipe-memo");
-        state = pipeLoad();
-        state.items.forEach(function (x) { if (x.id === mid) x.memo = t.value.slice(0, 200); });
-        pipeSave(state);
-      }
-    });
-
-    if (goalEl) {
-      goalEl.addEventListener("input", function () {
-        state = pipeLoad();
-        state.goal = Math.max(0, Math.round(Number(goalEl.value) || 0));
-        pipeSave(state);
-        renderSummary();
-      });
-      goalEl.addEventListener("blur", function () {
-        state = pipeLoad();
-        goalEl.value = state.goal || 0;
-        renderSummary();
-      });
-    }
-
-    var applyBtn = document.getElementById("pipeApplySet");
-    if (applyBtn) applyBtn.addEventListener("click", function () {
-      state = pipeLoad();
-      var added = 0;
-      TRACKS.forEach(function (t) { if (pipeAdd(state, t.primary, t.key)) added++; });
-      pipeSave(state);
-      refresh();
-      if (added) setStatus("추천 4단계 로드맵을 깔았습니다 (새로 " + added + "개). Stage 1의 ‘지금 할 1단계’부터 순서대로 진행하세요.");
-      else setStatus("추천 4단계 로드맵이 이미 모두 담겨 있습니다.");
-      var sec = document.getElementById("my-pipelines");
-      if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
-    });
-
-    var startBtn = document.getElementById("pipeStartStage1");
-    if (startBtn) startBtn.addEventListener("click", function () {
-      state = pipeLoad();
-      var info = renderStages();
-      var cur = info.cur;
-      if (cur === -1) {
-        var slotSec = document.getElementById("next-slot");
-        if (slotSec) slotSec.scrollIntoView({ behavior: "smooth", block: "start" });
-        setStatus("4개 Stage를 모두 채웠습니다. 아래 추천 슬롯에서 새 분야 파이프라인을 골라 보세요.");
-        return;
-      }
-      var targetKey = TRACKS[cur].key;
-      var target = null, msg = "";
-      if (info.status[cur] === "active") {
-        var its = trackItems(targetKey).slice().sort(function (a, b) { return b.step - a.step; });
-        if (its[0]) {
-          target = document.getElementById("pipe-item-" + its[0].id);
-          msg = "Stage " + TRACKS[cur].stage + " 진행 중인 ‘" + pbTitle(its[0].id) + "’ 카드의 ‘지금 할 1단계’를 이어서 하세요.";
-        }
-      }
-      if (!target) {
-        target = document.getElementById("track-" + targetKey);
-        msg = "Stage " + TRACKS[cur].stage + " 추천 트랙을 열었습니다. 플레이북 1개만 골라 ‘+ 추가’를 누르면 내 보드에 담깁니다.";
-      }
-      if (target) {
-        target.scrollIntoView({ behavior: "smooth", block: "center" });
-        target.classList.add("is-flash");
-        setTimeout(function () { target.classList.remove("is-flash"); }, 1600);
-        var firstBtn = target.querySelector("[data-pipe-add]");
-        if (firstBtn) setTimeout(function () { try { firstBtn.focus({ preventScroll: true }); } catch (err) {} }, 350);
-      }
-      setStatus(msg);
-    });
-
-    var exportBtn = document.getElementById("pipeExport");
+    var exportBtn = document.getElementById("wizExport");
     if (exportBtn) exportBtn.addEventListener("click", function () {
       state = pipeLoad();
-      var out = { app: "sih-pipeline", version: 1, exportedAt: new Date().toISOString(), goal: state.goal, items: state.items };
+      var out = { app: "sih-wizard", version: 2, exportedAt: new Date().toISOString(), items: state.items };
       var blob = new Blob([JSON.stringify(out, null, 2)], { type: "application/json" });
       var url = URL.createObjectURL(blob);
       var d = new Date();
-      var name = "sih-pipeline-" + d.getFullYear() + ("0" + (d.getMonth() + 1)).slice(-2) + ("0" + d.getDate()).slice(-2) + ".json";
+      var name = "nae-bangbeop-kirok-" + d.getFullYear() + ("0" + (d.getMonth() + 1)).slice(-2) + ("0" + d.getDate()).slice(-2) + ".json";
       var a = document.createElement("a");
       a.href = url; a.download = name;
       document.body.appendChild(a); a.click(); document.body.removeChild(a);
       setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-      setStatus("내 파이프라인을 " + name + " 파일로 내보냈습니다.");
+      setStatus("내 기록을 " + name + " 파일로 내보냈어요.");
     });
 
-    var importEl = document.getElementById("pipeImport");
+    var importEl = document.getElementById("wizImport");
     if (importEl) importEl.addEventListener("change", function () {
       var f = importEl.files && importEl.files[0];
       if (!f) return;
@@ -1249,42 +1281,40 @@
             var s = pipeSanitizeItem(x);
             if (s && PB[s.id] && !items.some(function (y) { return y.id === s.id; })) items.push(s);
           });
-          if (!items.length) throw new Error("가져올 파이프라인 없음");
-          var next = pipeBlank();
-          next.items = items;
-          if (!Array.isArray(obj) && typeof obj.goal === "number" && isFinite(obj.goal) && obj.goal >= 0) next.goal = obj.goal;
-          state = next;
+          if (!items.length) throw new Error("불러올 기록 없음");
+          state = pipeBlank();
+          state.items = items;
+          state.celebrate = "";
           pipeSave(state);
-          refresh();
-          setStatus("파이프라인 " + items.length + "개를 가져왔습니다 (기존 데이터 대체).");
+          render();
+          setStatus("기록 " + items.length + "개를 불러왔어요.");
         } catch (err) {
-          setStatus("가져오기 실패: 올바른 파이프라인 JSON 파일이 아닙니다.", true);
+          setStatus("불러오지 못했어요. 내보낸 기록 파일인지 확인해 주세요.", true);
         }
         importEl.value = "";
       };
       reader.readAsText(f);
     });
 
-    var resetBtn = document.getElementById("pipeReset");
+    var resetBtn = document.getElementById("wizReset");
     if (resetBtn) resetBtn.addEventListener("click", function () {
       state = pipeLoad();
-      if (!state.items.length) { setStatus("초기화할 파이프라인이 없습니다."); return; }
-      var ok = false;
-      try { ok = window.confirm("내 파이프라인 " + state.items.length + "개와 목표 금액을 모두 초기화할까요? 이 기기의 저장 데이터가 삭제됩니다."); }
-      catch (e) { ok = true; }
+      if (!state.items.length) { setStatus("지우고 다시 시작할 기록이 없어요."); return; }
+      var ok = true;
+      try { ok = window.confirm("처음부터 다시 할까요? 이 기기에 저장된 진행 내용이 모두 지워져요."); } catch (e) { ok = true; }
       if (!ok) return;
       state = pipeBlank();
       pipeSave(state);
-      refresh();
-      setStatus("모든 파이프라인 데이터를 초기화했습니다.");
+      render();
+      setStatus("모든 기록을 지웠어요. 1개부터 다시 골라 주세요.");
     });
 
-    window.addEventListener("storage", function (e) { if (e.key === "sih_checklist_v1") refreshChecklist(); });
-    window.addEventListener("focus", refreshChecklist);
-    document.addEventListener("visibilitychange", function () { if (!document.hidden) refreshChecklist(); });
-    window.addEventListener("pageshow", function () { refresh(); });
+    window.addEventListener("pageshow", function (e) { if (!e.persisted) return; render(); });
+    window.addEventListener("storage", function (e) { if (e.key === PIPE_KEY) render(); });
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) render(); });
 
-    refresh();
+    render();
+    handleQuery();
   }
 
   /* ── 8. 맨 위로 플로팅 버튼 ── */
@@ -1360,8 +1390,8 @@
 
     var go = document.getElementById("exitToastGo");
     if (go && page === "pipeline") {
-      go.setAttribute("href", "#roadmap");
-      go.textContent = "1단계부터 하나만 골라 시작하기 →";
+      go.setAttribute("href", "#wizRoot");
+      go.textContent = "1개 골라 시작하기 →";
     }
 
     function hide() {
@@ -1427,7 +1457,8 @@
     initCopy();
     initChecklist();
     initPipelineToggles();
-    initPipelineBuilder();
+    initWizard();
+    initHomeProgress();
     initToTop();
     initTableHints();
     initExitToast();
