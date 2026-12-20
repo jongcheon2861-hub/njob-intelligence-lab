@@ -698,6 +698,13 @@
         if (cntEl) cntEl.textContent = done + " / " + list.length + " 완료";
         if (barEl) barEl.style.width = pct + "%";
       }
+      var s1 = list.filter(function (b) { return (b.getAttribute("data-cl") || "").indexOf("pb|" + id + "|s1|") === 0; });
+      var s1Done = s1.length > 0 && s1.every(function (b) { return b.checked; });
+      var nextBtn = $('[data-pj-next="' + id + '"]', art);
+      if (nextBtn) {
+        nextBtn.classList.toggle("is-done", s1Done);
+        nextBtn.textContent = s1Done ? "✓ 가입 끝! 2단계가 열렸어요" : "✓ 가입 끝! 다음 단계 열기";
+      }
       return [done, list.length];
     }
     function paintAll() {
@@ -733,6 +740,23 @@
         $$("input[data-cl]", art).forEach(function (b) { b.checked = false; delete map[b.getAttribute("data-cl")]; });
         saveCl(map);
         paintAll();
+      });
+    });
+    $$("[data-pj-next]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var id = btn.getAttribute("data-pj-next");
+        var art = document.getElementById("pb-" + id);
+        if (!art) return;
+        $$('input[data-cl^="pb|' + id + '|s1|"]', art).forEach(function (b) {
+          b.checked = true; map[b.getAttribute("data-cl")] = 1;
+        });
+        saveCl(map);
+        paintAll();
+        var s2 = $(".pj-s2", art);
+        if (s2 && s2.scrollIntoView) {
+          try { s2.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) { s2.scrollIntoView(); }
+        }
+        showToast("1단계 가입을 마쳤어요! 이제 2단계를 해 보세요.");
       });
     });
     var greset = $("#pbGlobalReset");
@@ -1113,13 +1137,14 @@
 
       var body1 =
         guide([
-          '아래 <b>초록색 큰 버튼</b>을 누르면 새 창이 열립니다.',
+          '아래 <b>초록색 큰 버튼</b>을 누르면 <b>공식 가입 페이지</b>가 새 창으로 열립니다.',
           pipeEsc(p.signupLine),
-          '가입이 끝나면 이 화면으로 돌아와서, 맨 아래 <b>‘가입했어요’</b> 버튼을 누르세요.'
+          '새 창에서 가입을 마쳤으면 이 화면으로 돌아오세요. 그다음 아래 <b>[가입 끝! 다음 단계 열기]</b> 버튼을 누르면 2단계가 열려요.'
         ]) +
-        '<a class="btn primary wz-btn" href="' + pipeEsc(p.signupUrl) + '" target="_blank" rel="noopener noreferrer">지금 가입 페이지 열기 ↗</a>' +
-        '<p class="wz-site-line">가입할 곳: <b>' + pipeEsc(p.signupSite) + '</b></p>' +
-        checkBtn(it, 1, "✓ 가입했어요", "✓ 가입했어요 (끝났어요)");
+        '<a class="btn primary wz-btn" href="' + pipeEsc(p.signupUrl) + '" target="_blank" rel="noopener noreferrer" data-wz-signup="' + it.id + '">공식 가입·시작 페이지 열기 ↗</a>' +
+        '<p class="wz-site-line">가입할 곳: <b>' + pipeEsc(p.signupSite) + '</b> · 새 창으로 열려요</p>' +
+        '<div class="wz-signup-help"><b>새 창에서 가입 끝내셨나요?</b><p>이 화면으로 돌아와서 아래 <b>[가입 끝! 다음 단계 열기]</b> 버튼을 누르세요. 다음 단계가 열려요.</p></div>' +
+        checkBtn(it, 1, "✓ 가입 끝! 다음 단계 열기", "✓ 가입 끝! 다음 단계 열렸어요");
 
       var body2 =
         guide([
@@ -1164,6 +1189,21 @@
         stepHtml(it, 3, p, s3, '<div class="wz-step-body">' + body3 + '</div>', "완성한 것 올리기") +
         stepHtml(it, 4, p, s4, '<div class="wz-step-body">' + body4 + '</div>', "돈 받을 통장 연결하기");
 
+      var doneCount = it.done.filter(Boolean).length;
+      var pctDone = Math.round(doneCount / 4 * 100);
+      var progLabels = ["가입", "AI 세팅", "올리기", "통장 연결"];
+      var progSteps = progLabels.map(function (lb, idx) {
+        var k = idx + 1;
+        var cls = (it.done[idx] || it.step > k) ? "done" : (it.step === k ? "now" : "locked");
+        return '<li class="wz-ps ' + cls + '"><span>' + (cls === "done" ? "✓" : k) + '</span><small>' + lb + '</small></li>';
+      }).join("");
+      var progressHtml =
+        '<div class="wz-progress" data-wz-progress role="progressbar" aria-valuemin="0" aria-valuemax="4" aria-valuenow="' + doneCount + '" aria-label="진행률">' +
+          '<div class="wz-progress-top"><b>진행률 ' + pctDone + '%</b><span>' + doneCount + ' / 4 단계 끝냈어요</span></div>' +
+          '<div class="wz-progress-bar" aria-hidden="true"><i style="width:' + pctDone + '%"></i></div>' +
+          '<ol class="wz-progress-steps">' + progSteps + '</ol>' +
+        '</div>';
+
       main.innerHTML = '<div class="wizard">' +
         '<article class="wz-card cat-' + pipeEsc(p.group) + '">' +
           '<header class="wz-head">' +
@@ -1176,6 +1216,7 @@
               '<div class="wz-fact"><i>첫 돈까지</i><b>' + pipeEsc(p.first) + '</b></div>' +
               '<div class="wz-fact"><i>처음 드는 돈</i><b>' + pipeEsc(p.capital) + '</b></div>' +
             '</div>' +
+            progressHtml +
           '</header>' +
           '<div class="wz-steps">' + stepsHtml + '</div>' +
         '</article>' +

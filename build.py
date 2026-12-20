@@ -1271,6 +1271,8 @@ def render_pitfalls(p):
 def render_journey(p):
     """가입 → 올리기 → 돈 받기 3단계 + 통장 연결 + 공식 바로가기 CTA."""
     j = JOURNEY[p["id"]]
+    ez = EASY_PB[p["id"]]
+    signup_url = WIZ_SIGNUP_URL[p["id"]]
     steps_meta = [("s1", "1단계", "가입하고 준비하기", j["step1"]),
                   ("s2", "2단계", "첫 결과물 올리기", j["step2"]),
                   ("s3", "3단계", "돈 받을 통장 연결하기", j["step3"])]
@@ -1322,7 +1324,14 @@ def render_journey(p):
             <button class="pj-reset" type="button" data-pj-reset="{p['id']}" aria-label="이 안내서 체크 지우기">처음부터</button>
           </div>
         </div>
-        <p class="pj-intro">각 항목을 체크하면 진행률이 이 기기에 저장됩니다. 아래 버튼으로 공식 가입·신청 페이지를 새 창에서 엽니다.</p>
+        <p class="pj-intro">각 항목을 체크하면 진행률이 이 기기에 저장됩니다. 아래 초록 버튼으로 공식 가입 페이지를 새 창에서 엽니다.</p>
+        <div class="pj-signup" data-pj-signup="{p['id']}">
+          <p class="pj-signup-title">1단계 가입은 여기서 바로 시작하세요</p>
+          <a class="btn primary pj-signup-btn" href="{esc(signup_url)}" target="_blank" rel="noopener noreferrer" data-pj-signup-link="{p['id']}">공식 가입·시작 페이지 열기 ↗</a>
+          <p class="pj-signup-site">가입할 곳: <b>{esc(ez['signup_site'])}</b> · 새 창으로 열려요</p>
+          <p class="pj-signup-help">새 창에서 가입 끝내셨나요? 이 화면으로 돌아와서 아래 <b>[가입 끝! 다음 단계 열기]</b> 버튼을 누르세요.</p>
+          <button type="button" class="btn wz-check pj-signup-next" data-pj-next="{p['id']}">✓ 가입 끝! 다음 단계 열기</button>
+        </div>
         <ol class="pj-steps">{cards}</ol>
         {acc_html}
         {common}
@@ -1548,16 +1557,49 @@ for _p in PLAYBOOKS:
     assert _p["id"] in WIZ_UPLOAD_URL, "올리기 주소 누락: %s" % _p["id"]
 
 
+# 36개 부업 모두 — 각 플랫폼의 실제 공식 회원가입/시작 페이지 (2026-12-20 공식 페이지 링크로 확인)
+#   가입 버튼은 외부 사이트이므로 target="_blank" rel="noopener noreferrer"로 새 창에서 연다.
 WIZ_SIGNUP_URL = {
-    "stock-assets": "https://designhub.miricanvas.com/",
-    "digital-templates": "https://gumroad.com/",
-    "travel-ota": "https://partner.myrealtrip.com/",
-    "knowledge-products": "https://kmong.com/",
-    "instagram-dm": "https://www.instagram.com/",
-    "naver-blog": "https://blog.naver.com/",
-    "ai-creative-outsourcing": "https://kmong.com/",
+    "kdp-niche": "https://kdp.amazon.com/signup",
+    "stock-assets": "https://designhub.miricanvas.com/sign-up",
+    "ai-tools-recurring": "https://elevenlabs.io/app/sign-up",
+    "b2b-saas": "https://dash.partnerstack.com/signup",
+    "digital-templates": "https://gumroad.com/signup",
+    "flipping": "https://flippa.com/",
+    "ai-agent-pipeline": "https://app.n8n.cloud/register",
+    "youtube-shopping": "https://studio.youtube.com/",
+    "domestic-cpa": "https://partners.coupang.com/",
+    "travel-ota": "https://partner.myrealtrip.com/welcome/marketing_partner",
+    "adsense-media": "https://www.google.com/adsense/start/",
+    "lead-cpa": "https://tenping.kr/Member/Certify",
+    "knowledge-products": "https://kmong.com/signup",
+    "minc-designhub": "https://designhub.miricanvas.com/sign-up",
+    "meritz-partners": "https://meritzpartners.com/",
+    "replyalba-cpa": "https://replyalba.com/main/reg.step1.php",
+    "youtube-shorts-longform": "https://studio.youtube.com/",
+    "instagram-dm": "https://www.instagram.com/accounts/emailsignup/",
+    "threads-funnel": "https://www.threads.com/signup",
+    "naver-kin-expert": "https://expert.naver.com/mobile/expert/account/join/hub",
+    "naver-blog": "https://nid.naver.com/account/signup/term",
+    "kmong-taling": "https://kmong.com/signup",
+    "overseas-dropship": "https://accounts.commerce.naver.com/signup?url=https%3A%2F%2Fsell.smartstore.naver.com%2F%23%2Flogin-callback%3FreturnUrl%3Dhttps%253A%252F%252Fsell.smartstore.naver.com%252F%2523%252Fhome%252Fdashboard",
+    "emoticon-creator": "https://emoticonstudio.kakao.com/",
+    "webnovel-serialization": "https://nssl.munpia.com/newMember",
+    "ai-creative-outsourcing": "https://kmong.com/signup",
+    "cold-email-leadgen": "https://app.instantly.ai/auth/signup",
+    "newsletter-community": "https://stibee.com/join/step01",
+    "research-panel": "https://www.panel.co.kr/auth/signup",
+    "gov-grant-contest": "https://www.k-startup.go.kr/web/contents/webMEMB_JOIN.do",
     "ai-micro-saas": "https://dashboard.stripe.com/register",
+    "ai-automation-agency": "https://app.n8n.cloud/register",
+    "ai-music-stock": "https://suno.com/create",
+    "ai-virtual-model": "https://app.on-model.com",
+    "ai-narration-dubbing": "https://elevenlabs.io/app/sign-up",
+    "ai-prompt-templates": "https://promptbase.com/sell",
 }
+for _p in PLAYBOOKS:
+    assert _p["id"] in WIZ_SIGNUP_URL, "가입 주소 누락: %s" % _p["id"]
+    assert WIZ_SIGNUP_URL[_p["id"]].startswith("https://"), "가입 주소는 https: %s" % _p["id"]
 
 
 def wiz_payload():
@@ -1576,7 +1618,7 @@ def wiz_payload():
             "capital": humanize_text(p["meta"].get("capital", "—")),
             "group": g, "groupLabel": GROUP_LABEL.get(g, g),
             "signupSite": ez["signup_site"],
-            "signupUrl": WIZ_SIGNUP_URL.get(p["id"], j["links"][0][1]),
+            "signupUrl": WIZ_SIGNUP_URL[p["id"]],
             "signupLine": ez["signup_line"],
             "prompt": ez["prompt"],
             "uploadSite": ez["upload_site"], "uploadUrl": WIZ_UPLOAD_URL[p["id"]], "uploadLine": ez["upload_line"],
