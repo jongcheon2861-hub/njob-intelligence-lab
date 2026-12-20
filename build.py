@@ -2,6 +2,7 @@
 """정적 사이트 빌드 스크립트.
 결과물(HTML/CSS/JS)은 빌드 도구 없이 그대로 열리고 GitHub Pages에서 동작한다.
 """
+import datetime
 import html
 import json
 import os
@@ -34,6 +35,7 @@ SITE_URL = "https://jongcheon2861-hub.github.io/njob-intelligence-lab"
 BRAND = "부업 연구소"
 BRAND_EN = "초등학생도 따라 하는 부업"
 VERIFIED = "2026-12-19"
+LASTMOD = datetime.date.today().isoformat()  # sitemap.xml lastmod — 빌드(배포) 날짜
 REPO_URL = "https://github.com/jongcheon2861-hub/njob-intelligence-lab"
 OG_IMAGE = SITE_URL + "/assets/img/og-cover.png"
 
@@ -2127,7 +2129,7 @@ def build_tech():
     for p in pages:
         loc = f"{SITE_URL}/" + p
         prio = "1.0" if p == "" else ("0.9" if p in ("affiliates.html", "playbooks.html", "pipeline.html", "calculator.html") else "0.7")
-        urls += f"  <url><loc>{loc}</loc><lastmod>{VERIFIED}</lastmod><changefreq>weekly</changefreq><priority>{prio}</priority></url>\n"
+        urls += f"  <url><loc>{loc}</loc><lastmod>{LASTMOD}</lastmod><changefreq>weekly</changefreq><priority>{prio}</priority></url>\n"
     sitemap = f"""<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 {urls}</urlset>
