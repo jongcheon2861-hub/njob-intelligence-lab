@@ -24,11 +24,11 @@
   "use strict";
 
   var CONFIG = {
-    client: "ca-pub-0000000000000000", // ← 승인 후 발급된 pub ID 로 교체
+    client: "ca-pub-4409875039737384", // N잡 인텔리전스 랩(부업 연구소) 게시자 ID — living1004.com 하위 도메인 승인 사용
     slots: {
-      leaderboard: "0000000000", // ← 상단 리더보드/인피드 슬롯 ID
-      inarticle: "0000000000",   // ← 본문 중간 인아티클 슬롯 ID
-      multiplex: "0000000000"    // ← 하단 멀티플렉스 슬롯 ID
+      leaderboard: "7215826090", // 부업연구소 상단 리더보드 (디스플레이)
+      inarticle: "6077325623",   // 부업연구소 본문 인아티클 (인아티클)
+      multiplex: "9187383316"    // 부업연구소 하단 멀티플렉스 (멀티플렉스)
     },
     autoAds: {
       enabled: true,

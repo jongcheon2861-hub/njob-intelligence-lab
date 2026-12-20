@@ -1,4 +1,2 @@
-# ads.txt — assets/js/ads-config.js 의 client 값을 발급받은 pub ID로 바꾸고 build.py를 다시 실행하면 자동 생성됩니다.
-# 형식: google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0
-# 승인 후 Google 애드센스 > 사이트 > ads.txt 에서 발급된 pub ID를 ads-config.js 한 곳에 입력하세요.
-# google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0
+# ads.txt — assets/js/ads-config.js 의 client 값으로 자동 생성됩니다 (ca-pub-4409875039737384)
+google.com, pub-4409875039737384, DIRECT, f08c47fec0942fa0

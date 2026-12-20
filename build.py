@@ -911,6 +911,10 @@ def build_index():
 </a>"""
 
     faqs = [
+        ("직장인 부업 추천은 어떤 걸로 시작하면 좋나요?",
+         "퇴근 후 1~2시간으로 시작할 수 있는 제휴 마케팅, AI 글쓰기·숏폼 외주, 디지털 템플릿·스톡 이미지 판매를 먼저 추천해요. 홈의 ‘초보 추천’ 필터를 누르면 초보자 온라인 부업 36가지를 골라 볼 수 있어요."),
+        ("초보자 온라인 부업, N잡 수익화는 얼마나 걸리나요?",
+         "가입과 첫 글·첫 상품 준비는 하루면 되지만 첫 수익까지는 보통 몇 주에서 몇 달이 걸려요. ‘얼마 벌까 계산기’로 내가 목표한 금액에 필요한 방문자 수를 먼저 확인해 보세요."),
         ("이 사이트의 숫자는 믿어도 되나요?",
          "모든 숫자는 각 사이트의 공식 안내와 공개 자료로 확인해서 카드와 표에 출처와 확인일을 함께 적었어요. 다만 사이트가 조건을 자주 바꾸니 가입 전에 공식 안내를 한 번 더 확인하세요."),
         ("0원으로 바로 시작할 수 있는 방법은 무엇인가요?",
@@ -941,7 +945,7 @@ def build_index():
     )
     ld = f"""<script type="application/ld+json">
 {{"@context":"https://schema.org","@graph":[
-{{"@type":"WebSite","name":"{BRAND}","url":"{SITE_URL}/","inLanguage":"ko","description":"초등학생도 60대 어르신도 따라 하는 쉬운 부업 안내와 AI 세팅 가이드"}},
+{{"@type":"WebSite","name":"{BRAND}","alternateName":"부업 연구소 — 직장인 부업 추천 · 초보자 온라인 부업","url":"{SITE_URL}/","inLanguage":"ko","description":"직장인 부업 추천, AI 부업 종류 36가지, 초보자 온라인 부업과 N잡 수익화 방법을 쉬운 말로 정리한 부업 사이트. 부업 사이트 모음과 수익 계산기도 무료로 제공합니다."}},
 {{"@type":"Organization","name":"{BRAND}","url":"{SITE_URL}/","logo":"{SITE_URL}/favicon.svg"}},
 {{"@type":"FAQPage","mainEntity":[{faq_json}]}}
 ]}}
@@ -953,8 +957,8 @@ def build_index():
     body = f"""<section class="hero">
   <div class="wrap hero-grid">
     <div class="hero-copy">
-      <p class="eyebrow">초등학생도 60대 어르신도 따라 하는 부업</p>
-      <h1>어려운 말 없이,<br><span class="hl">AI가 대신 써 주는 부업.</span></h1>
+      <p class="eyebrow">직장인 부업 추천 · 초보자 온라인 부업 · N잡 수익화</p>
+      <h1>직장인 부업 추천 · 초보자 온라인 부업,<br><span class="hl">AI가 대신 써 주는 36가지.</span></h1>
       <p class="lead">마음에 드는 방법 <strong>딱 1개만</strong> 고르세요. 큰 초록색 버튼을 <strong>4번</strong> 누르면 끝나요. AI에게 시킬 말은 미리 적어 두었으니 <strong>복사해서 붙여넣기만</strong> 하세요.</p>
       <div class="hero-cta">
         <a class="btn primary" href="#start-here">지금 1개 고르러 가기 ↓</a>
@@ -1208,8 +1212,8 @@ def build_index():
 """
     return head(
         "index",
-        f"{BRAND} — 초등학생도 따라 하는 쉬운 부업 · 1단계씩 AI 세팅",
-        f"어려운 말 없이 초등학생도 60대 어르신도 따라 하는 부업 안내. 36가지 부업 방법을 한 번에 1개씩, 사이트 가입 → AI로 세팅 → 올리기 → 통장 연결 4단계로 차근차근 시작하세요.",
+        f"직장인 부업 추천 · AI 부업 종류 36가지 · 초보자 온라인 부업 | {BRAND}",
+        f"직장인 부업 추천부터 초보자 온라인 부업, AI 부업 종류 36가지와 부업 사이트 모음까지 한곳에. 마음에 드는 방법 1개를 골라 사이트 가입 → AI로 세팅 → 올리기 → 통장 연결 4단계로 N잡 수익화를 차근차근 시작하세요.",
         "",
         ld,
     ) + body + footer()
@@ -1451,11 +1455,11 @@ def build_playbooks():
             _pb_parts.append(ad_slot("in-article", f"플레이북 {_i}편 간격 · 인아티클", inline=True))
     arts = "".join(_pb_parts)
     ld = f"""<script type="application/ld+json">
-{{"@context":"https://schema.org","@type":"CollectionPage","name":"실전 수익화 플레이북","inLanguage":"ko","url":"{SITE_URL}/playbooks.html","hasPart":[{{"@type":"ItemList","numberOfItems":{len(PLAYBOOKS)},"itemListElement":[{",".join('{"@type":"ListItem","position":%d,"name":%s,"url":"%s/playbooks.html#pb-%s"}' % (p['no'], json_str(p['title']), SITE_URL, p['id']) for p in PLAYBOOKS)}]}}]}}
+{{"@context":"https://schema.org","@type":"CollectionPage","name":"AI 부업 종류 36가지 — 초보자 온라인 부업 안내서","description":"AI 부업 종류 36가지와 직장인 부업 추천, 초보자 온라인 부업 방법을 쉬운 말로 정리한 안내서. N잡 수익화 방법마다 손익분기표와 AI 세팅 프롬프트를 제공합니다.","inLanguage":"ko","url":"{SITE_URL}/playbooks.html","hasPart":[{{"@type":"ItemList","numberOfItems":{len(PLAYBOOKS)},"itemListElement":[{",".join('{"@type":"ListItem","position":%d,"name":%s,"url":"%s/playbooks.html#pb-%s"}' % (p['no'], json_str(p['title']), SITE_URL, p['id']) for p in PLAYBOOKS)}]}}]}}
 </script>"""
     body = page_hero(
-        "쉬운 방법 36개",
-        f"쉬운 방법 {len(PLAYBOOKS)}개 — 초등학생도 따라 하는 안내서",
+        "AI 부업 종류 36가지 · 직장인 부업 추천",
+        f"AI 부업 종류 {len(PLAYBOOKS)}가지 — 초보자도 따라 하는 부업 안내서",
         "방법마다 맨 위에 <strong>‘AI로 10분 세팅하기’</strong> 상자가 있어요. 초록색 버튼을 누르면 AI에게 시킬 말이 복사되고, ChatGPT·Claude·피클AI에 붙여넣으면 글·그림·순서를 AI가 만들어 줘요. 그다음 <strong>‘이걸로 내 1단계 시작하기’</strong>를 누르면 4단계 순서대로 따라 하면 돼요. 급한 것 없으니 <strong>1개씩</strong> 차근차근 하세요.",
         f'<div class="easy-usage">'
         f'<div class="eu-item"><b>1</b><span><strong>‘AI에게 시킬 말 복사하기’ 누르기</strong><small>카드 맨 위 초록색 상자에 있어요</small></span></div>'
@@ -1492,8 +1496,8 @@ def build_playbooks():
 </div></section>""" + next_steps("playbooks") + ad_slot("bottom-multiplex", "플레이북 · 본문 끝 푸터 위")
     return head(
         "playbooks",
-        f"쉬운 방법 {len(PLAYBOOKS)}개 — 초등학생도 따라 하는 부업 안내서 | {BRAND}",
-        f"미리캔버스 35% 로열티, 메리츠파트너스, 리플알바, 유튜브·인스타그램, 스레드, 네이버 블로그, 크몽·탈잉, 아마존 책 출판, 이모티콘, 웹소설, 홍보 메일, 뉴스레터, 리서치 패널, 정부 지원사업, AI 마이크로 SaaS, AI 자동화 등 {len(PLAYBOOKS)}가지 부업 방법을 누구나 따라 할 수 있는 쉬운 말과 AI에게 시킬 말로 정리했습니다.",
+        f"AI 부업 종류 {len(PLAYBOOKS)}가지 — 직장인·초보자 온라인 부업 안내서 | {BRAND}",
+        f"AI 부업 종류 {len(PLAYBOOKS)}가지와 직장인 부업 추천, 초보자 온라인 부업 방법을 쉬운 말과 AI에게 시킬 말로 정리했습니다. 미리캔버스 35% 로열티·리플알바·유튜브·인스타·스레드·네이버 블로그·크몽·아마존 책 출판·이모티콘·AI 자동화까지 N잡 수익화 방법 {len(PLAYBOOKS)}가지와 손익분기표를 담았습니다.",
         "playbooks.html",
         ld,
     ) + body + footer()
@@ -1592,11 +1596,11 @@ def wiz_payload():
 def build_pipeline():
     payload = wiz_payload()
     ld = f"""<script type="application/ld+json">
-{{"@context":"https://schema.org","@type":"WebPage","name":"순서대로 따라하기","url":"{SITE_URL}/pipeline.html","inLanguage":"ko","description":"부업 방법 1개를 골라 사이트 가입 → AI로 세팅 → 완성한 것 올리기 → 돈 받을 통장 연결하기 4단계를 큰 버튼으로 차례대로 따라 하는 무료 도구."}}
+{{"@context":"https://schema.org","@type":"WebPage","name":"초보자 온라인 부업 순서대로 따라하기","url":"{SITE_URL}/pipeline.html","inLanguage":"ko","description":"초보자 온라인 부업을 한 번에 1개씩, 큰 버튼 4번으로 시작하는 무료 도구. 사이트 가입하기 → AI로 세팅하기 → 완성한 것 올리기 → 돈 받을 통장 연결하기 4단계로 직장인 부업과 N잡 수익화를 시작하세요."}}
 </script>"""
     hero = page_hero(
-        "순서대로 따라하기",
-        "한 번에 딱 1개만,<br>큰 버튼 4번 누르면 끝나요",
+        "초보자 온라인 부업 · N잡 수익화 4단계",
+        "초보자 온라인 부업, 한 번에 딱 1개만<br>큰 버튼 4번 누르면 끝나요",
         "처음에는 <strong>36개 전체</strong>가 필터 칩과 함께 열려 있어 입맛대로 고를 수 있어요. 마음에 드는 방법 <strong>1개만</strong> 고르세요. 그러면 ① 사이트 가입하기 → ② AI로 세팅하기 → ③ 완성한 것 올리기 → ④ 돈 받을 통장 연결하기 순서로 <strong>큰 버튼이 하나씩 열려요</strong>. 한 단계를 끝내고 ‘했어요’ 버튼을 누르면 다음 단계가 열립니다. 기록은 이 기기에만 저장돼요.",
         '<div class="pipe-hero-actions">'
         '<a class="btn primary" href="#wizRoot">36개 중에서 고르러 가기 ↓</a>'
@@ -1634,8 +1638,8 @@ def build_pipeline():
 </div>""" + next_steps("pipeline") + ad_slot("bottom-multiplex", "순서대로 따라하기 · 맨 아래 추천 광고")
     return head(
         "pipeline",
-        f"순서대로 따라하기 — 한 번에 1개씩, 버튼 4번이면 끝 | {BRAND}",
-        "부업 방법 1개를 고르고 사이트 가입하기 → AI로 세팅하기 → 완성한 것 올리기 → 돈 받을 통장 연결하기 4단계를 큰 버튼으로 차례대로 따라 하는 무료 도구. AI에게 시킬 말을 1번에 복사할 수 있습니다.",
+        f"초보자 온라인 부업 시작 순서 — N잡 수익화 4단계 도구 | {BRAND}",
+        "초보자 온라인 부업과 직장인 부업을 한 번에 1개씩, 큰 버튼 4번으로 시작하는 무료 도구. 사이트 가입하기 → AI로 세팅하기 → 완성한 것 올리기 → 돈 받을 통장 연결하기 4단계를 차례대로 따라 하고, AI에게 시킬 말을 1번에 복사해 N잡 수익화를 시작하세요.",
         "pipeline.html",
         ld,
     ) + body + footer()
@@ -1751,8 +1755,8 @@ def build_affiliates():
     diff_opts = opts(DIFFICULTY_LABEL)
     earn_opts = opts(EARN_LABEL)
     body = page_hero(
-        "돈 버는 사이트",
-        "돈 버는 사이트 — 어디서, 얼마나 받는지 한눈에",
+        "부업 사이트 모음 · 제휴 수익 사이트",
+        "부업 사이트 모음 — 어디서, 얼마나 받는지 한눈에",
         f"<strong>{len(AFFILIATES)}곳</strong>의 사이트마다 <strong>받는 비율, 링크 기억 기간, 최소 지급액, 가입 조건, 좋은 점과 주의할 점</strong>을 공개 자료 확인일 {VERIFIED} 기준으로 정리했어요. 카드마다 <strong>가입 3줄 체크(준비물·승인 팁·받는 방법)</strong>와 <strong>공식 가입·신청 바로가기</strong> 버튼이 있어요. 처음 드는 돈·영어 필요 여부·가입 쉬운 정도로 걸러 볼 수 있어요.",
         f'<div class="hero-cats" aria-label="종류별 사이트 수">{hero_cats}</div>',
     ) + ad_slot("top-leaderboard", "돈 버는 사이트 · 맨 위 배너") + f"""<section class="section tight"><div class="wrap">
@@ -1786,19 +1790,23 @@ def build_affiliates():
   <div class="drawer-body" id="drawerBody"></div>
 </dialog>
 """ + next_steps("affiliates") + ad_slot("bottom-multiplex", "제휴 DB · 본문 끝 푸터 위")
+    ld = f"""<script type="application/ld+json">
+{{"@context":"https://schema.org","@type":"CollectionPage","name":"부업 사이트 모음 59곳 — 제휴·수익 사이트 수수료 비교","description":"부업 사이트 모음 59곳의 받는 비율·링크 기억 기간·최소 지급액·가입 조건을 한눈에 비교한 목록. 쿠팡 파트너스, 네이버 브랜드 커넥트, 알리익스프레스, 텐핑, 애드픽, 여행 제휴, 글로벌 SaaS 제휴까지 정리했습니다.","inLanguage":"ko","url":"{SITE_URL}/affiliates.html","hasPart":[{{"@type":"ItemList","numberOfItems":{len(AFFILIATES)},"itemListElement":[{ ",".join('{"@type":"ListItem","position":%d,"name":%s,"url":"%s/affiliates.html#aff-%s"}' % (i + 1, json_str(a['name']), SITE_URL, a['id']) for i, a in enumerate(AFFILIATES))}]}}]}}
+</script>"""
     return head(
         "affiliates",
-        f"돈 버는 사이트 {len(AFFILIATES)}곳 — 받는 비율·최소 지급·가입 조건 비교 | {BRAND}",
-        "쿠팡 파트너스, 네이버 브랜드 커넥트·스마트스토어, 알리익스프레스, 테무, 텐핑, 애드픽, 트립닷컴, 아고다, 클룩, PartnerStack, Impact, CJ, Amazon, ClickBank, Writesonic·ElevenLabs 등 AI 도구, n8n·Make·HeyGen·Descript·Gamma·PromptBase, 카카오·라인 이모티콘, 문피아·네이버 시리즈, 스티비·서브스택, 숨고, 한국리서치·엠브레인까지 받는 비율·링크 기억 기간·최소 지급액을 비교합니다.",
+        f"부업 사이트 모음 {len(AFFILIATES)}곳 — 제휴·수익 사이트 수수료 비교 | {BRAND}",
+        f"부업 사이트 모음 {len(AFFILIATES)}곳의 받는 비율·링크 기억 기간·최소 지급액·가입 조건을 한눈에 비교합니다. 쿠팡 파트너스, 네이버 브랜드 커넥트, 알리익스프레스, 템핑, 애드픽, 트립닷컴·아고다·클룩, PartnerStack, Impact, 아마존 어소시에이트, AI 도구·이모티콘·웹소설·뉴스레터 플랫폼까지 직장인 부업·N잡 수익화에 쓰는 부업 사이트를 비교합니다.",
         "affiliates.html",
+        ld,
     ) + body + footer()
 
 
 # ─────────────────────────── CALCULATOR ───────────────────────────
 def build_calculator():
     body = page_hero(
-        "얼마 벌까 계산",
-        "얼마 벌까 계산기 & 매달 반복 수익 계산",
+        "부업 수익 계산기 · N잡 수익화",
+        "부업 수익 계산기 & 매달 반복 수익 계산",
         "한 달에 블로그에 몇 명이 오는지, 링크를 몇 %가 누르는지, 물건값과 받는 비율이 얼마인지 넣어 보세요. <strong>한 달에 얼마 받는지</strong>와 <strong>목표 금액에 필요한 방문자 수</strong>를 바로 알려줘요. 숫자가 어려우면 프리셋 버튼을 먼저 눌러 보세요.",
     ) + ad_slot("top-leaderboard", "얼마 벌까 계산 · 맨 위 배너") + """<section class="section tight"><div class="wrap">
   <div class="calc-tabs" role="tablist" aria-label="계산기 종류">
@@ -1887,12 +1895,12 @@ def build_calculator():
 </div></section>
 """ + next_steps("calculator") + ad_slot("bottom-multiplex", "얼마 벌까 계산 · 맨 아래 추천 광고")
     ld = f"""<script type="application/ld+json">
-{{"@context":"https://schema.org","@type":"WebApplication","name":"얼마 벌까 계산기","url":"{SITE_URL}/calculator.html","applicationCategory":"FinanceApplication","operatingSystem":"Web","inLanguage":"ko","isAccessibleForFree":true}}
+{{"@context":"https://schema.org","@type":"WebApplication","name":"부업 수익 계산기 — N잡 수익화 월 수익 계산","description":"한 달 방문자 수, 링크 누름 비율, 물건값, 받는 비율, 세금을 넣으면 한 달에 받는 돈과 목표 금액에 필요한 방문자 수를 계산하는 부업 수익 계산기.","url":"{SITE_URL}/calculator.html","applicationCategory":"FinanceApplication","operatingSystem":"Web","inLanguage":"ko","isAccessibleForFree":true}}
 </script>"""
     return head(
         "calculator",
-        f"얼마 벌까 계산 — 한 달에 얼마 버는지 계산 | {BRAND}",
-        "한 달 방문자 수, 링크 누름 비율, 구매 비율, 물건값, 받는 비율, 사이트 비용, 세금을 넣으면 한 달에 받는 돈과 필요한 방문자 수를 계산하는 무료 도구. 매달 반복 수익 12개월 계산 포함.",
+        f"부업 수익 계산기 — N잡 수익화 월 수익·손익분기 계산 | {BRAND}",
+        "한 달 방문자 수, 링크 누름 비율, 구매 비율, 물건값, 받는 비율, 사이트 비용, 세금을 넣으면 한 달에 받는 돈과 목표 금액에 필요한 방문자 수를 계산하는 부업 수익 계산기. 매달 반복 수익 12개월 계산과 N잡 수익화 손익분기 계산을 무료로 해 보세요.",
         "calculator.html",
         ld,
     ) + body + footer()
@@ -1981,17 +1989,22 @@ def build_guides():
             _g_parts.append(ad_slot("in-article", f"도움말 {_i}편과 {_i + 1}편 사이 · 본문 중간 광고", inline=True))
     arts = "".join(_g_parts)
     body = page_hero(
-        "도움말",
-        "도움말 — AI 세팅·통장 연결·세금",
+        "부업 시작 가이드 · AI 세팅·통장 연결·세금",
+        "부업 시작 가이드 — AI 세팅·통장 연결·세금",
         "처음에는 맨 위 <strong>AI 세팅 가이드</strong>만 보세요. 복사해서 붙여넣기만 하면 돼요. 그 아래에는 통장 연결(페이오니어·와이즈·페이팔·외국 수익 세금 서류), 세금, 광고 표시, 애드센스 승인, 자동화 도구 비용을 쉬운 말로 정리했습니다.",
         f'<div class="toc" aria-label="도움말 목차">{toc}</div>',
     ) + ad_slot("top-leaderboard", "도움말 · 맨 위 배너") + f"""<section class="section tight"><div class="wrap narrow">{arts}</div></section>
 """ + next_steps("guides") + ad_slot("bottom-multiplex", "도움말 · 맨 아래 추천 광고")
+    _g_items = [("AI 세팅 가이드 — 복사해서 붙여넣기만 하면 AI가 써 주는 부업 세팅", "g-ai-setup")] + [(g["title"], "g-" + g["id"]) for g in GUIDES]
+    ld = f"""<script type="application/ld+json">
+{{"@context":"https://schema.org","@type":"CollectionPage","name":"부업 시작 가이드 — AI 세팅·통장 연결·세금","description":"직장인 부업·초보자 온라인 부업을 시작할 때 필요한 AI 세팅 방법, 페이오니어·와이즈·페이팔 계좌 연결, 외국 수익 세금 서류(W-8BEN), 국내 3.3% 정산, 애드센스 승인, 자동화 도구 비용을 정리한 부업 시작 가이드.","inLanguage":"ko","url":"{SITE_URL}/guides.html","hasPart":[{{"@type":"ItemList","numberOfItems":{len(_g_items)},"itemListElement":[{ ",".join('{"@type":"ListItem","position":%d,"name":%s,"url":"%s/guides.html#%s"}' % (i + 1, json_str(t), SITE_URL, a) for i, (t, a) in enumerate(_g_items))}]}}]}}
+</script>"""
     return head(
         "guides",
-        f"도움말 — AI 세팅 가이드·통장 연결(페이오니어·와이즈·페이팔·외국 수익 세금 서류)·세금 | {BRAND}",
-        "AI에게 시킬 말을 복사해서 붙여넣는 방법, 페이오니어·와이즈·페이팔 계좌 연결, 외국 수익 세금 서류 작성, 국내 3.3% 정산, 플랫폼별 광고 표시, 애드센스 승인 체크리스트, 자동화 도구 비용을 쉬운 말로 정리했습니다.",
+        f"부업 시작 가이드 — AI 세팅·통장 연결·세금 정리 | {BRAND}",
+        "직장인 부업·초보자 온라인 부업을 시작할 때 필요한 AI에게 시킬 말 복사 방법, 페이오니어·와이즈·페이팔 계좌 연결, 외국 수익 세금 서류(W-8BEN), 국내 3.3% 정산, 플랫폼별 광고 표시, 애드센스 승인 체크리스트, 자동화 도구 비용을 쉬운 말로 정리한 부업 시작 가이드.",
         "guides.html",
+        ld,
     ) + body + footer()
 
 
