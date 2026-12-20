@@ -31,7 +31,7 @@ for _s in EASY_START:
     assert _s["pb"] in EASY_PB, "첫 화면 추천 누락: %s" % _s["pb"]
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-SITE_URL = "https://jongcheon2861-hub.github.io/njob-intelligence-lab"
+SITE_URL = "https://njob.living1004.com"
 BRAND = "부업 연구소"
 BRAND_EN = "초등학생도 따라 하는 부업"
 VERIFIED = "2026-12-19"
