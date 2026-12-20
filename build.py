@@ -403,6 +403,7 @@ def head(page_id, title, description, canonical_path, extra_jsonld="", extra_css
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(description)}">
 <meta name="robots" content="{robots}">
+<meta name="naver-site-verification" content="97b84e2e3f8d99fa2ca21359fc3c1328c1a67f4a" />
 <meta name="theme-color" content="#0c1f33">
 <link rel="canonical" href="{canonical}">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
