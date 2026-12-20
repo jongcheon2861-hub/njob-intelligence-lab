@@ -384,13 +384,34 @@ ADS_CLIENT, ADS_ANCHOR = _read_ads_config_flags()
 
 
 def adsense_head_tag():
-    """승인 후 ads-config.js에 pub ID를 넣으면 모든 페이지 <head>에 정적 태그가 생성된다."""
+    """승인 후 ads-config.js에 pub ID를 넣으면 모든 페이지 <head>에 태그가 생성된다.
+
+    - <meta name="google-adsense-account"> 는 모든 환경에 그대로 둔다(소유 확인용, 네트워크 요청 없음).
+    - adsbygoogle.js 는 인라인 가드가 프로덕션 도메인에서만 동적으로 삽입한다.
+      127.0.0.1 · localhost · 사설 IP · file: 같은 로컬·테스트 환경에서는 정적 태그조차
+      실행되지 않아 애드센스에 로컬 조회수가 잡히지 않는다.
+    """
     if not ADS_CLIENT:
         return ""
-    overlays = ' data-overlays="bottom"' if ADS_ANCHOR else ""
-    return (f'<meta name="google-adsense-account" content="{ADS_CLIENT}">\n'
-            f'<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={ADS_CLIENT}"'
-            f'{overlays} crossorigin="anonymous" data-sih-adsense="1"></script>')
+    src = f"https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={ADS_CLIENT}"
+    overlays = 's.setAttribute("data-overlays","bottom");' if ADS_ANCHOR else ""
+    guard = (
+        '<script data-sih-adsense-guard="1">\n'
+        '(function(){try{'
+        'var l=window.location,p=String(l.protocol||"").toLowerCase(),h=String(l.hostname||"").toLowerCase();'
+        'if(p==="file:"||!h)return;'
+        'if(h.charAt(0)==="["&&h.charAt(h.length-1)==="]")h=h.slice(1,-1);'
+        'if(h==="localhost"||/\\.localhost$/.test(h)||h==="127.0.0.1"||/^127\\./.test(h)||h==="0.0.0.0"||'
+        'h==="::1"||h==="0:0:0:0:0:0:0:1"||/^10\\./.test(h)||/^192\\.168\\./.test(h)||'
+        '/^172\\.(1[6-9]|2\\d|3[01])\\./.test(h)||/\\.local$/.test(h))return;'
+        'var s=document.createElement("script");s.async=true;s.crossOrigin="anonymous";'
+        's.src="__SIH_ADSENSE_SRC__";s.setAttribute("data-sih-adsense","1");__SIH_OVERLAYS__'
+        '(document.head||document.documentElement).appendChild(s);'
+        '}catch(e){}})();\n'
+        '</script>'
+    )
+    guard = guard.replace("__SIH_ADSENSE_SRC__", src).replace("__SIH_OVERLAYS__", overlays)
+    return (f'<meta name="google-adsense-account" content="{ADS_CLIENT}">\n' + guard)
 
 
 def head(page_id, title, description, canonical_path, extra_jsonld="", extra_css="", robots="index, follow"):

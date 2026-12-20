@@ -11,7 +11,8 @@
                multiplex   = 하단 멀티플렉스(마무리 추천형)
 
    - 값을 바꾼 뒤 `python3 build.py` 를 실행하면 ads.txt 와 <head>의
-     애드센스 스크립트(정적 태그)까지 이 파일의 client 값으로 자동 동기화됩니다.
+     애드센스 가드 스크립트(프로덕션 도메인에서만 adsbygoogle.js 삽입)까지
+     이 파일의 client 값으로 자동 동기화됩니다.
    - 승인 전(플레이스홀더)에는 광고 영역이 display:none 으로 접혀 있고,
      `?adpreview=1` 로 접속할 때만 고단가 배치 가이드 박스가 보입니다.
    - Auto Ads 설정 메모
@@ -90,6 +91,34 @@
     return true;
   }
 
+  // ── 로컬·테스트 환경 판별 — 여기서는 애드센스 스크립트를 절대 실행하지 않는다 ──
+  // file:// · localhost · 127.0.0.1 · 0.0.0.0 · [::1] · 사설 IP(10.*, 192.168.*, 172.16~31.*) · .local
+  // 에서는 슬롯 hydration 과 adsbygoogle.js 로드(정적·동적 모두)를 원천 차단해 애드센스에
+  // 로컬 조회수가 잡히지 않게 한다. 판별이 불가능한 경우에도 안전하게 차단한다.
+  function isLocalTestHost() {
+    try {
+      var loc = window.location || {};
+      var proto = String(loc.protocol || "").toLowerCase();
+      if (proto === "file:") return true;
+      var host = String(loc.hostname || "").toLowerCase();
+      if (!host) return true;
+      if (host.charAt(0) === "[" && host.charAt(host.length - 1) === "]") {
+        host = host.slice(1, -1);
+      }
+      if (host === "localhost" || /\.localhost$/.test(host)) return true;
+      if (host === "127.0.0.1" || /^127\./.test(host)) return true;
+      if (host === "0.0.0.0") return true;
+      if (host === "::1" || host === "0:0:0:0:0:0:0:1") return true;
+      if (/^10\./.test(host)) return true;
+      if (/^192\.168\./.test(host)) return true;
+      if (/^172\.(1[6-9]|2\d|3[01])\./.test(host)) return true;
+      if (/\.local$/.test(host)) return true;
+      return false;
+    } catch (e) {
+      return true;
+    }
+  }
+
   // ── 미리보기(?adpreview=1) 판별 — head 에서 즉시 실행되어 깜빡임 없음 ──
   var paramName = CONFIG.previewParam || "adpreview";
   var previewValue = null;
@@ -105,8 +134,9 @@
   var PREVIEW = previewValue === "1";
   if (PREVIEW) docEl.classList.add("si-ad-preview");
 
+  var LOCAL_TEST = isLocalTestHost();
   var CONFIGURED = isConfigured();
-  var LIVE = CONFIGURED && !PREVIEW;
+  var LIVE = CONFIGURED && !PREVIEW && !LOCAL_TEST;
 
   function keyForSlot(slot) {
     var explicit = slot.getAttribute("data-ad-slot-key");
@@ -166,6 +196,7 @@
   }
 
   function boot() {
+    if (LOCAL_TEST) return; // 로컬·테스트 환경 — 애드센스 로드·hydration 원천 차단
     if (PREVIEW) return; // 가이드 박스 모드 — 광고 스크립트를 불러오지 않음
     if (!LIVE) return;   // 미승인 플레이스홀더 — 광고 영역은 CSS로 접혀 있음
     var client = normalizeClient(CONFIG.client);
@@ -178,6 +209,8 @@
     preview: PREVIEW,
     configured: CONFIGURED,
     live: LIVE,
+    localTest: LOCAL_TEST,
+    isLocalTestHost: isLocalTestHost,
     isConfigured: isConfigured
   };
 
