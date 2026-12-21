@@ -36,7 +36,7 @@ for _s in EASY_START:
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SITE_URL = "https://njob.living1004.com"
 BRAND = "부업 연구소"
-BRAND_EN = "초등학생도 따라 하는 부업"
+BRAND_EN = "온라인 부업 정보 아카이브"
 VERIFIED = "2026-12-21"
 LASTMOD = datetime.date.today().isoformat()  # sitemap.xml lastmod — 빌드(배포) 날짜
 REPO_URL = "https://github.com/jongcheon2861-hub/njob-intelligence-lab"
@@ -95,22 +95,22 @@ def strip_tags(s):
 _KOREAN_WORDS = [
     ("PromptBase", "프롬프트베이스"),
     ("아마존 KDP", "아마존 책 출판"),
-    ("N-JOB INTELLIGENCE LAB", "초등학생도 따라 하는 부업"),
+    ("N-JOB INTELLIGENCE LAB", "온라인 부업 정보 아카이브"),
     ("VERIFIED SIDE-INCOME & AFFILIATE INTELLIGENCE", "확인된 부업·제휴 수익 정보"),
-    ("PIPELINE BUILDER · 단계별 성장 로드맵", "순서대로 따라하기"),
-    ("PIPELINE BUILDER · 4단계 로드맵", "순서대로 따라하기"),
+    ("PIPELINE BUILDER · 단계별 성장 로드맵", "시작 순서 안내"),
+    ("PIPELINE BUILDER · 4단계 로드맵", "시작 순서 안내"),
     ("GLANCE BOARD · 한눈에 보기", "한눈에 보기"),
     ("NEXT STEP · 다음 추천 단계", "다음에 볼 것"),
-    ("NEXT STEP · 저장 제안", "잠깐! 저장하고 갈까요?"),
-    ("EXECUTION FLOW · 가입에서 입금까지", "가입에서 돈 받기까지"),
-    ("START HERE · 3초 루트", "3초 만에 고르기"),
-    ("AFFILIATE DATABASE", "돈 버는 사이트"),
+    ("NEXT STEP · 저장 제안", "저장 안내"),
+    ("EXECUTION FLOW · 가입에서 입금까지", "시작 준비 3단계"),
+    ("START HERE · 3초 루트", "방법 고르기"),
+    ("AFFILIATE DATABASE", "제휴 채널 안내"),
     ("DEEP GUIDES", "도움말"),
     ("METHODOLOGY", "확인 방법"),
-    ("EDITOR'S PICKS", "이번 주 추천"),
-    ("CALCULATOR", "얼마 벌까 계산"),
-    ("PLAYBOOKS", "쉬운 방법"),
-    ("PIPELINE BUILDER", "순서대로 따라하기"),
+    ("EDITOR'S PICKS", "최근 확인한 채널"),
+    ("CALCULATOR", "수익 계산기"),
+    ("PLAYBOOKS", "부업 방법"),
+    ("PIPELINE BUILDER", "시작 순서 안내"),
     ("PAGE NOT FOUND", "페이지를 찾을 수 없어요"),
     ("GLANCE BOARD", "한눈에 보기"),
     ("NEXT STEP", "다음 할 일"),
@@ -347,10 +347,10 @@ def pipe_toggle_html(pid, sm=False):
 NAV = [
     ("index", "index.html", "홈"),
     ("updates", "updates.html", "이번 주 소식"),
-    ("pipeline", "pipeline.html", "순서대로 따라하기"),
-    ("playbooks", "playbooks.html", f"쉬운 방법 {len(PLAYBOOKS)}개"),
-    ("affiliates", "affiliates.html", "돈 버는 사이트"),
-    ("calculator", "calculator.html", "얼마 벌까 계산"),
+    ("playbooks", "playbooks.html", f"부업 방법 {len(PLAYBOOKS)}개"),
+    ("affiliates", "affiliates.html", "제휴 채널"),
+    ("calculator", "calculator.html", "수익 계산기"),
+    ("pipeline", "pipeline.html", "시작 순서"),
     ("guides", "guides.html#g-ai-setup", "도움말"),
 ]
 
@@ -464,8 +464,7 @@ def header(page_id):
     links = []
     for pid, href, label in NAV:
         cur = ' aria-current="page"' if pid == page_id else ""
-        cls = ' class="nav-cta"' if pid == "pipeline" else ""
-        links.append(f'<a href="{href}"{cls}{cur}>{label}</a>')
+        links.append(f'<a href="{href}"{cur}>{label}</a>')
     return f"""<header class="site-head">
   <div class="wrap head-in">
     <a class="brand" href="index.html" aria-label="{BRAND} 홈">
@@ -480,7 +479,7 @@ def header(page_id):
     </nav>
   </div>
 </header>
-<div class="verified-bar"><div class="wrap"><span class="dot"></span><span>숫자는 공개 자료로 확인했어요 · <strong>마지막 확인 {VERIFIED}</strong> · 광고·제휴 링크가 들어갈 수 있어요</span></div></div>
+<div class="verified-bar"><div class="wrap"><span class="dot"></span><span>수치는 공개 자료로 확인해 확인일을 표기합니다 · <strong>마지막 확인 {VERIFIED}</strong> · 광고·제휴 링크가 포함될 수 있음 · 특정 플랫폼의 공식 사이트가 아님</span></div></div>
 """
 
 
@@ -493,16 +492,16 @@ def footer():
         <span class="brand-mark" aria-hidden="true">₩</span>
         <span class="brand-txt"><strong>{BRAND}</strong><small>{BRAND_EN}</small></span>
       </a>
-      <p>어려운 말 없이, 초등학생도 60대 어르신도 따라 할 수 있게 만든 부업 안내 사이트예요. 마음에 드는 방법 1개를 골라 4단계만 차례대로 누르면 되고, AI가 쓸 글·그림·명령어를 대신 만들어 줘요.</p>
-      <p class="foot-small">확인일 {VERIFIED} · 수수료율·정산 조건은 사이트 사정으로 바뀔 수 있으니 시작 전에 공식 안내를 꼭 확인하세요.</p>
+      <p>온라인 부업 방법과 국내외 제휴 채널의 수수료·정산 조건·정책 변경을 공개 자료로 확인해 정리하는 정보 아카이브입니다. 수치는 확인일과 출처를 함께 표기하며, 수익을 보장하지 않습니다.</p>
+      <p class="foot-small">운영: {BRAND} 편집팀(개인 운영) · 문의·오류 제보: <a href="contact.html">문의 페이지</a> · 확인일 {VERIFIED} · 수수료율·정산 조건은 플랫폼 공지에 따라 바뀔 수 있으니 각 공식 안내를 함께 확인하세요.</p>
     </div>
     <div class="foot-col">
       <h4>콘텐츠</h4>
-      <a href="updates.html">이번 주 부업 업데이트</a>
-      <a href="playbooks.html">쉬운 방법 {len(PLAYBOOKS)}개</a>
-      <a href="pipeline.html">순서대로 따라하기</a>
-      <a href="affiliates.html">돈 버는 사이트 {len(AFFILIATES)}곳</a>
-      <a href="calculator.html">얼마 벌까 계산</a>
+      <a href="updates.html">이번 주 정책·수수료 변경</a>
+      <a href="playbooks.html">부업 방법 {len(PLAYBOOKS)}개</a>
+      <a href="pipeline.html">시작 순서 안내</a>
+      <a href="affiliates.html">제휴 채널 {len(AFFILIATES)}곳</a>
+      <a href="calculator.html">수익 계산기</a>
       <a href="guides.html#g-ai-setup">도움말(AI 세팅 가이드)</a>
     </div>
     <div class="foot-col">
@@ -514,8 +513,8 @@ def footer():
     </div>
   </div>
   <div class="wrap foot-bottom">
-    <span>© 2026 {BRAND}. 정보 제공 목적이며 수익을 보장하지 않습니다.</span>
-    <span>이 사이트의 글에는 제휴 링크가 포함될 수 있으며, 이 경우 일정 수수료를 받을 수 있습니다.</span>
+    <span>© 2026 {BRAND}. 정보 제공 목적의 사이트이며 수익을 보장하지 않습니다. 특정 플랫폼의 공식 사이트가 아닙니다.</span>
+    <span>이 사이트의 글에는 제휴 링크가 포함될 수 있으며, 이 경우 일정 수수료를 받을 수 있습니다. · <a href="about.html">소개·편집 원칙</a></span>
   </div>
 </footer>
 <button class="to-top" id="toTop" type="button" aria-label="페이지 맨 위로 이동"><span aria-hidden="true">↑</span><em>맨 위로</em></button>
@@ -593,46 +592,46 @@ def ad_slot(role, placement, inline=False, extra_cls=""):
 
 NEXT_STEPS = {
     "updates": [
-        ("01", "쉬운 방법 36개에서 이어서 하기", "업데이트된 플랫폼의 가입 → 실행 → 돈 받기 순서", "playbooks.html"),
-        ("02", "순서대로 따라하기", "오늘 할 1단계만 골라 이 기기에 저장", "pipeline.html"),
-        ("03", "돈 버는 사이트에서 가입처 찾기", "수수료·링크 유지 기간·최소 지급액 비교", "affiliates.html"),
-        ("04", "얼마 벌까 계산해 보기", "내 방문자 수로 한 달 수익 확인", "calculator.html"),
+        ("01", f"부업 방법 {len(PLAYBOOKS)}개 안내서 보기", "정책이 바뀐 플랫폼의 준비·정산 순서", "playbooks.html"),
+        ("02", "시작 순서 안내", "방법별 4단계 준비 순서를 이 기기에 저장", "pipeline.html"),
+        ("03", "제휴 채널 안내에서 조건 찾기", "수수료·링크 유지 기간·최소 지급액 비교", "affiliates.html"),
+        ("04", "수익 계산기로 계산해 보기", "가정한 방문자 수로 예상 수익 확인", "calculator.html"),
     ],
     "index": [
-        ("01", "얼마 벌까 계산해 보기", "내 숫자로 한 달에 얼마 버는지 확인", "calculator.html"),
-        ("02", "순서대로 따라하기", "오늘 할 1단계만 골라 이 기기에 저장", "pipeline.html"),
-        ("03", f"쉬운 방법 {len(PLAYBOOKS)}개", "가입 → 실행 → 돈 받기 순서를 한눈에", "playbooks.html"),
-        ("04", f"돈 버는 사이트 {len(AFFILIATES)}곳", "어디서 돈을 받는지 비교하고 바로 가입", "affiliates.html"),
+        ("01", "수익 계산기로 계산해 보기", "가정한 숫자로 예상 수익 확인", "calculator.html"),
+        ("02", "시작 순서 안내", "방법별 4단계 준비 순서를 이 기기에 저장", "pipeline.html"),
+        ("03", f"부업 방법 {len(PLAYBOOKS)}개 안내서", "방법마다 준비물·수수료·출처를 한눈에", "playbooks.html"),
+        ("04", f"제휴 채널 {len(AFFILIATES)}곳 안내", "수수료·정산 조건을 확인하고 공식 페이지로 이동", "affiliates.html"),
     ],
     "playbooks": [
-        ("01", "순서대로 따라하기로 시작하기", "고른 방법을 1단계부터 4단계까지 따라 하기", "pipeline.html"),
-        ("02", "돈 버는 사이트에서 가입처 찾기", "어디서 돈을 받는지 비교", "affiliates.html"),
-        ("03", "얼마 벌까 계산해 보기", "내 방문자 수로 한 달 수익 확인", "calculator.html"),
-        ("04", "막히면 도움말 보기", "AI에게 시키는 법·통장 연결·세금", "guides.html#g-ai-setup"),
+        ("01", "시작 순서 안내로 이어서 보기", "고른 방법의 4단계 준비 순서 확인", "pipeline.html"),
+        ("02", "제휴 채널 안내에서 조건 찾기", "수수료·정산 조건 비교", "affiliates.html"),
+        ("03", "수익 계산기로 계산해 보기", "가정한 방문자 수로 예상 수익 확인", "calculator.html"),
+        ("04", "막히면 도움말 보기", "AI 활용 방법·정산 계좌·세금 안내", "guides.html#g-ai-setup"),
     ],
     "pipeline": [
-        ("01", "쉬운 방법 36개 보기", "방법마다 AI에게 시킬 말이 들어 있어요", "playbooks.html"),
-        ("02", "얼마 벌까 계산해 보기", "필요한 방문자·판매 건수 확인", "calculator.html"),
-        ("03", "돈 버는 사이트에서 가입하기", "내 조건에 맞는 사이트 골라 보기", "affiliates.html"),
-        ("04", "통장 연결·세금 도움말", "페이오니어·와이즈·페이팔·외국 수익 세금 서류", "guides.html#g-account-setup"),
+        ("01", f"부업 방법 {len(PLAYBOOKS)}개 안내서 보기", "방법마다 AI에게 시킬 말이 들어 있습니다", "playbooks.html"),
+        ("02", "수익 계산기로 계산해 보기", "필요한 방문자·판매 건수 확인", "calculator.html"),
+        ("03", "제휴 채널 안내에서 조건 확인", "내 조건에 맞는 채널 골라 보기", "affiliates.html"),
+        ("04", "정산 계좌·세금 도움말", "페이오니어·와이즈·페이팔·외국 수익 세금 서류", "guides.html#g-account-setup"),
     ],
     "affiliates": [
-        ("01", "내 방문자 수로 수익 계산", "한 달에 얼마 버는지 계산", "calculator.html"),
-        ("02", "이 사이트로 하는 방법 보기", "가입 → 실행 → 돈 받기 순서", "playbooks.html"),
-        ("03", "순서대로 따라하기", "1단계부터 하나씩 저장", "pipeline.html"),
-        ("04", "통장 연결·세금 도움말", "외국 수익 세금 서류·국내 3.3%·출금 계좌", "guides.html#g-account-setup"),
+        ("01", "수익 계산기로 계산해 보기", "가정한 방문자 수로 예상 수익 확인", "calculator.html"),
+        ("02", "이 채널로 하는 방법 보기", "준비 → 등록 → 정산 순서", "playbooks.html"),
+        ("03", "시작 순서 안내", "1단계부터 하나씩 저장", "pipeline.html"),
+        ("04", "정산 계좌·세금 도움말", "외국 수익 세금 서류·국내 3.3%·출금 계좌", "guides.html#g-account-setup"),
     ],
     "calculator": [
-        ("01", "순서대로 따라하기", "1단계부터 하나만 골라 저장", "pipeline.html"),
-        ("02", "이 수치를 만들 방법 찾기", "방법·비용·첫 수익 기간 비교", "playbooks.html"),
-        ("03", "돈 버는 사이트 목록", f"사이트 {len(AFFILIATES)}곳의 수수료·기간·정산 비교", "affiliates.html"),
-        ("04", "세금·출금 도움말", "외국 수익 세금 서류 10%·3.3%·페이오니어 대 와이즈", "guides.html#g-tax-payout"),
+        ("01", "시작 순서 안내", "1단계부터 하나만 골라 저장", "pipeline.html"),
+        ("02", "방법별 조건 찾아보기", "방법·비용·첫 수익 기간 비교", "playbooks.html"),
+        ("03", "제휴 채널 목록", f"채널 {len(AFFILIATES)}곳의 수수료·기간·정산 비교", "affiliates.html"),
+        ("04", "세금·정산 도움말", "외국 수익 세금 서류 10%·3.3%·페이오니어 대 와이즈", "guides.html#g-tax-payout"),
     ],
     "guides": [
-        ("01", "AI 세팅 가이드 보기", "복사해서 붙여넣기만 하면 돼요", "guides.html#g-ai-setup"),
-        ("02", "통장 연결하고 순서대로 시작하기", "1단계부터 하나만 하기", "pipeline.html"),
-        ("03", "얼마 벌까 계산해 보기", "한 달 수익과 필요한 방문자 계산", "calculator.html"),
-        ("04", "돈 버는 사이트에서 수익원 찾기", f"사이트 {len(AFFILIATES)}곳 비교", "affiliates.html"),
+        ("01", "AI 세팅 가이드 보기", "복사해서 붙여넣기만 하면 됩니다", "guides.html#g-ai-setup"),
+        ("02", "정산 계좌 확인 후 순서대로 시작하기", "1단계부터 하나만 하기", "pipeline.html"),
+        ("03", "수익 계산기로 계산해 보기", "가정한 방문자 수로 예상 수익 계산", "calculator.html"),
+        ("04", "제휴 채널 안내에서 조건 찾기", f"채널 {len(AFFILIATES)}곳 비교", "affiliates.html"),
     ],
 }
 
@@ -647,22 +646,13 @@ def next_steps(page_key):
     )
     return (f'<section class="next-sec" aria-label="다음 추천 단계"><div class="wrap">'
             f'<p class="next-eyebrow">다음에 볼 것</p>'
-            f'<nav class="next-grid" aria-label="다음에 볼 것 바로가기">{cards}</nav>'
+            f'<nav class="next-grid" aria-label="다음에 볼 것 링크">{cards}</nav>'
             f'</div></section>')
 
 
 def exit_toast():
-    """광고가 아닌 비침해적 이탈 방지 안내 — 앱 스크립트가 세션당 1회만 노출."""
-    return """<div class="exit-toast" id="exitToast" role="region" aria-label="순서 저장 제안" hidden>
-  <button class="et-close" id="exitToastClose" type="button" aria-label="닫기">✕</button>
-  <span class="et-badge">잠깐! 저장하고 갈까요?</span>
-  <p class="et-title">지금 1단계 하나만 담아두고 이어서 하기</p>
-  <p class="et-desc">고른 방법은 이 기기에만 저장되어 다음에 이어서 할 수 있어요.</p>
-  <div class="et-actions">
-    <a class="btn primary et-go" id="exitToastGo" href="pipeline.html">순서대로 따라하기 열기 →</a>
-    <button class="et-mute" id="exitToastMute" type="button">다시 보지 않기</button>
-  </div>
-</div>"""
+    """이탈 유도 팝업 비활성화(검색등록 심사 대응 — 클릭 유도 요소 제거)."""
+    return ""
 
 
 def build_matrix():
@@ -706,8 +696,8 @@ EASY_GLANCE_FILTERS = [
     ("zero", "돈 안 들여요"),
     ("faceless", "얼굴 안 나와요"),
     ("auto", "AI가 자동으로 해요"),
-    ("fast", "1~2주에 첫 돈"),
-    ("high", "한 달 100만 원 이상"),
+    ("fast", "1~2주에 첫 수익"),
+    ("high", "한 달 100만 원 이상(가정)"),
 ]
 
 
@@ -754,12 +744,12 @@ def build_glance_board(context="home"):
   </div>
   <div class="glance-scroll" id="glanceScroll" tabindex="0">
     <table class="glance-table">
-      <thead><tr><th scope="col" class="g-no">#</th><th scope="col">방법 이름</th><th scope="col">종류</th><th scope="col">처음 드는 돈</th><th scope="col">어려운 정도</th><th scope="col">첫 돈까지</th><th scope="col">한 달 예상 돈 (가정)</th><th scope="col">가장 힘든 점 (한 줄)</th><th scope="col" class="g-pipe">내 진행판</th><th scope="col"><span class="sr-only">자세히</span></th></tr></thead>
+      <thead><tr><th scope="col" class="g-no">#</th><th scope="col">방법 이름</th><th scope="col">종류</th><th scope="col">처음 드는 돈</th><th scope="col">어려운 정도</th><th scope="col">첫 수익까지</th><th scope="col">한 달 예상 수익 (가정)</th><th scope="col">가장 힘든 점 (한 줄)</th><th scope="col" class="g-pipe">내 진행판</th><th scope="col"><span class="sr-only">자세히</span></th></tr></thead>
       <tbody>{rows}</tbody>
     </table>
   </div>
   <p class="glance-empty" id="glanceEmpty" hidden>조건에 맞는 방법이 없습니다. 다른 버튼이나 '전체'를 눌러 주세요.</p>
-  <p class="glance-note">줄을 누르면 그 방법의 안내서로 바로 이동합니다. ‘+ 담기’를 누르면 <a href="pipeline.html">순서대로 따라하기</a>의 내 진행판에 담깁니다. 한 달 예상 돈은 공개 자료와 가정으로 계산한 값이며 수익을 보장하지 않습니다. <a href="calculator.html">얼마 벌까 계산</a>으로 내 숫자를 넣어 확인해 보세요.</p>
+  <p class="glance-note">줄을 누르면 그 방법의 안내서로 바로 이동합니다. ‘+ 담기’를 누르면 <a href="pipeline.html">순서대로 따라하기</a>의 내 진행판에 담깁니다. 한 달 예상 수익은 공개 자료와 가정으로 계산한 값이며 수익을 보장하지 않습니다. <a href="calculator.html">수익 계산기</a>로 내 숫자를 넣어 확인해 보세요.</p>
 </div>'''
 
 
@@ -852,13 +842,13 @@ def home_chooser_html():
   <div class="hm-top"><span class="hm-no">{p["no"]:02d}</span><span class="hm-badges">{badges}</span><span class="hm-ic">{icon_svg(p["group"])}</span></div>
   <h3 class="hm-name">{esc(ez["name"])}</h3>
   <p class="hm-desc">{esc(easy_one_line(ez["desc"]))}</p>
-  <ul class="hm-facts"><li><b>한 달 예상 돈</b><span>{esc(ez["earn"])}</span></li><li><b>첫 돈까지</b><span>{esc(p["meta"].get("first", "—"))}</span></li></ul>
-  <a class="btn primary hm-go" href="pipeline.html?start={p["id"]}">이걸로 1단계 시작하기 →</a>
+  <ul class="hm-facts"><li><b>한 달 예상 수익(가정)</b><span>{esc(ez["earn"])}</span></li><li><b>첫 수익까지</b><span>{esc(p["meta"].get("first", "—"))}</span></li></ul>
+  <a class="btn primary hm-go" href="pipeline.html?start={p["id"]}">시작 순서 보기 →</a>
   <a class="hm-more" href="playbooks.html#pb-{p["id"]}">안내서 자세히 보기 →</a>
 </article>'''
     return f'''<div class="home-chooser" id="homeChooser">
-  <div class="home-chips" role="group" aria-label="입맛대로 고르기 필터">{chips}</div>
-  <div class="home-chooser-meta"><span id="homeCount" aria-live="polite">전체 {len(PLAYBOOKS)}개 방법</span><span class="home-chooser-hint">칩을 누르면 골라 보기 쉬워요 · 아무거나 눌러도 1단계부터 차근차근!</span></div>
+  <div class="home-chips" role="group" aria-label="방법 필터">{chips}</div>
+  <div class="home-chooser-meta"><span id="homeCount" aria-live="polite">전체 {len(PLAYBOOKS)}개 방법</span><span class="home-chooser-hint">칩을 누르면 조건에 맞는 방법만 표시됩니다.</span></div>
   <div class="hm-grid" id="homeGrid">{cards}</div>
   <p class="glance-empty" id="homeEmpty" hidden>조건에 맞는 방법이 없어요. ‘전체’를 눌러 주세요.</p>
 </div>'''
@@ -878,7 +868,7 @@ def easy_start_cards():
     <li><b>준비물</b><span>{esc(s['prep'])}</span></li>
     <li><b>예상 첫 수익</b><span>{esc(s['monthly'])} · {esc(s['first_income'])}</span></li>
   </ul>
-  <a class="btn primary easy-go" href="pipeline.html?start={esc(s['pb'])}">이걸로 1단계 시작하기 →</a>
+  <a class="btn primary easy-go" href="pipeline.html?start={esc(s['pb'])}">시작 순서 보기 →</a>
 </article>"""
     return cards
 
@@ -946,30 +936,30 @@ def build_index():
 </a>"""
 
     faqs = [
-        ("직장인 부업 추천은 어떤 걸로 시작하면 좋나요?",
-         "퇴근 후 1~2시간으로 시작할 수 있는 제휴 마케팅, AI 글쓰기·숏폼 외주, 디지털 템플릿·스톡 이미지 판매를 먼저 추천해요. 홈의 ‘초보 추천’ 필터를 누르면 초보자 온라인 부업 36가지를 골라 볼 수 있어요."),
-        ("초보자 온라인 부업, N잡 수익화는 얼마나 걸리나요?",
-         "가입과 첫 글·첫 상품 준비는 하루면 되지만 첫 수익까지는 보통 몇 주에서 몇 달이 걸려요. ‘얼마 벌까 계산기’로 내가 목표한 금액에 필요한 방문자 수를 먼저 확인해 보세요."),
-        ("이 사이트의 숫자는 믿어도 되나요?",
-         "모든 숫자는 각 사이트의 공식 안내와 공개 자료로 확인해서 카드와 표에 출처와 확인일을 함께 적었어요. 다만 사이트가 조건을 자주 바꾸니 가입 전에 공식 안내를 한 번 더 확인하세요."),
-        ("0원으로 바로 시작할 수 있는 방법은 무엇인가요?",
-         "쿠팡 파트너스, 네이버 브랜드 커넥트, 애드픽, 텐핑, 마이리얼트립, 클룩, PartnerStack처럼 가입비가 없는 곳이 대부분이에요. 다만 쿠팡은 누적 판매 15만 원 같은 '수익 전 조건'이 있어요."),
+        ("처음 살펴볼 부업 방법은 무엇인가요?",
+         "퇴근 후 1~2시간으로 준비할 수 있는 제휴 마케팅, AI 글쓰기·숏폼 외주, 디지털 템플릿·스톡 이미지 판매 등을 먼저 정리했습니다. 홈의 ‘초보 추천’ 필터로 초보자용 방법 36가지를 골라 볼 수 있습니다."),
+        ("첫 수익까지 보통 얼마나 걸리나요?",
+         "가입과 첫 글·첫 상품 준비는 하루면 되지만 첫 수익까지는 보통 몇 주에서 몇 달이 걸립니다. ‘수익 계산기’로 목표 금액에 필요한 방문자 수를 먼저 확인해 보세요."),
+        ("이 사이트의 숫자는 어떻게 확인하나요?",
+         "각 플랫폼의 공식 안내와 공개 자료를 확인해 카드와 표에 출처 링크와 확인일을 함께 표기합니다. 다만 플랫폼이 조건을 자주 바꾸므로 가입 전에 공식 안내를 한 번 더 확인하세요."),
+        ("0원으로 시작할 수 있는 방법은 무엇인가요?",
+         "쿠팡 파트너스, 네이버 브랜드 커넥트, 애드픽, 텐핑, 마이리얼트립, 클룩, PartnerStack처럼 가입비가 없는 곳이 대부분입니다. 다만 쿠팡은 누적 판매 15만 원 같은 '수익 전 조건'이 있습니다."),
         ("블로그 없이 소셜미디어만 있어도 되나요?",
-         "되는 곳과 안 되는 곳이 달라요. 쿠팡 파트너스·애드픽·텐핑은 소셜미디어도 되지만, 아고다·클룩·부킹닷컴은 내 홈페이지(블로그)가 꼭 있어야 해요."),
-        ("얼마 벌까 계산은 어떻게 쓰나요?",
-         "한 달 방문자 수, 링크를 누르는 비율, 사는 사람 비율, 물건값, 받는 비율, 세금을 넣으면 한 달에 얼마 받는지와 목표 금액에 필요한 방문자 수를 알려줘요."),
+         "되는 곳과 안 되는 곳이 다릅니다. 쿠팡 파트너스·애드픽·텐핑은 소셜미디어도 되지만, 아고다·클룩·부킹닷컴은 내 홈페이지(블로그)가 꼭 있어야 합니다."),
+        ("수익 계산기는 어떻게 쓰나요?",
+         "한 달 방문자 수, 링크를 누르는 비율, 구매 비율, 상품 금액, 수수료율, 세금을 넣으면 한 달 예상 수익과 목표 금액에 필요한 방문자 수를 계산합니다. 결과는 가정에 기반한 참고값입니다."),
         ("해외 사이트에서 받은 돈의 세금은 어떻게 되나요?",
-         "미국 사이트는 '외국 수익 세금 서류'를 내면 세금이 30%에서 10%로 줄어요. 국내에서는 5월에 종합소득세로 신고하고, 국내 제휴 수익은 받을 때 3.3%가 먼저 떼져요. 자세한 내용은 도움말의 세금 안내에 정리했어요."),
+         "미국 사이트는 '외국 수익 세금 서류'를 내면 세금이 30%에서 10%로 줄어듭니다. 국내에서는 5월에 종합소득세로 신고하고, 국내 제휴 수익은 받을 때 3.3%가 먼저 원천징수됩니다. 자세한 내용은 도움말의 세금 안내에 정리했습니다."),
         ("AI로 할 수 있는 부업에는 뭐가 있나요?",
-         "AI 숏폼·상세페이지 외주, 노코드 AI 마이크로 SaaS, AI 챗봇·업무 자동화, AI 음악, AI 가상 모델, AI 내레이션·더빙, AI 프롬프트 판매 등 9가지가 있어요. '쉬운 방법 36개'에서 'AI/자동화' 탭을 눌러 보세요."),
+         "AI 숏폼·상세페이지 외주, 노코드 AI 마이크로 SaaS, AI 챗봇·업무 자동화, AI 음악, AI 가상 모델, AI 내레이션·더빙, AI 프롬프트 판매 등 9가지가 있습니다. '부업 방법 36개'에서 'AI/자동화' 탭을 눌러 보세요."),
         ("한눈에 보는 표는 어떻게 쓰나요?",
-         "36가지 방법을 한 줄씩 비교하는 표예요. '돈 안 들여요', '얼굴 안 나와요', 'AI가 자동으로 해요' 같은 버튼을 누르면 조건에 맞는 방법만 남아요."),
+         "36가지 방법을 한 줄씩 비교하는 표입니다. '돈 안 들여요', '얼굴 안 나와요', 'AI가 자동으로 해요' 같은 버튼을 누르면 조건에 맞는 방법만 표시됩니다."),
         ("가입만 하면 돈이 들어오나요?",
-         "아니요. 가입한 뒤 통장(또는 페이팔·페이오니어)과 세금 정보를 꼭 등록해야 돈이 들어와요. 각 방법의 4단계 '돈 받을 통장 연결하기'를 따라 하세요."),
+         "아니요. 가입한 뒤 정산 계좌(또는 페이팔·페이오니어)와 세금 정보를 등록해야 정산을 받을 수 있습니다. 각 방법의 4단계 '정산 계좌·세금 정보 확인'을 참고하세요."),
         ("처음에는 어떤 방법을 고르면 좋나요?",
-         "홈 첫 화면에 36개 방법이 모두 열려 있어요. 위쪽 필터 칩(초보 추천·0원 시작·글쓰기·그림·디자인·AI 자동·영상·전자책·자료)으로 입맛대로 좁혀 보고, 마음에 드는 것 하나만 눌러 4단계를 끝낸 뒤 다음 방법으로 넘어가세요."),
+         "홈 첫 화면에 36개 방법이 모두 표시됩니다. 위쪽 필터 칩(초보 추천·0원 시작·글쓰기·그림·디자인·AI 자동·영상·전자책·자료)으로 조건에 맞게 좁혀 보고, 안내서에서 준비 순서와 출처를 확인하세요."),
         ("이 사이트의 기록은 어디에 저장되나요?",
-         "내가 고른 방법과 체크한 내용은 내 기기(브라우저)에만 저장돼요. 서버로 보내지 않아요."),
+         "선택한 방법과 체크한 내용은 이 기기(브라우저)에만 저장됩니다. 서버로 보내지 않습니다."),
     ]
     faq_html = "".join(
         f'<details class="faq"><summary>{esc(q)}</summary><p>{esc(a)}</p></details>' for q, a in faqs
@@ -980,7 +970,7 @@ def build_index():
     )
     ld = f"""<script type="application/ld+json">
 {{"@context":"https://schema.org","@graph":[
-{{"@type":"WebSite","name":"{BRAND}","alternateName":"부업 연구소 — 직장인 부업 추천 · 초보자 온라인 부업","url":"{SITE_URL}/","inLanguage":"ko","description":"직장인 부업 추천, AI 부업 종류 36가지, 초보자 온라인 부업과 N잡 수익화 방법을 쉬운 말로 정리한 부업 사이트. 부업 사이트 모음과 수익 계산기도 무료로 제공합니다."}},
+{{"@type":"WebSite","name":"{BRAND}","alternateName":"부업 연구소 — 온라인 부업 정보 아카이브","url":"{SITE_URL}/","inLanguage":"ko","description":"온라인 부업 방법 36가지와 국내외 플랫폼의 수수료·정책 변경을 공개 자료로 확인해 정리하는 정보 제공 사이트. 모든 수치에 출처와 확인일을 표기합니다."}},
 {{"@type":"Organization","name":"{BRAND}","url":"{SITE_URL}/","logo":"{SITE_URL}/favicon.svg"}},
 {{"@type":"FAQPage","mainEntity":[{faq_json}]}}
 ]}}
@@ -992,31 +982,31 @@ def build_index():
     body = f"""<section class="hero">
   <div class="wrap hero-grid">
     <div class="hero-copy">
-      <p class="eyebrow">직장인 부업 추천 · 초보자 온라인 부업 · N잡 수익화</p>
-      <h1>직장인 부업 추천 · 초보자 온라인 부업,<br><span class="hl">AI가 대신 써 주는 36가지.</span></h1>
-      <p class="lead">마음에 드는 방법 <strong>딱 1개만</strong> 고르세요. 큰 초록색 버튼을 <strong>4번</strong> 누르면 끝나요. AI에게 시킬 말은 미리 적어 두었으니 <strong>복사해서 붙여넣기만</strong> 하세요.</p>
+      <p class="eyebrow">온라인 부업 정보 아카이브 · 최종 확인 {VERIFIED}</p>
+      <h1>온라인 부업 방법 36가지와<br><span class="hl">플랫폼 규정·수수료 정리</span></h1>
+      <p class="lead">국내외 플랫폼의 공식 약관·공지와 공개 자료를 확인해 <strong>수수료·정산 조건·정책 변경</strong>을 확인일과 출처와 함께 기록하는 정보 제공 사이트입니다. 특정 플랫폼의 공식 사이트가 아니며 <strong>수익을 보장하지 않습니다</strong>.</p>
       <div class="hero-cta">
-        <a class="btn primary" href="#start-here">지금 1개 고르러 가기 ↓</a>
-        <a class="btn ghost" href="#weekly-updates">이번 주 업데이트 4건</a>
-        <a class="btn ghost" href="pipeline.html">순서대로 따라하기</a>
-        <a class="btn ghost" href="playbooks.html">쉬운 방법 36개</a>
+        <a class="btn primary" href="#weekly-updates">이번 주 정책 변경 보기 ↓</a>
+        <a class="btn ghost" href="#start-here">부업 방법 36개</a>
+        <a class="btn ghost" href="calculator.html">수익 계산기</a>
+        <a class="btn ghost" href="about.html">사이트 소개·편집 원칙</a>
       </div>
       <ul class="hero-chips">
         <li><strong>36</strong> 가지 방법</li>
-        <li><strong>0원</strong> 으로 시작</li>
-        <li><strong>AI</strong> 가 대신 해 줌</li>
-        <li><strong>얼굴</strong> 안 나와도 됨</li>
+        <li><strong>{len(AFFILIATES)}</strong> 곳 제휴 채널</li>
+        <li><strong>출처</strong> 링크 표기</li>
+        <li><strong>확인일</strong> {VERIFIED}</li>
       </ul>
     </div>
-    <aside class="hero-panel" aria-label="처음 시작하면 이렇게 돼요">
-      <div class="hp-head"><span class="dot"></span> 처음 시작하면 이렇게 돼요</div>
+    <aside class="hero-panel" aria-label="이 사이트에서 하는 일">
+      <div class="hp-head"><span class="dot"></span> 이 사이트에서 하는 일</div>
       <ol class="hero-flow">
-        <li><b>1</b><span><strong>마음에 드는 1개 고르기</strong><small>아래 36개 중 하나만 누르세요</small></span></li>
-        <li><b>2</b><span><strong>사이트에 가입하기</strong><small>초록 버튼을 누르고 무료로 가입</small></span></li>
-        <li><b>3</b><span><strong>AI에게 시킬 말을 복사해서 붙여넣기</strong><small>글·그림·명령어를 AI가 만들어 줘요</small></span></li>
-        <li><b>4</b><span><strong>올리고 통장 연결하기</strong><small>4단계만 누르면 끝!</small></span></li>
+        <li><b>1</b><span><strong>이번 주 정책·수수료 변경 확인</strong><small>플랫폼 공식 공지를 확인해 정리한 4건</small></span></li>
+        <li><b>2</b><span><strong>부업 방법 36가지 비교</strong><small>방법별 자본·난이도·첫 수익 기간</small></span></li>
+        <li><b>3</b><span><strong>공식 출처로 원문 확인</strong><small>모든 수치에 출처 링크와 확인일 표기</small></span></li>
+        <li><b>4</b><span><strong>가정으로 계산해 보기</strong><small>수익 계산기 · 수익을 보장하지 않음</small></span></li>
       </ol>
-      <p class="hp-foot">모든 기록은 이 기기에만 저장돼요.</p>
+      <p class="hp-foot">모든 기록은 이 기기에만 저장됩니다.</p>
     </aside>
   </div>
 </section>
@@ -1026,19 +1016,19 @@ def build_index():
 <section class="section tight" id="weekly-updates">
   <div class="wrap">
     <div class="sec-head">
-      <div><p class="eyebrow">매주 월요일 새 소식 · {esc(UPDATES_META['issue'])}</p><h2>이번 주 부업 업데이트 4건</h2></div>
-      <p class="sec-desc">공식 공지·약관을 직접 확인한 <strong>수수료·정산·정책 변경</strong>만 골라 담았어요. 카드를 누르면 쉬운 설명·숫자표·4단계 따라하기·AI에게 시킬 말까지 한 번에 볼 수 있어요.</p>
+      <div><p class="eyebrow">매주 월요일 정기 업데이트 · {esc(UPDATES_META['issue'])}</p><h2>이번 주 플랫폼 정책·수수료 변경 4건</h2></div>
+      <p class="sec-desc">플랫폼 공식 공지와 약관에서 확인한 <strong>수수료·정산·정책 변경</strong>만 골라 정리했습니다. 카드를 누르면 변경 내용, 숫자표, 확인 절차, 공식 출처를 볼 수 있습니다.</p>
     </div>
     <div class="up-grid">{updates_home_cards()}</div>
-    <div class="up-more"><a class="btn primary" href="updates.html">이번 주 업데이트 전체 보기 →</a><span class="up-more-note">마지막 확인 {VERIFIED} · 수익을 보장하지 않습니다</span></div>
+    <div class="up-more"><a class="btn primary" href="updates.html">이번 주 변경 전체 보기 →</a><span class="up-more-note">마지막 확인 {VERIFIED} · 수익을 보장하지 않습니다</span></div>
   </div>
 </section>
 
 <section class="section tight" id="start-here">
   <div class="wrap">
     <div class="sec-head">
-      <div><p class="eyebrow">36개 전체 활짝 열어 두었어요</p><h2>마음에 드는 걸 입맛대로 골라 보세요</h2></div>
-      <p class="sec-desc">이제 3개만 보여주지 않아요. <strong>36개 전체</strong>를 처음부터 다 열어 두었어요. 위의 버튼으로 글쓰기·그림·영상처럼 좋아하는 것만 골라 보고, 어느 것이든 <strong>딱 1개만</strong> 큰 초록 버튼을 누르면 바로 1단계가 열려요. 하나를 끝낸 다음에 다음 것을 고르면 돼요.</p>
+      <div><p class="eyebrow">부업 방법 36가지 목록</p><h2>방법별 조건을 비교하고 안내서를 확인하세요</h2></div>
+      <p class="sec-desc"><strong>36가지 방법</strong>을 모두 표시했습니다. 위 필터로 글쓰기·디자인·영상·AI 자동화 등 종류를 좁혀 볼 수 있고, 카드의 ‘시작 순서 보기’를 누르면 방법별 준비 순서로 이동합니다. 한 달 예상 수익은 가정으로 계산한 값이며 수익을 보장하지 않습니다.</p>
     </div>
     {home_chooser_html()}
   </div>
@@ -1047,12 +1037,12 @@ def build_index():
 <section class="section tight alt" id="my-progress">
   <div class="wrap">
     <div class="sec-head">
-      <div><p class="eyebrow">한 번에 1개씩</p><h2>한 번에 1개씩 채우는 내 진행판</h2></div>
-      <p class="sec-desc">지금 하고 있는 <strong>부업 1개</strong>가 어디까지 됐는지 여기에 보여요. 초록 버튼 하나만 누르면 이어서 할 수 있어요.</p>
+      <div><p class="eyebrow">내 체크 기록</p><h2>선택한 방법과 진행 상황</h2></div>
+      <p class="sec-desc">선택한 방법의 진행 상황을 이 기기에만 저장해 보여줍니다. 서버로 전송하지 않습니다.</p>
     </div>
     <div class="home-prog" id="homeProgress">
-      <p class="hp-empty">아직 고른 부업이 없어요. 위에서 마음에 드는 것 <strong>1개만</strong> 골라 눌러 주세요. 👆</p>
-      <a class="btn primary" href="#start-here">1개 고르러 가기 ↑</a>
+      <p class="hp-empty">아직 선택한 방법이 없습니다. 위 목록에서 방법을 고르면 진행 상황이 여기에 표시됩니다.</p>
+      <a class="btn primary" href="#start-here">방법 목록 보기 ↑</a>
     </div>
   </div>
 </section>
@@ -1074,19 +1064,19 @@ def build_index():
   <div class="wrap">
     <div class="pipe-promo">
       <div class="pipe-promo-copy">
-        <p class="eyebrow">순서대로 따라하기</p>
-        <h2>한 번에 1개씩, 4번만 누르면 끝나요</h2>
-        <p>방법을 아무리 많이 알아도 하나도 안 해 보면 소용없어요. <strong>순서대로 따라하기</strong>에서 마음에 드는 방법 <strong>1개만</strong> 고르면, ① 사이트 가입하기 → ② AI로 세팅하기 → ③ 완성한 것 올리기 → ④ 돈 받을 통장 연결하기 순서로 큰 버튼이 하나씩 열려요. 지금 몇 단계인지도 이 기기에 저장돼요.</p>
+        <p class="eyebrow">시작 순서 안내</p>
+        <h2>방법별 준비 순서 4단계</h2>
+        <p>방법을 고르면 ① 공식 가입 페이지 확인 → ② AI로 초안 만들기 → ③ 결과물 점검 후 올리기 → ④ 정산 계좌·세금 정보 확인 순서로 안내합니다. 진행 단계는 이 기기에만 저장됩니다.</p>
         <div class="pipe-promo-cta">
-          <a class="btn primary" href="pipeline.html">순서대로 따라하기 열기 →</a>
-          <a class="btn ghost" href="playbooks.html">쉬운 방법 36개 보기</a>
+          <a class="btn primary" href="pipeline.html">시작 순서 안내 보기 →</a>
+          <a class="btn ghost" href="playbooks.html">부업 방법 36개 보기</a>
         </div>
       </div>
       <ol class="pipe-promo-stages">
-        <li><span>1단계</span><strong>사이트 가입하기</strong><small>초록 버튼을 누르고 무료로 가입</small></li>
-        <li><span>2단계</span><strong>AI로 세팅하기</strong><small>AI에게 시킬 말을 복사해서 붙여넣기</small></li>
-        <li><span>3단계</span><strong>완성한 것 올리기</strong><small>AI가 만든 글·그림을 그대로 올리기</small></li>
-        <li><span>4단계</span><strong>돈 받을 통장 연결하기</strong><small>통장을 적으면 진짜로 돈이 들어와요</small></li>
+        <li><span>1단계</span><strong>공식 가입 페이지 확인</strong><small>플랫폼 공식 페이지에서 가입 조건 확인</small></li>
+        <li><span>2단계</span><strong>AI로 초안 만들기</strong><small>AI에게 시킬 말을 복사해 붙여넣기</small></li>
+        <li><span>3단계</span><strong>결과물 점검 후 올리기</strong><small>사실과 다른 내용이 없는지 확인 후 게시</small></li>
+        <li><span>4단계</span><strong>정산 계좌·세금 정보 확인</strong><small>정산 조건과 세금 안내 확인</small></li>
       </ol>
     </div>
   </div>
@@ -1095,33 +1085,33 @@ def build_index():
 <section class="section">
   <div class="wrap">
     <div class="sec-head">
-      <div><p class="eyebrow">어떤 걸 골라야 할지 모르겠다면</p><h2>내가 좋아하는 걸로 고르세요</h2></div>
-      <p class="sec-desc">잘하는 게 없어도 괜찮아요. 평소에 <strong>보는 것·하는 것</strong> 중에서 고르면 오래 할 수 있어요.</p>
+      <div><p class="eyebrow">관심 분야별로 찾아보기</p><h2>관심 있는 분야에서 방법 찾기</h2></div>
+      <p class="sec-desc">평소에 자주 하는 활동을 기준으로 방법을 분류했습니다.</p>
     </div>
     <div class="path-grid">
       <a class="path-card cat-domestic" href="playbooks.html#pb-naver-blog">
         <span class="path-tag">글쓰기</span>
-        <h3>글 쓰는 걸 좋아해요</h3>
-        <p>AI가 쓴 글을 네이버 블로그에 올려요. 스마트폰만 있으면 돼요.</p>
-        <span class="text-link">이 방법 보기 →</span>
+        <h3>글쓰기 분야</h3>
+        <p>네이버 블로그에 글을 올려 광고·쇼핑 커넥트 수익을 받는 방법입니다. 스마트폰으로도 시작할 수 있습니다.</p>
+        <span class="text-link">안내서 보기 →</span>
       </a>
       <a class="path-card cat-travel" href="playbooks.html#pb-youtube-shorts-longform">
         <span class="path-tag">영상</span>
-        <h3>영상 보는 걸 좋아해요</h3>
-        <p>짧은 영상으로 광고비와 쇼핑 수수료를 받아요. 얼굴은 안 나와도 돼요.</p>
-        <span class="text-link">이 방법 보기 →</span>
+        <h3>영상 분야</h3>
+        <p>짧은 영상으로 광고 수익과 쇼핑 수수료를 받는 방법입니다. 얼굴을 드러내지 않아도 됩니다.</p>
+        <span class="text-link">안내서 보기 →</span>
       </a>
       <a class="path-card cat-digital" href="playbooks.html#pb-minc-designhub">
-        <span class="path-tag">그림·만들기</span>
-        <h3>그림이나 만들기를 좋아해요</h3>
-        <p>AI로 그림을 만들어 미리캔버스에 올리면 내려받을 때마다 돈이 들어와요.</p>
-        <span class="text-link">이 방법 보기 →</span>
+        <span class="path-tag">그림·디자인</span>
+        <h3>디자인·그림 분야</h3>
+        <p>그림·템플릿을 미리캔버스 디자인허브에 올려 이용될 때마다 로열티를 받는 방법입니다.</p>
+        <span class="text-link">안내서 보기 →</span>
       </a>
       <a class="path-card cat-global" href="playbooks.html#pb-research-panel">
-        <span class="path-tag">빠른 용돈</span>
-        <h3>빨리 용돈 벌고 싶어요</h3>
-        <p>설문·좌담회·체험단은 오늘 가입해서 며칠 안에 돈을 받을 수 있어요.</p>
-        <span class="text-link">이 방법 보기 →</span>
+        <span class="path-tag">설문·참여</span>
+        <h3>설문·참여형</h3>
+        <p>설문·좌담회·체험단에 참여하고 사례금을 받는 방법입니다. 가입 후 며칠 안에 정산되는 경우가 있습니다.</p>
+        <span class="text-link">안내서 보기 →</span>
       </a>
     </div>
   </div>
@@ -1130,24 +1120,24 @@ def build_index():
 <section class="section" id="exec-flow">
   <div class="wrap">
     <div class="sec-head">
-      <div><p class="eyebrow">가입에서 돈 받기까지</p><h2>쉬운 안내서를 열면 그대로 따라 하는 3단계</h2></div>
-      <p class="sec-desc">36개 방법 모두에 <strong>1단계 가입 → 2단계 올리기 → 3단계 돈 받기</strong> 순서와 체크할 것이 들어 있어요. 체크한 내용은 이 기기에 저장되어 다음에 이어서 할 수 있어요.</p>
+      <div><p class="eyebrow">안내서 구성</p><h2>방법별 안내서에 담긴 3단계</h2></div>
+      <p class="sec-desc">36개 방법 모두에 <strong>1단계 가입 준비 → 2단계 결과물 올리기 → 3단계 정산 계좌 확인</strong> 순서와 확인 항목이 들어 있습니다. 체크한 내용은 이 기기에만 저장됩니다.</p>
     </div>
     <div class="method-grid">
       <a class="method-card" href="playbooks.html">
-        <span class="num">1단계</span><h3>어디서 가입하는지 알려줘요</h3>
-        <p>무료인지, 무엇이 필요한지, 승인까지 며칠 걸리는지 먼저 확인해요.</p>
-        <span class="text-link">쉬운 방법 36개 보기 →</span>
+        <span class="num">1단계</span><h3>가입 조건과 절차</h3>
+        <p>무료인지, 무엇이 필요한지, 승인까지 며칠 걸리는지 먼저 확인합니다.</p>
+        <span class="text-link">부업 방법 36개 보기 →</span>
       </a>
       <a class="method-card" href="guides.html#g-ai-setup">
-        <span class="num">2단계</span><h3>AI가 글·그림을 만들어 줘요</h3>
-        <p>AI에게 시킬 말을 복사해서 붙여넣으면 초등학생도 따라 할 수 있어요.</p>
-        <span class="text-link">AI 세팅 가이드 보기 →</span>
+        <span class="num">2단계</span><h3>AI 활용 방법 안내</h3>
+        <p>AI에게 시킬 말을 복사해 붙여넣으면 초안을 만들 수 있습니다.</p>
+        <span class="text-link">AI 활용 가이드 보기 →</span>
       </a>
       <a class="method-card" href="guides.html#g-account-setup">
-        <span class="num">3단계</span><h3>돈 받을 통장을 연결해요</h3>
-        <p>페이오니어·와이즈·페이팔, 외국 수익 세금 서류, 국내 3.3% 정산까지 한 편에 정리했어요.</p>
-        <span class="text-link">통장 연결 도움말 →</span>
+        <span class="num">3단계</span><h3>정산 계좌·세금 안내</h3>
+        <p>페이오니어·와이즈·페이팔, 외국 수익 세금 서류, 국내 3.3% 정산까지 한 편에 정리했습니다.</p>
+        <span class="text-link">정산 계좌 도움말 →</span>
       </a>
     </div>
   </div>
@@ -1177,8 +1167,8 @@ def build_index():
 <section class="section alt">
   <div class="wrap">
     <div class="sec-head">
-      <div><p class="eyebrow">이번 주 추천</p><h2>이번 주 추천 사이트 4곳</h2></div>
-      <p class="sec-desc">받는 비율만 보지 않고, 링크 기억 기간·최소 지급액·가입 조건·받는 돈 종류를 함께 봤어요.</p>
+      <div><p class="eyebrow">최근 확인한 제휴 채널</p><h2>제휴 채널 4곳 요약</h2></div>
+      <p class="sec-desc">수수료율만 보지 않고 링크 유지 기간·최소 지급액·가입 조건·정산 통화를 함께 정리했습니다.</p>
     </div>
     <div class="pick-grid">{picks}</div>
   </div>
@@ -1187,7 +1177,7 @@ def build_index():
 <section class="section">
   <div class="wrap">
     <div class="sec-head">
-      <div><p class="eyebrow">쉬운 방법 미리보기</p><h2>쉬운 방법 {len(PLAYBOOKS)}개 미리보기</h2></div>
+      <div><p class="eyebrow">부업 방법 미리보기</p><h2>부업 방법 {len(PLAYBOOKS)}개 미리보기</h2></div>
       <a class="text-link" href="playbooks.html">전체 방법 보기 →</a>
     </div>
     <div class="pb-mini-grid">{pb_cards}</div>
@@ -1197,8 +1187,8 @@ def build_index():
 <section class="section alt">
   <div class="wrap">
     <div class="sec-head">
-      <div><p class="eyebrow">돈 버는 사이트 미리보기</p><h2>어디서 돈이 들어오는지 미리보기</h2></div>
-      <a class="text-link" href="affiliates.html">사이트 {len(AFFILIATES)}곳 전체 보기 →</a>
+      <div><p class="eyebrow">제휴 채널 미리보기</p><h2>제휴 채널별 수수료·정산 조건 미리보기</h2></div>
+      <a class="text-link" href="affiliates.html">채널 {len(AFFILIATES)}곳 전체 보기 →</a>
     </div>
     <div class="table-wrap">
       <table class="data-table">
@@ -1212,10 +1202,10 @@ def build_index():
 <section class="section">
   <div class="wrap calc-teaser">
     <div>
-      <p class="eyebrow">얼마 벌까 계산</p>
-      <h2>같은 방문 10,000명이라도 버는 돈은 16배 차이</h2>
-      <p class="lead">한 달에 10,000명이 내 블로그에 온다고 해요. 쿠팡 파트너스(물건 3만 원·3%)는 <strong>13,500원</strong>, 여행 예약(30만 원·5%)은 <strong>225,000원</strong>이에요. 내 숫자로 계산해 보세요.</p>
-      <a class="btn primary" href="calculator.html">얼마 벌까 계산하기</a>
+      <p class="eyebrow">수익 계산기</p>
+      <h2>방문자 10,000명 기준 수수료율별 예상 수익 예시</h2>
+      <p class="lead">한 달 방문자 10,000명, 링크 누름 5%, 구매 3%를 가정한 예시입니다. 쿠팡 파트너스(상품 3만 원·3%)는 <strong>13,500원</strong>, 여행 예약(30만 원·5%)은 <strong>225,000원</strong>으로 계산됩니다. 실제 수익은 조건에 따라 달라집니다.</p>
+      <a class="btn primary" href="calculator.html">계산기 열기</a>
     </div>
     <div class="teaser-card">
       <div class="tc-row"><span>한 달 방문자</span><b>10,000명</b></div>
@@ -1248,6 +1238,22 @@ def build_index():
   </div>
 </section>
 
+<section class="section" id="about-site">
+  <div class="wrap narrow">
+    <div class="sec-head"><div><p class="eyebrow">사이트 안내</p><h2>운영 정보와 편집 원칙</h2></div></div>
+    <div class="prose">
+      <p><strong>{BRAND}</strong>는 온라인 부업 방법과 제휴 채널의 수수료·정산 조건·정책 변경을 공개 자료로 확인해 정리하는 <strong>정보 제공 아카이브</strong>입니다. 특정 플랫폼이나 업체의 공식 사이트가 아니며, 투자·법률·세무 자문을 제공하지 않습니다.</p>
+      <ul>
+        <li><strong>출처 표기</strong>: 모든 수치에 공식 안내 링크와 확인일({VERIFIED})을 표기합니다.</li>
+        <li><strong>수익 미보장</strong>: 계산 예시와 ‘한 달 예상 수익’은 가정에 기반한 값이며 수익을 보장하지 않습니다.</li>
+        <li><strong>광고·제휴 고지</strong>: 이 사이트에는 Google AdSense 광고와 제휴 링크가 포함될 수 있으며, 이를 통해 일정 수수료를 받을 수 있습니다.</li>
+        <li><strong>문의·정정</strong>: 오류 제보와 정정 요청은 <a href="contact.html">문의 페이지</a>의 공개 이슈 트래커로 받습니다.</li>
+      </ul>
+      <p>자세한 내용은 <a href="about.html">소개·편집 원칙</a>과 <a href="disclaimer.html">면책·제휴 고지</a>에서 확인할 수 있습니다.</p>
+    </div>
+  </div>
+</section>
+
 <section class="section alt">
   <div class="wrap narrow">
     <div class="sec-head"><div><p class="eyebrow">자주 묻는 질문</p><h2>자주 묻는 질문</h2></div></div>
@@ -1259,8 +1265,8 @@ def build_index():
 """
     return head(
         "index",
-        f"직장인 부업 추천 · AI 부업 종류 36가지 · 초보자 온라인 부업 | {BRAND}",
-        f"직장인 부업 추천부터 초보자 온라인 부업, AI 부업 종류 36가지와 부업 사이트 모음까지 한곳에. 마음에 드는 방법 1개를 골라 사이트 가입 → AI로 세팅 → 올리기 → 통장 연결 4단계로 N잡 수익화를 차근차근 시작하세요.",
+        f"{BRAND} | 온라인 부업 정보·규정 정리",
+        f"온라인 부업 방법 36가지와 국내외 플랫폼의 수수료·정산·정책 변경을 공개 자료로 확인해 정리하는 정보 제공 사이트입니다. 모든 수치에 출처와 확인일을 표기하며 수익을 보장하지 않습니다.",
         "",
         ld,
     ) + body + footer()
@@ -1318,9 +1324,9 @@ def render_journey(p):
     j = JOURNEY[p["id"]]
     ez = EASY_PB[p["id"]]
     signup_url = WIZ_SIGNUP_URL[p["id"]]
-    steps_meta = [("s1", "1단계", "가입하고 준비하기", j["step1"]),
-                  ("s2", "2단계", "첫 결과물 올리기", j["step2"]),
-                  ("s3", "3단계", "돈 받을 통장 연결하기", j["step3"])]
+    steps_meta = [("s1", "1단계", "가입 조건 확인하고 준비하기", j["step1"]),
+                  ("s2", "2단계", "첫 결과물 점검 후 올리기", j["step2"]),
+                  ("s3", "3단계", "정산 계좌·세금 정보 확인", j["step3"])]
     cards = ""
     for key, badge_, label, st in steps_meta:
         lis = "".join(
@@ -1342,9 +1348,9 @@ def render_journey(p):
     acc_html = ""
     if accs:
         acc_html = (
-            '<div class="pj-accounts"><h4>돈 받을 통장·계좌 연결</h4>'
+            '<div class="pj-accounts"><h4>정산 계좌·세금 정보</h4>'
             f'<ul class="pj-acc-list">{accs}</ul>'
-            '<p class="pj-acc-note">통장 예금주와 영문 이름은 사이트 계정과 같아야 하고, 세금 정보(외국 수익 세금 서류 등)와 받을 계좌를 모두 적어야 실제로 돈이 들어온다. 자세한 순서는 <a href="guides.html#g-account-setup">통장 연결 도움말</a>.</p></div>'
+            '<p class="pj-acc-note">계좌 예금주와 영문 이름은 사이트 계정과 같아야 하며, 세금 정보(외국 수익 세금 서류 등)와 받을 계좌를 모두 등록해야 정산을 받을 수 있습니다. 자세한 순서는 <a href="guides.html#g-account-setup">정산 계좌 도움말</a>.</p></div>'
         )
     links = j["links"]
     main = (f'<a class="btn primary pj-cta-main" href="{esc(links[0][1])}" target="_blank" rel="noopener noreferrer">{esc(links[0][0])}</a>')
@@ -1353,16 +1359,16 @@ def render_journey(p):
         for lbl, u in links[1:]
     )
     common = (
-        '<div class="pj-common" aria-label="공통 통장 연결"><span class="pj-common-t">공통 통장 연결</span>'
-        '<a href="https://www.payoneer.com/ko/" target="_blank" rel="noopener noreferrer">페이오니어 미국 계좌 ↗</a>'
-        '<a href="https://wise.com/kr/" target="_blank" rel="noopener noreferrer">와이즈 가입 ↗</a>'
-        '<a href="https://www.paypal.com/kr/home" target="_blank" rel="noopener noreferrer">페이팔 계좌 확인 ↗</a>'
+        '<div class="pj-common" aria-label="공통 정산 계좌 안내"><span class="pj-common-t">공통 정산 계좌 안내</span>'
+        '<a href="https://www.payoneer.com/ko/" target="_blank" rel="noopener noreferrer">페이오니어 미국 계좌 안내 ↗</a>'
+        '<a href="https://wise.com/kr/" target="_blank" rel="noopener noreferrer">와이즈 계좌 안내 ↗</a>'
+        '<a href="https://www.paypal.com/kr/home" target="_blank" rel="noopener noreferrer">페이팔 계좌 안내 ↗</a>'
         '<a href="https://www.irs.gov/forms-pubs/about-form-w-8-ben" target="_blank" rel="noopener noreferrer">외국 수익 세금 서류 안내 ↗</a>'
-        '<a href="guides.html#g-account-setup">통장 연결 도움말 →</a></div>'
+        '<a href="guides.html#g-account-setup">정산 계좌 도움말 →</a></div>'
     )
-    return f"""<section class="pb-sec pb-journey" aria-label="가입 → 올리기 → 돈 받기 3단계">
+    return f"""<section class="pb-sec pb-journey" aria-label="가입 → 올리기 → 정산 3단계">
         <div class="pj-head">
-          <h3>가입 → 올리기 → 돈 받기 3단계</h3>
+          <h3>가입 → 올리기 → 정산 확인 3단계</h3>
           <div class="pj-progress" data-pj-progress="{p['id']}">
             <span class="pj-bar" aria-hidden="true"><i></i></span>
             <b class="pj-pct">0%</b><small class="pj-count">0 / 0 완료</small>
@@ -1371,16 +1377,16 @@ def render_journey(p):
         </div>
         <p class="pj-intro">각 항목을 체크하면 진행률이 이 기기에 저장됩니다. 아래 초록 버튼으로 공식 가입 페이지를 새 창에서 엽니다.</p>
         <div class="pj-signup" data-pj-signup="{p['id']}">
-          <p class="pj-signup-title">1단계 가입은 여기서 바로 시작하세요</p>
-          <a class="btn primary pj-signup-btn" href="{esc(signup_url)}" target="_blank" rel="noopener noreferrer" data-pj-signup-link="{p['id']}">공식 가입·시작 페이지 열기 ↗</a>
+          <p class="pj-signup-title">공식 가입 페이지 안내</p>
+          <a class="btn primary pj-signup-btn" href="{esc(signup_url)}" target="_blank" rel="noopener noreferrer" data-pj-signup-link="{p['id']}">공식 가입 페이지 열기 ↗</a>
           <p class="pj-signup-site">가입할 곳: <b>{esc(ez['signup_site'])}</b> · 새 창으로 열려요</p>
-          <p class="pj-signup-help">새 창에서 가입 끝내셨나요? 이 화면으로 돌아와서 아래 <b>[가입 끝! 다음 단계 열기]</b> 버튼을 누르세요.</p>
-          <button type="button" class="btn wz-check pj-signup-next" data-pj-next="{p['id']}">✓ 가입 끝! 다음 단계 열기</button>
+          <p class="pj-signup-help">새 창에서 가입을 마쳤다면 이 화면으로 돌아와 아래 <b>[가입 확인 · 다음 단계]</b> 버튼을 누르세요.</p>
+          <button type="button" class="btn wz-check pj-signup-next" data-pj-next="{p['id']}">가입 확인 · 다음 단계</button>
         </div>
         <ol class="pj-steps">{cards}</ol>
         {acc_html}
         {common}
-        <div class="pj-cta" aria-label="공식 사이트 바로가기">{main}{subs}</div>
+        <div class="pj-cta" aria-label="공식 사이트 링크">{main}{subs}</div>
       </section>"""
 
 
@@ -1388,14 +1394,14 @@ def render_ai_box(p):
     ez = EASY_PB[p["id"]]
     return f'''<div class="pb-ai" data-ai-box="{p['id']}">
   <div class="pb-ai-head">
-    <span class="pb-ai-badge">AI로 10분 세팅하기</span>
+    <span class="pb-ai-badge">AI 활용 예시</span>
     <strong>{esc(ez['name'])}</strong>
   </div>
   <p class="pb-ai-lead">아래 ‘AI에게 시킬 말’을 복사해서 ChatGPT·Claude·피클AI에 그대로 붙여넣으세요. AI가 쓸 글·그림·순서를 다 만들어 줘요.</p>
   <pre class="pb-ai-prompt" id="aiPrompt-{p['id']}"><code>{esc(ez['prompt'])}</code></pre>
   <div class="pb-ai-actions">
-    <button class="btn small primary pb-ai-copy" type="button" data-ai-copy="{p['id']}">📋 AI에게 시킬 말 복사하기</button>
-    <a class="btn small njob-btn" href="pipeline.html?start={p['id']}">이걸로 내 1단계 시작하기 →</a>
+    <button class="btn small primary pb-ai-copy" type="button" data-ai-copy="{p['id']}">AI에게 시킬 말 복사</button>
+    <a class="btn small njob-btn" href="pipeline.html?start={p['id']}">이 방법 시작 순서 보기 →</a>
     <a class="btn small ghost" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ChatGPT 열기 ↗</a>
     <a class="btn small ghost" href="https://claude.ai/new" target="_blank" rel="noopener noreferrer">Claude 열기 ↗</a>
   </div>
@@ -1443,14 +1449,14 @@ def render_playbook(p):
     <p class="pb-orig">{esc(p['title'])}</p>
     <p class="pb-tagline">{esc(p['tagline'])}</p>
     <div class="pb-kpis">
-      <span class="kpi-chip"><i>한 달 예상 돈</i><b>{esc(ez['earn'])}</b></span>
+      <span class="kpi-chip"><i>한 달 예상 수익(가정)</i><b>{esc(ez['earn'])}</b></span>
       <span class="kpi-chip"><i>처음 드는 돈</i><b>{esc(p['meta']['capital'])}</b></span>
       <span class="kpi-chip"><i>어려운 정도</i><b>{esc(ez['diff'])}</b></span>
-      <span class="kpi-chip"><i>첫 돈까지</i><b>{esc(p['meta']['first'])}</b></span>
+      <span class="kpi-chip"><i>첫 수익까지</i><b>{esc(p['meta']['first'])}</b></span>
     </div>
     <dl class="pb-meta">
       <div><dt>처음 드는 돈</dt><dd>{esc(p['meta']['capital'])}</dd></div>
-      <div><dt>첫 돈까지</dt><dd>{esc(p['meta']['first'])}</dd></div>
+      <div><dt>첫 수익까지</dt><dd>{esc(p['meta']['first'])}</dd></div>
       <div><dt>어려운 정도</dt><dd>{esc(ez['diff'])}</dd></div>
       <div><dt>조심할 점</dt><dd>{esc(p['meta']['risk'])}</dd></div>
     </dl>
@@ -1511,22 +1517,22 @@ def build_playbooks():
             _pb_parts.append(ad_slot("in-article", f"플레이북 {_i}편 간격 · 인아티클", inline=True))
     arts = "".join(_pb_parts)
     ld = f"""<script type="application/ld+json">
-{{"@context":"https://schema.org","@type":"CollectionPage","name":"AI 부업 종류 36가지 — 초보자 온라인 부업 안내서","description":"AI 부업 종류 36가지와 직장인 부업 추천, 초보자 온라인 부업 방법을 쉬운 말로 정리한 안내서. N잡 수익화 방법마다 손익분기표와 AI 세팅 프롬프트를 제공합니다.","inLanguage":"ko","url":"{SITE_URL}/playbooks.html","hasPart":[{{"@type":"ItemList","numberOfItems":{len(PLAYBOOKS)},"itemListElement":[{",".join('{"@type":"ListItem","position":%d,"name":%s,"url":"%s/playbooks.html#pb-%s"}' % (p['no'], json_str(p['title']), SITE_URL, p['id']) for p in PLAYBOOKS)}]}}]}}
+{{"@context":"https://schema.org","@type":"CollectionPage","name":"부업 방법 36가지 — 온라인 부업 안내서","description":"온라인 부업 방법 36가지를 공개 자료와 공식 안내로 정리한 안내서. 방법별 준비물, 예상 기간, 손익분기 계산과 출처를 표기합니다.","inLanguage":"ko","url":"{SITE_URL}/playbooks.html","hasPart":[{{"@type":"ItemList","numberOfItems":{len(PLAYBOOKS)},"itemListElement":[{",".join('{"@type":"ListItem","position":%d,"name":%s,"url":"%s/playbooks.html#pb-%s"}' % (p['no'], json_str(p['title']), SITE_URL, p['id']) for p in PLAYBOOKS)}]}}]}}
 </script>"""
     body = page_hero(
-        "AI 부업 종류 36가지 · 직장인 부업 추천",
-        f"AI 부업 종류 {len(PLAYBOOKS)}가지 — 초보자도 따라 하는 부업 안내서",
-        "방법마다 맨 위에 <strong>‘AI로 10분 세팅하기’</strong> 상자가 있어요. 초록색 버튼을 누르면 AI에게 시킬 말이 복사되고, ChatGPT·Claude·피클AI에 붙여넣으면 글·그림·순서를 AI가 만들어 줘요. 그다음 <strong>‘이걸로 내 1단계 시작하기’</strong>를 누르면 4단계 순서대로 따라 하면 돼요. 급한 것 없으니 <strong>1개씩</strong> 차근차근 하세요.",
+        "부업 방법 36가지 · 온라인 부업 안내서",
+        f"온라인 부업 방법 {len(PLAYBOOKS)}가지 안내서",
+        "방법마다 맨 위 <strong>‘AI 활용 예시’</strong> 상자에서 AI에게 시킬 말을 복사할 수 있습니다. 각 방법은 ① 가입 준비 → ② 결과물 작성·점검 → ③ 정산 계좌 확인 순서로 정리했고, 모든 수치에는 공식 출처와 확인일을 표기했습니다. 특정 플랫폼의 공식 안내가 아니므로 가입 전 원문을 함께 확인하세요.",
         f'<div class="easy-usage">'
-        f'<div class="eu-item"><b>1</b><span><strong>‘AI에게 시킬 말 복사하기’ 누르기</strong><small>카드 맨 위 초록색 상자에 있어요</small></span></div>'
-        f'<div class="eu-item"><b>2</b><span><strong>ChatGPT·Claude·피클AI에 붙여넣기</strong><small>AI가 글·그림·순서를 만들어 줘요</small></span></div>'
-        f'<div class="eu-item"><b>3</b><span><strong>‘이걸로 내 1단계 시작하기’ 누르기</strong><small>4단계 순서대로 따라 하면 끝!</small></span></div>'
+        f'<div class="eu-item"><b>1</b><span><strong>‘AI에게 시킬 말 복사’ 누르기</strong><small>카드 맨 위 상자에 있습니다</small></span></div>'
+        f'<div class="eu-item"><b>2</b><span><strong>ChatGPT·Claude 등 AI에 붙여넣기</strong><small>초안을 만들 때 참고용으로 사용</small></span></div>'
+        f'<div class="eu-item"><b>3</b><span><strong>‘이 방법 시작 순서 보기’ 누르기</strong><small>4단계 준비 순서 확인</small></span></div>'
         f'</div>'
-        f'<div class="toc" aria-label="쉬운 방법 목차">{toc}</div>',
-    ) + ad_slot("top-leaderboard", "쉬운 방법 · 맨 위 배너") + f"""<section class="section tight" id="glance"><div class="wrap">
+        f'<div class="toc" aria-label="부업 방법 목차">{toc}</div>',
+    ) + ad_slot("top-leaderboard", "부업 방법 · 맨 위 배너") + f"""<section class="section tight" id="glance"><div class="wrap">
   <div class="sec-head">
     <div><p class="eyebrow">한눈에 보기</p><h2>한눈에 보는 {len(PLAYBOOKS)}가지 방법 비교표</h2></div>
-    <p class="sec-desc">방법 이름·종류·처음 드는 돈·어려운 정도·첫 돈까지·한 달 예상 돈·가장 힘든 점을 한 줄씩 비교합니다. 위 버튼을 누르면 조건에 맞는 방법만 남고, 줄을 누르면 그 방법의 안내서로 바로 이동합니다.</p>
+    <p class="sec-desc">방법 이름·종류·처음 드는 돈·어려운 정도·첫 수익까지·한 달 예상 수익(가정)·가장 어려운 점을 한 줄씩 비교합니다. 위 버튼을 누르면 조건에 맞는 방법만 표시되고, 줄을 누르면 그 방법의 안내서로 이동합니다.</p>
   </div>
   {build_glance_board('playbooks')}
 </div></section>""" + f"""<section class="section tight"><div class="wrap">
@@ -1535,7 +1541,7 @@ def build_playbooks():
     <div class="pb-tools">
       <div class="pb-search">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
-        <input id="pbSearch" type="search" placeholder="찾고 싶은 말: 미리캔버스, 35%, 쇼츠, 메리츠, AI, 자동화" aria-label="쉬운 방법 키워드 검색" autocomplete="off">
+        <input id="pbSearch" type="search" placeholder="찾고 싶은 말: 미리캔버스, 35%, 쇼츠, 메리츠, AI, 자동화" aria-label="부업 방법 키워드 검색" autocomplete="off">
       </div>
       <span class="muted" id="pbCount">총 {len(PLAYBOOKS)}편</span>
       <button class="btn small ghost" id="toggleAllPb" type="button">모두 접기 / 펼치기</button>
@@ -1552,8 +1558,8 @@ def build_playbooks():
 </div></section>""" + next_steps("playbooks") + ad_slot("bottom-multiplex", "플레이북 · 본문 끝 푸터 위")
     return head(
         "playbooks",
-        f"AI 부업 종류 {len(PLAYBOOKS)}가지 — 직장인·초보자 온라인 부업 안내서 | {BRAND}",
-        f"AI 부업 종류 {len(PLAYBOOKS)}가지와 직장인 부업 추천, 초보자 온라인 부업 방법을 쉬운 말과 AI에게 시킬 말로 정리했습니다. 미리캔버스 35% 로열티·리플알바·유튜브·인스타·스레드·네이버 블로그·크몽·아마존 책 출판·이모티콘·AI 자동화까지 N잡 수익화 방법 {len(PLAYBOOKS)}가지와 손익분기표를 담았습니다.",
+        f"부업 방법 {len(PLAYBOOKS)}가지 — 온라인 부업 안내서 | {BRAND}",
+        f"온라인 부업 방법 {len(PLAYBOOKS)}가지를 공개 자료와 공식 안내로 정리한 안내서입니다. 방법마다 준비물, 첫 수익까지 걸리는 기간, 손익분기 계산, AI 활용 예시와 출처를 담았습니다.",
         "playbooks.html",
         ld,
     ) + body + footer()
@@ -1685,18 +1691,18 @@ def wiz_payload():
 def build_pipeline():
     payload = wiz_payload()
     ld = f"""<script type="application/ld+json">
-{{"@context":"https://schema.org","@type":"WebPage","name":"초보자 온라인 부업 순서대로 따라하기","url":"{SITE_URL}/pipeline.html","inLanguage":"ko","description":"초보자 온라인 부업을 한 번에 1개씩, 큰 버튼 4번으로 시작하는 무료 도구. 사이트 가입하기 → AI로 세팅하기 → 완성한 것 올리기 → 돈 받을 통장 연결하기 4단계로 직장인 부업과 N잡 수익화를 시작하세요."}}
+{{"@context":"https://schema.org","@type":"WebPage","name":"온라인 부업 시작 순서 4단계 안내","url":"{SITE_URL}/pipeline.html","inLanguage":"ko","description":"온라인 부업을 한 방법씩 차례로 준비하는 4단계 안내 도구. 공식 가입 페이지 확인 → AI로 초안 만들기 → 결과물 점검 후 올리기 → 정산 계좌·세금 정보 확인 순서."}}
 </script>"""
     hero = page_hero(
-        "초보자 온라인 부업 · N잡 수익화 4단계",
-        "초보자 온라인 부업, 한 번에 딱 1개만<br>큰 버튼 4번 누르면 끝나요",
-        "처음에는 <strong>36개 전체</strong>가 필터 칩과 함께 열려 있어 입맛대로 고를 수 있어요. 마음에 드는 방법 <strong>1개만</strong> 고르세요. 그러면 ① 사이트 가입하기 → ② AI로 세팅하기 → ③ 완성한 것 올리기 → ④ 돈 받을 통장 연결하기 순서로 <strong>큰 버튼이 하나씩 열려요</strong>. 한 단계를 끝내고 ‘했어요’ 버튼을 누르면 다음 단계가 열립니다. 기록은 이 기기에만 저장돼요.",
+        "부업 시작 순서 안내 · 4단계",
+        "부업 방법을 고르면<br>준비 순서를 4단계로 안내합니다",
+        "<strong>부업 방법 36가지</strong>가 필터와 함께 표시됩니다. 방법 하나를 고르면 ① 공식 가입 페이지 확인 → ② AI로 초안 만들기 → ③ 결과물 점검 후 올리기 → ④ 정산 계좌·세금 정보 확인 순서로 안내합니다. ‘했어요’를 누르면 다음 단계가 열리고, 기록은 이 기기에만 저장됩니다.",
         '<div class="pipe-hero-actions">'
-        '<a class="btn primary" href="#wizRoot">36개 중에서 고르러 가기 ↓</a>'
-        '<a class="btn ghost" href="playbooks.html">쉬운 방법 36개 보기</a>'
+        '<a class="btn primary" href="#wizRoot">방법 목록 보기 ↓</a>'
+        '<a class="btn ghost" href="playbooks.html">부업 방법 36개 보기</a>'
         '</div>',
     )
-    body = hero + ad_slot("top-leaderboard", "순서대로 따라하기 · 맨 위 배너") + f"""<div id="wizApp">
+    body = hero + ad_slot("top-leaderboard", "시작 순서 안내 · 맨 위 배너") + f"""<div id="wizApp">
 <section class="section tight" id="wizRoot" aria-label="순서대로 따라하기">
   <div class="wrap">
     <div class="wiz-summary" id="wizSummary" aria-live="polite"></div>
@@ -1704,7 +1710,7 @@ def build_pipeline():
   </div>
 </section>
 
-{ad_slot("in-article", "순서대로 따라하기 · 단계 사이")}
+{ad_slot("in-article", "시작 순서 안내 · 단계 사이")}
 
 <section class="section tight">
   <div class="wrap">
@@ -1724,11 +1730,11 @@ def build_pipeline():
   </div>
 </section>
 <script type="application/json" id="wizData">{payload}</script>
-</div>""" + next_steps("pipeline") + ad_slot("bottom-multiplex", "순서대로 따라하기 · 맨 아래 추천 광고")
+</div>""" + next_steps("pipeline") + ad_slot("bottom-multiplex", "시작 순서 안내 · 맨 아래 추천 광고")
     return head(
         "pipeline",
-        f"초보자 온라인 부업 시작 순서 — N잡 수익화 4단계 도구 | {BRAND}",
-        "초보자 온라인 부업과 직장인 부업을 한 번에 1개씩, 큰 버튼 4번으로 시작하는 무료 도구. 사이트 가입하기 → AI로 세팅하기 → 완성한 것 올리기 → 돈 받을 통장 연결하기 4단계를 차례대로 따라 하고, AI에게 시킬 말을 1번에 복사해 N잡 수익화를 시작하세요.",
+        f"부업 시작 순서 안내 — 4단계 준비 도구 | {BRAND}",
+        "부업 방법을 하나 고르면 공식 가입 페이지 확인 → AI로 초안 만들기 → 결과물 점검 후 올리기 → 정산 계좌·세금 정보 확인 순서로 안내하는 무료 도구입니다. 기록은 이 기기에만 저장됩니다.",
         "pipeline.html",
         ld,
     ) + body + footer()
@@ -1763,7 +1769,7 @@ def aff_check3(a):
 
 def aff_cta(a, cls="aff-cta"):
     lk = AFF_LINKS[a["id"]]
-    label = lk.get("label", "공식 가입·신청 바로가기 ↗")
+    label = lk.get("label", "공식 신청 페이지 ↗")
     return f'<a class="btn primary {cls}" href="{esc(lk["url"])}" target="_blank" rel="noopener noreferrer">{esc(label)}</a>'
 
 
@@ -1844,11 +1850,11 @@ def build_affiliates():
     diff_opts = opts(DIFFICULTY_LABEL)
     earn_opts = opts(EARN_LABEL)
     body = page_hero(
-        "부업 사이트 모음 · 제휴 수익 사이트",
-        "부업 사이트 모음 — 어디서, 얼마나 받는지 한눈에",
-        f"<strong>{len(AFFILIATES)}곳</strong>의 사이트마다 <strong>받는 비율, 링크 기억 기간, 최소 지급액, 가입 조건, 좋은 점과 주의할 점</strong>을 공개 자료 확인일 {VERIFIED} 기준으로 정리했어요. 카드마다 <strong>가입 3줄 체크(준비물·승인 팁·받는 방법)</strong>와 <strong>공식 가입·신청 바로가기</strong> 버튼이 있어요. 처음 드는 돈·영어 필요 여부·가입 쉬운 정도로 걸러 볼 수 있어요.",
-        f'<div class="hero-cats" aria-label="종류별 사이트 수">{hero_cats}</div>',
-    ) + ad_slot("top-leaderboard", "돈 버는 사이트 · 맨 위 배너") + f"""<section class="section tight"><div class="wrap">
+        "제휴 채널 안내 · 수수료·정산 조건 비교",
+        "제휴 채널 목록 — 수수료·정산 조건을 한눈에",
+        f"<strong>{len(AFFILIATES)}곳</strong>의 제휴 채널마다 <strong>수수료율, 링크 유지 기간, 최소 지급액, 가입 조건, 장점과 주의사항</strong>을 공개 자료 확인일 {VERIFIED} 기준으로 정리했습니다. 카드마다 <strong>가입 3줄 체크(준비물·승인 팁·정산 방식)</strong>와 <strong>공식 신청 페이지</strong> 링크가 있습니다. 처음 드는 돈·영어 필요 여부·가입 난이도로 걸러 볼 수 있습니다.",
+        f'<div class="hero-cats" aria-label="종류별 채널 수">{hero_cats}</div>',
+    ) + ad_slot("top-leaderboard", "제휴 채널 안내 · 맨 위 배너") + f"""<section class="section tight"><div class="wrap">
   <form class="filter-panel" id="affFilters" onsubmit="return false" aria-label="사이트 찾기">
     <div class="filter-search">
       <label for="affSearch">찾고 싶은 말</label>
@@ -1860,9 +1866,9 @@ def build_affiliates():
       <div><label for="fEnglish">영어 필요해요?</label><select id="fEnglish"><option value="">전체</option>{eng_opts}</select></div>
       <div><label for="fDifficulty">가입 쉬운 정도</label><select id="fDifficulty"><option value="">전체</option>{diff_opts}</select></div>
       <div><label for="fCurrency">받는 돈 종류</label><select id="fCurrency"><option value="">전체</option><option value="KRW">KRW</option><option value="USD">USD</option><option value="USD/KRW">USD/KRW</option><option value="KRW/USD">KRW/USD</option><option value="KRW/JPY">KRW/JPY</option><option value="JPY">JPY</option><option value="EUR">EUR</option></select></div>
-      <div><label for="fEarn">돈 버는 방식</label><select id="fEarn"><option value="">전체</option>{earn_opts}</select></div>
+      <div><label for="fEarn">수익 방식</label><select id="fEarn"><option value="">전체</option>{earn_opts}</select></div>
       <div><label for="fSort">순서</label><select id="fSort">
-        <option value="default">기본(추천 순)</option>
+        <option value="default">기본 순서</option>
         <option value="rate">받는 돈 큰 순</option>
         <option value="cookie">링크 기억 긴 순</option>
         <option value="min">최소 지급액 적은 순</option>
@@ -1880,12 +1886,12 @@ def build_affiliates():
 </dialog>
 """ + next_steps("affiliates") + ad_slot("bottom-multiplex", "제휴 DB · 본문 끝 푸터 위")
     ld = f"""<script type="application/ld+json">
-{{"@context":"https://schema.org","@type":"CollectionPage","name":"부업 사이트 모음 59곳 — 제휴·수익 사이트 수수료 비교","description":"부업 사이트 모음 59곳의 받는 비율·링크 기억 기간·최소 지급액·가입 조건을 한눈에 비교한 목록. 쿠팡 파트너스, 네이버 브랜드 커넥트, 알리익스프레스, 텐핑, 애드픽, 여행 제휴, 글로벌 SaaS 제휴까지 정리했습니다.","inLanguage":"ko","url":"{SITE_URL}/affiliates.html","hasPart":[{{"@type":"ItemList","numberOfItems":{len(AFFILIATES)},"itemListElement":[{ ",".join('{"@type":"ListItem","position":%d,"name":%s,"url":"%s/affiliates.html#aff-%s"}' % (i + 1, json_str(a['name']), SITE_URL, a['id']) for i, a in enumerate(AFFILIATES))}]}}]}}
+{{"@context":"https://schema.org","@type":"CollectionPage","name":"제휴 채널 목록 59곳 — 수수료·정산 조건 비교","description":"국내외 제휴 채널 59곳의 수수료율, 링크 유지 기간, 최소 지급액, 가입 조건을 공개 자료 확인일 기준으로 정리한 목록입니다.","inLanguage":"ko","url":"{SITE_URL}/affiliates.html","hasPart":[{{"@type":"ItemList","numberOfItems":{len(AFFILIATES)},"itemListElement":[{ ",".join('{"@type":"ListItem","position":%d,"name":%s,"url":"%s/affiliates.html#aff-%s"}' % (i + 1, json_str(a['name']), SITE_URL, a['id']) for i, a in enumerate(AFFILIATES))}]}}]}}
 </script>"""
     return head(
         "affiliates",
-        f"부업 사이트 모음 {len(AFFILIATES)}곳 — 제휴·수익 사이트 수수료 비교 | {BRAND}",
-        f"부업 사이트 모음 {len(AFFILIATES)}곳의 받는 비율·링크 기억 기간·최소 지급액·가입 조건을 한눈에 비교합니다. 쿠팡 파트너스, 네이버 브랜드 커넥트, 알리익스프레스, 템핑, 애드픽, 트립닷컴·아고다·클룩, PartnerStack, Impact, 아마존 어소시에이트, AI 도구·이모티콘·웹소설·뉴스레터 플랫폼까지 직장인 부업·N잡 수익화에 쓰는 부업 사이트를 비교합니다.",
+        f"제휴 채널 목록 {len(AFFILIATES)}곳 — 수수료·정산 조건 비교 | {BRAND}",
+        f"국내외 제휴 채널 {len(AFFILIATES)}곳의 수수료율, 링크 유지 기간, 최소 지급액, 가입 조건을 공개 자료 확인일 기준으로 정리한 목록입니다. 조건은 바뀔 수 있으므로 신청 전 공식 안내를 확인해야 합니다.",
         "affiliates.html",
         ld,
     ) + body + footer()
@@ -1894,10 +1900,10 @@ def build_affiliates():
 # ─────────────────────────── CALCULATOR ───────────────────────────
 def build_calculator():
     body = page_hero(
-        "부업 수익 계산기 · N잡 수익화",
-        "부업 수익 계산기 & 매달 반복 수익 계산",
-        "한 달에 블로그에 몇 명이 오는지, 링크를 몇 %가 누르는지, 물건값과 받는 비율이 얼마인지 넣어 보세요. <strong>한 달에 얼마 받는지</strong>와 <strong>목표 금액에 필요한 방문자 수</strong>를 바로 알려줘요. 숫자가 어려우면 프리셋 버튼을 먼저 눌러 보세요.",
-    ) + ad_slot("top-leaderboard", "얼마 벌까 계산 · 맨 위 배너") + """<section class="section tight"><div class="wrap">
+        "수익 계산기 · 가정 기반 참고 도구",
+        "수익 계산기 & 매달 반복 수익 계산",
+        "한 달 방문자 수, 링크를 누르는 비율, 상품 금액, 수수료율을 넣으면 <strong>한 달 예상 수익</strong>과 <strong>목표 금액에 필요한 방문자 수</strong>를 계산합니다. 결과는 가정에 기반한 참고값이며 실제 수익을 보장하지 않습니다. 예시 버튼으로 기본값을 불러올 수 있습니다.",
+    ) + ad_slot("top-leaderboard", "수익 계산기 · 맨 위 배너") + """<section class="section tight"><div class="wrap">
   <div class="calc-tabs" role="tablist" aria-label="계산기 종류">
     <button class="calc-tab active" role="tab" aria-selected="true" data-tab="tab-traffic" id="tabBtnTraffic" type="button">① 한 번에 받는 수수료 계산</button>
     <button class="calc-tab" role="tab" aria-selected="false" data-tab="tab-recurring" id="tabBtnRecurring" type="button">② 매달 반복 수익 계산</button>
@@ -1979,17 +1985,17 @@ def build_calculator():
       </div>
     </div>
   </div>
-""" + ad_slot("in-article", "얼마 벌까 계산 · 결과 바로 아래", extra_cls="ad-slot--result") + """
+""" + ad_slot("in-article", "수익 계산기 · 결과 바로 아래", extra_cls="ad-slot--result") + """
   <p class="calc-disclaimer">이 계산기는 가정으로 계산한 참고 도구입니다. 실제로 받는 돈은 사는 비율·취소율·사이트 정책·환율에 따라 달라지고, 수익을 보장하지 않습니다. 돈을 받으려면 <a href="guides.html#g-account-setup">통장 연결 도움말</a>을 확인하세요.</p>
 </div></section>
-""" + next_steps("calculator") + ad_slot("bottom-multiplex", "얼마 벌까 계산 · 맨 아래 추천 광고")
+""" + next_steps("calculator") + ad_slot("bottom-multiplex", "수익 계산기 · 맨 아래 추천 광고")
     ld = f"""<script type="application/ld+json">
-{{"@context":"https://schema.org","@type":"WebApplication","name":"부업 수익 계산기 — N잡 수익화 월 수익 계산","description":"한 달 방문자 수, 링크 누름 비율, 물건값, 받는 비율, 세금을 넣으면 한 달에 받는 돈과 목표 금액에 필요한 방문자 수를 계산하는 부업 수익 계산기.","url":"{SITE_URL}/calculator.html","applicationCategory":"FinanceApplication","operatingSystem":"Web","inLanguage":"ko","isAccessibleForFree":true}}
+{{"@context":"https://schema.org","@type":"WebApplication","name":"수익 계산기 — 제휴 수수료·손익분기 계산","description":"한 달 방문자 수, 링크 누름 비율, 상품 금액, 수수료율, 세금을 넣으면 한 달 예상 수익과 목표 금액에 필요한 방문자 수를 계산하는 참고 도구.","url":"{SITE_URL}/calculator.html","applicationCategory":"FinanceApplication","operatingSystem":"Web","inLanguage":"ko","isAccessibleForFree":true}}
 </script>"""
     return head(
         "calculator",
-        f"부업 수익 계산기 — N잡 수익화 월 수익·손익분기 계산 | {BRAND}",
-        "한 달 방문자 수, 링크 누름 비율, 구매 비율, 물건값, 받는 비율, 사이트 비용, 세금을 넣으면 한 달에 받는 돈과 목표 금액에 필요한 방문자 수를 계산하는 부업 수익 계산기. 매달 반복 수익 12개월 계산과 N잡 수익화 손익분기 계산을 무료로 해 보세요.",
+        f"수익 계산기 — 제휴 수수료·손익분기 계산 | {BRAND}",
+        "한 달 방문자 수, 링크 누름 비율, 구매 비율, 상품 금액, 수수료율, 세금을 넣어 한 달 예상 수익과 목표 금액에 필요한 방문자 수를 계산하는 참고 도구입니다. 결과는 가정에 기반한 값입니다.",
         "calculator.html",
         ld,
     ) + body + footer()
@@ -2025,11 +2031,11 @@ def render_guide(g):
 AI_SETUP_GUIDE_HTML = """<article class="guide guide-easy" id="g-ai-setup">
   <span class="pill guide-easy-badge">먼저 읽어 보세요</span>
   <h2>AI 세팅 가이드 — 복사해서 붙여넣기만 하세요</h2>
-  <p class="guide-lead">글을 잘 못 써도, 그림을 못 그려도 괜찮아요. AI에게 시킬 말은 우리가 이미 적어 두었어요. 버튼을 눌러 복사하고, AI 채팅창에 붙여넣기만 하면 돼요.</p>
+  <p class="guide-lead">글을 잘 못 써도, 그림을 못 그려도 괜찮습니다. AI에게 시킬 말을 미리 정리해 두었습니다. 버튼을 눌러 복사하고 AI 채팅창에 붙여넣으면 됩니다.</p>
   <section class="guide-sec">
     <h3>딱 3가지만 기억하세요</h3>
     <ol class="guide-steps">
-      <li><b>1</b><span><strong>복사하기</strong> — 원하는 방법 카드 맨 위 초록색 상자에서 <em>‘📋 AI에게 시킬 말 복사하기’</em> 버튼을 한 번 누르세요. 통째로 복사돼요.</span></li>
+      <li><b>1</b><span><strong>복사하기</strong> — 원하는 방법 카드 맨 위 상자에서 <em>‘AI에게 시킬 말 복사’</em> 버튼을 한 번 누르세요. 통째로 복사됩니다.</span></li>
       <li><b>2</b><span><strong>붙여넣기</strong> — ChatGPT나 Claude를 열고, 채팅 입력칸을 길게 눌러 ‘붙여넣기’를 누르세요.</span></li>
       <li><b>3</b><span><strong>보내기</strong> — 종이비행기(또는 엔터)를 누르고 잠깐 기다리면 AI가 글·그림·순서를 만들어 줘요.</span></li>
     </ol>
@@ -2078,20 +2084,20 @@ def build_guides():
             _g_parts.append(ad_slot("in-article", f"도움말 {_i}편과 {_i + 1}편 사이 · 본문 중간 광고", inline=True))
     arts = "".join(_g_parts)
     body = page_hero(
-        "부업 시작 가이드 · AI 세팅·통장 연결·세금",
-        "부업 시작 가이드 — AI 세팅·통장 연결·세금",
-        "처음에는 맨 위 <strong>AI 세팅 가이드</strong>만 보세요. 복사해서 붙여넣기만 하면 돼요. 그 아래에는 통장 연결(페이오니어·와이즈·페이팔·외국 수익 세금 서류), 세금, 광고 표시, 애드센스 승인, 자동화 도구 비용을 쉬운 말로 정리했습니다.",
+        "도움말 · AI 세팅·정산 계좌·세금",
+        "부업 시작 가이드 — AI 세팅·정산 계좌·세금",
+        "맨 위 <strong>AI 세팅 가이드</strong>에서 복사·붙여넣기 방법을 안내합니다. 그 아래에는 정산 계좌(페이오니어·와이즈·페이팔·외국 수익 세금 서류), 세금, 광고 표시, 애드센스 승인, 자동화 도구 비용을 정리했습니다.",
         f'<div class="toc" aria-label="도움말 목차">{toc}</div>',
     ) + ad_slot("top-leaderboard", "도움말 · 맨 위 배너") + f"""<section class="section tight"><div class="wrap narrow">{arts}</div></section>
 """ + next_steps("guides") + ad_slot("bottom-multiplex", "도움말 · 맨 아래 추천 광고")
     _g_items = [("AI 세팅 가이드 — 복사해서 붙여넣기만 하면 AI가 써 주는 부업 세팅", "g-ai-setup")] + [(g["title"], "g-" + g["id"]) for g in GUIDES]
     ld = f"""<script type="application/ld+json">
-{{"@context":"https://schema.org","@type":"CollectionPage","name":"부업 시작 가이드 — AI 세팅·통장 연결·세금","description":"직장인 부업·초보자 온라인 부업을 시작할 때 필요한 AI 세팅 방법, 페이오니어·와이즈·페이팔 계좌 연결, 외국 수익 세금 서류(W-8BEN), 국내 3.3% 정산, 애드센스 승인, 자동화 도구 비용을 정리한 부업 시작 가이드.","inLanguage":"ko","url":"{SITE_URL}/guides.html","hasPart":[{{"@type":"ItemList","numberOfItems":{len(_g_items)},"itemListElement":[{ ",".join('{"@type":"ListItem","position":%d,"name":%s,"url":"%s/guides.html#%s"}' % (i + 1, json_str(t), SITE_URL, a) for i, (t, a) in enumerate(_g_items))}]}}]}}
+{{"@context":"https://schema.org","@type":"CollectionPage","name":"부업 시작 가이드 — AI 세팅·정산 계좌·세금","description":"온라인 부업을 시작할 때 필요한 AI 활용 방법, 페이오니어·와이즈·페이팔 계좌 안내, 외국 수익 세금 서류(W-8BEN), 국내 3.3% 정산, 애드센스 승인, 자동화 도구 비용을 정리한 가이드.","inLanguage":"ko","url":"{SITE_URL}/guides.html","hasPart":[{{"@type":"ItemList","numberOfItems":{len(_g_items)},"itemListElement":[{ ",".join('{"@type":"ListItem","position":%d,"name":%s,"url":"%s/guides.html#%s"}' % (i + 1, json_str(t), SITE_URL, a) for i, (t, a) in enumerate(_g_items))}]}}]}}
 </script>"""
     return head(
         "guides",
-        f"부업 시작 가이드 — AI 세팅·통장 연결·세금 정리 | {BRAND}",
-        "직장인 부업·초보자 온라인 부업을 시작할 때 필요한 AI에게 시킬 말 복사 방법, 페이오니어·와이즈·페이팔 계좌 연결, 외국 수익 세금 서류(W-8BEN), 국내 3.3% 정산, 플랫폼별 광고 표시, 애드센스 승인 체크리스트, 자동화 도구 비용을 쉬운 말로 정리한 부업 시작 가이드.",
+        f"부업 시작 가이드 — AI 세팅·정산 계좌·세금 | {BRAND}",
+        "온라인 부업을 시작할 때 필요한 AI 활용 방법, 페이오니어·와이즈·페이팔 계좌 안내, 외국 수익 세금 서류(W-8BEN), 국내 3.3% 정산, 플랫폼별 광고 표시, 애드센스 승인 체크리스트, 자동화 도구 비용을 정리한 가이드입니다.",
         "guides.html",
         ld,
     ) + body + footer()
@@ -2208,7 +2214,7 @@ def build_updates():
          '<a href="#up-next"><span>＋</span>차주 후보</a>')
     hero = page_hero(
         f"매주 월요일 정기 업데이트 · {esc(m['issue'])}",
-        "이번 주 부업 업데이트",
+        "이번 주 플랫폼 정책·수수료 변경",
         m["lead"],
         f'<div class="toc" aria-label="이번 주 업데이트 목차">{toc}</div>',
     )
@@ -2216,7 +2222,7 @@ def build_updates():
     summary = f'''<section class="section tight" id="up-summary">
   <div class="wrap">
     <div class="sec-head">
-      <div><p class="eyebrow">이번 주 4건 한눈에 보기</p><h2>이번 주에 바뀐 것 4가지</h2></div>
+      <div><p class="eyebrow">이번 주 4건 요약</p><h2>이번 주에 바뀐 내용 4가지</h2></div>
       <p class="sec-desc">{m["reading_order"]}</p>
     </div>
     <div class="up-grid">{cards}</div>
@@ -2271,12 +2277,12 @@ def build_updates():
         for u in UPDATES
     )
     ld = f'''<script type="application/ld+json">
-{{"@context":"https://schema.org","@type":"CollectionPage","name":"이번 주 부업 업데이트 — 쿠팡·네이버·유튜브·미리캔버스 수수료·정책 변경","description":"매주 월요일 플랫폼 공식 공지와 약관을 확인해 수수료·정산·정책이 바뀐 것만 쉬운 말로 정리한 부업 업데이트. 2026-12-21 1회차 4건.","inLanguage":"ko","url":"{SITE_URL}/updates.html","hasPart":[{{"@type":"ItemList","numberOfItems":{len(UPDATES)},"itemListElement":[{ld_items}]}}]}}
+{{"@context":"https://schema.org","@type":"CollectionPage","name":"주간 플랫폼 정책·수수료 변경","description":"매주 월요일 플랫폼 공식 공지와 약관을 확인해 수수료·정산·정책이 바뀐 것만 정리한 업데이트. 2026-12-21 1회차 4건.","inLanguage":"ko","url":"{SITE_URL}/updates.html","hasPart":[{{"@type":"ItemList","numberOfItems":{len(UPDATES)},"itemListElement":[{ld_items}]}}]}}
 </script>'''
     return head(
         "updates",
-        f"이번 주 부업 업데이트 — 쿠팡·네이버·유튜브·미리캔버스 수수료·정책 변경 (2026-12-21) | {BRAND}",
-        "2026-12-21 부업 연구소 주간 업데이트 1회차. 쿠팡 인플루언서 12월 최대 9% 수수료와 AI 자동화 금지, 네이버 브랜드커넥트 뷰티 +추가 3% 프로모션과 정산 구조, 유튜브 AI 라벨 자동 부착과 AI 수익화 제한 기준, 미리캔버스 디자인허브 로열티 35%와 생성형 AI 표시 의무를 쉬운 말로 정리했습니다.",
+        f"주간 플랫폼 정책·수수료 변경 (2026-12-21) | {BRAND}",
+        "2026-12-21 기준 쿠팡, 네이버, 유튜브, 미리캔버스의 공식 공지에서 확인한 수수료·정산·정책 변경 4건을 공식 출처와 함께 정리했습니다. 조건은 바뀔 수 있으므로 원문 확인이 필요합니다.",
         "updates.html",
         ld,
     ) + body + footer()
@@ -2293,27 +2299,28 @@ def simple_page(page_id, slug, eyebrow, title, desc, html_body, ld_type="WebPage
 
 def build_about():
     h = f"""<p class="updated">최종 업데이트: {VERIFIED}</p>
-<p><strong>{BRAND}</strong>는 온라인 수익화와 제휴(어필리에이트) 마케팅을 '유튜브식 요약'이 아니라 실제 사업자가 판단에 쓰는 숫자 — 수수료율, 쿠키 기간, 최소 지급액, 승인 조건, 세금·환전 비용 — 으로 정리하는 독립 리서치 미디어입니다.</p>
+<p><strong>{BRAND}</strong>는 온라인 부업 방법과 제휴 채널의 <strong>수수료율, 링크 유지 기간, 최소 지급액, 승인 조건, 세금·환전 비용</strong>을 공개 자료와 공식 안내로 확인해 정리하는 <strong>정보 제공 아카이브</strong>입니다. 특정 플랫폼이나 업체의 공식 사이트가 아니며, 수익을 보장하지 않습니다.</p>
 <h2>무엇을 다루나</h2>
 <ul>
-<li><strong>실전 플레이북 {len(PLAYBOOKS)}편</strong>: KDP·스톡·미리캔버스 디자인허브, AI 툴 리커링, B2B SaaS 제휴, 디지털 템플릿, 플리핑, 자동화 파이프라인, 유튜브 쇼츠·롱폼·쇼핑, 인스타 DM 자동화, 스레드 퍼널, 네이버 지식인·엑스퍼트, 네이버 블로그, 메리츠파트너스, 리플알바·체험단, 여행 OTA, 국내 CPA, 크몽·탈잉 전자책, 지식 상품 직판, 해외구매대행, 카카오·라인 이모티콘, 웹소설 연재, AI 제작 외주, B2B 콜드메일, 뉴스레터·커뮤니티, 리서치 패널, 정부·지자체 지원사업, AI 마이크로 SaaS, AI 자동화 에이전시, AI 음악·BGM 스톡, AI 가상 모델·룩북, AI 내레이션·다국어 더빙, AI 프롬프트·템플릿. 각 편에 <strong>가입 → 실행 → 수익화 3단계 로드맵(체크리스트·진행률 저장) · 추가 가입·정산 계좌 세팅 · 공식 바로가기 버튼 · 손익분기 시뮬레이션 · 복붙 템플릿 · 함정&복구 처방전</strong> 수록.</li>
-<li><strong>한눈에 보는 {len(PLAYBOOKS)}대 수익 모델 통합 비교표</strong>: 홈·플레이북 상단에서 모델별 초기자본·난이도·첫 수익·월 예상치·핵심 병목을 한 화면에서 비교하고, 필터 칩(초기자본 0원·얼굴/실명 비노출·자동화 가능·빠른 첫 수익·고단가)으로 좁힐 수 있습니다.</li>
-<li><strong>제휴 채널 DB {len(AFFILIATES)}개</strong>: 국내 커머스·CPA, 여행·숙박, 콘텐츠·크리에이터, 금융·보험, 글로벌 SaaS·AI, 트래픽 광고. 카드마다 <strong>가입 3줄 체크(준비물·승인 팁·정산 방식)</strong>와 <strong>공식 가입·신청 바로가기</strong> 버튼, 조건별 필터와 상세 드로어 제공.</li>
-<li><strong>수익·마진 계산기</strong>: 방문자·전환율·객단가·수수료율·비용·세율로 실수령액과 필요 트래픽을 계산, 구독형 제휴 12개월 시뮬레이션.</li>
-<li><strong>심층 가이드 {len(GUIDES)}편</strong>: 가입·결제·정산 계좌 세팅(Payoneer·Wise·PayPal·W-8BEN·국내 3.3%), 세금·정산, 대가성 표시, 애드센스 승인, 심사 병목, 자동화 스택.</li>
+<li><strong>부업 방법 안내서 {len(PLAYBOOKS)}편</strong>: 아마존 책 출판, 스톡 이미지, 미리캔버스 디자인허브, 제휴 마케팅, 블로그·유튜브·스레드, 전자책·이모티콘·웹소설, AI 활용 외주 등 온라인 부업 방법 36가지를 정리했습니다. 각 안내서에는 가입 준비 → 결과물 올리기 → 정산 확인 3단계 순서, 확인 항목, 손익분기 계산 예시, 출처 링크가 들어 있습니다.</li>
+<li><strong>부업 방법 {len(PLAYBOOKS)}가지 비교표</strong>: 홈과 안내서 상단에서 방법별 초기 비용·난이도·첫 수익 기간·예상 수익(가정)·주요 어려움을 비교합니다.</li>
+<li><strong>제휴 채널 목록 {len(AFFILIATES)}곳</strong>: 국내 온라인 쇼핑·제휴, 여행·숙박, 콘텐츠·크리에이터, 금융·보험, 글로벌 소프트웨어·AI, 광고 플랫폼. 카드마다 준비물·승인 팁·정산 방식과 공식 신청 페이지 링크, 출처를 표기합니다.</li>
+<li><strong>수익 계산기</strong>: 방문자 수·링크 누름 비율·구매 비율·상품 금액·수수료율·세율을 입력해 예상 수익과 필요 방문자 수를 계산하는 참고 도구입니다.</li>
+<li><strong>도움말 {len(GUIDES) + 1}편</strong>: AI 활용 방법, 정산 계좌(Payoneer·Wise·PayPal·W-8BEN·국내 3.3%), 세금·정산, 대가성 표시, 애드센스 승인, 자동화 도구 비용을 다룹니다.</li>
 </ul>
 <h2>편집 원칙</h2>
 <ol>
-<li><strong>공식 우선</strong>: 플랫폼 공식 약관·고객센터·요금 페이지를 1순위로 확인하고, 실무 정리 글은 보완·비교에만 사용합니다.</li>
-<li><strong>확인일과 출처 표시</strong>: 모든 채널 카드와 플레이북에 출처 링크와 확인일({VERIFIED})을 표시합니다.</li>
-<li><strong>추정과 사실 구분</strong>: 계산 예시·단위 경제성은 '가정'이라고 명시합니다. 수익을 보장하지 않습니다.</li>
-<li><strong>대가성 표시</strong>: 이 사이트의 글에는 제휴 링크가 포함될 수 있으며, 그 경우 글 상단에 경제적 이해관계를 표시합니다.</li>
-<li><strong>정정</strong>: 조건이 바뀌었거나 오류가 발견되면 확인 후 빠르게 수정하고, 수정 내역을 남깁니다.</li>
+<li><strong>공식 우선</strong>: 플랫폼 공식 약관·고객센터·요금 페이지를 1순위로 확인하고, 정리 글은 보완·비교에만 사용합니다.</li>
+<li><strong>확인일과 출처 표시</strong>: 모든 채널 카드와 안내서에 출처 링크와 확인일({VERIFIED})을 표시합니다.</li>
+<li><strong>추정과 사실 구분</strong>: 계산 예시·예상 수익은 '가정'이라고 명시합니다. 수익을 보장하지 않습니다.</li>
+<li><strong>대가성 표시</strong>: 이 사이트의 글에는 제휴 링크가 포함될 수 있으며, 그 경우 경제적 이해관계를 표시합니다.</li>
+<li><strong>정정</strong>: 조건이 바뀌었거나 오류가 발견되면 확인 후 수정하고, 수정 내역을 남깁니다.</li>
 </ol>
 <h2>운영 정보</h2>
-<p>운영: {BRAND} 편집팀 · 문의·오류 제보: <a href="contact.html">문의 페이지</a> · 공개 저장소: <a href="{REPO_URL}" target="_blank" rel="noopener">{REPO_URL.replace('https://', '')}</a></p>
+<p>운영: {BRAND} 편집팀(개인 운영) · 문의·오류 제보: <a href="contact.html">문의 페이지</a> · 공개 저장소: <a href="{REPO_URL}" target="_blank" rel="noopener">{REPO_URL.replace('https://', '')}</a></p>
+<p>수익 구조: 이 사이트는 Google AdSense 광고와 제휴 링크를 통해 운영 비용을 충당합니다. 광고·제휴 여부는 콘텐츠의 편집 방향에 영향을 주지 않습니다. 자세한 내용은 <a href="disclaimer.html">면책·제휴 고지</a>를 참고하세요.</p>
 <p class="note">본 사이트는 특정 플랫폼의 공식 사이트가 아니며, 투자·법률·세무 자문을 제공하지 않습니다.</p>"""
-    return simple_page("about", "about.html", "ABOUT", "소개·편집 원칙", f"{BRAND} 소개: 온라인 수익화 플레이북과 제휴 채널 DB를 공개 출처로 검증해 정리하는 리서치 미디어, 편집 원칙 안내.", h, "AboutPage")
+    return simple_page("about", "about.html", "ABOUT", "소개·편집 원칙", f"{BRAND} 소개와 편집 원칙, 운영 정보, 문의 방법 안내.", h, "AboutPage")
 
 
 def build_privacy():
@@ -2372,7 +2379,7 @@ def build_contact():
 <li><strong>정보 수정 요청</strong>: 변경된 공식 공지 링크를 이슈에 남겨 주세요.</li>
 </ul>"""
     return simple_page("contact", "contact.html", "CONTACT", "문의·오류 제보",
-                       f"{BRAND} 문의 및 오류 제보 안내: 공개 이슈 트래커, 응답 시간, 자주 있는 문의.", h, "ContactPage")
+                       f"{BRAND} 문의·오류 제보 안내입니다. 공개 이슈 트래커와 응답 기준을 확인할 수 있습니다.", h, "ContactPage")
 
 
 def build_disclaimer():
@@ -2436,10 +2443,10 @@ Sitemap: {SITE_URL}/sitemap.xml
 def build_404():
     quick = "".join(
         f'<a class="btn ghost" href="{href}">{esc(label)}</a>'
-        for href, label in [("index.html", "홈"), ("updates.html", "이번 주 소식"), ("playbooks.html", "쉬운 방법 36개"),
-                            ("pipeline.html", "순서대로 따라하기"),
-                            ("affiliates.html", "돈 버는 사이트 59곳"), ("guides.html", "도움말"),
-                            ("calculator.html", "얼마 벌까 계산")]
+        for href, label in [("index.html", "홈"), ("updates.html", "이번 주 소식"), ("playbooks.html", "부업 방법 36개"),
+                            ("pipeline.html", "시작 순서 안내"),
+                            ("affiliates.html", "제휴 채널 59곳"), ("guides.html", "도움말"),
+                            ("calculator.html", "수익 계산기")]
     )
     body = page_hero(
         "페이지를 찾을 수 없어요",
@@ -2449,15 +2456,15 @@ def build_404():
     ) + f"""<section class="section tight"><div class="wrap narrow prose">
 <h2>이런 곳으로 가실 수 있습니다</h2>
 <ul>
-<li><a href="playbooks.html">쉬운 방법 {len(PLAYBOOKS)}개</a> — 가입 → 올리기 → 돈 받기 안내서</li>
-<li><a href="affiliates.html">돈 버는 사이트 {len(AFFILIATES)}곳</a> — 가입 3줄 체크·공식 신청 바로가기</li>
-<li><a href="guides.html">도움말</a> — AI 세팅·통장 연결·세금</li>
-<li><a href="calculator.html">얼마 벌까 계산</a> — 내 방문자 수로 받는 돈 계산</li>
+<li><a href="playbooks.html">부업 방법 {len(PLAYBOOKS)}개</a> — 준비 → 올리기 → 정산 안내서</li>
+<li><a href="affiliates.html">제휴 채널 {len(AFFILIATES)}곳</a> — 가입 3줄 체크·공식 신청 페이지</li>
+<li><a href="guides.html">도움말</a> — AI 세팅·정산 계좌·세금</li>
+<li><a href="calculator.html">수익 계산기</a> — 가정한 방문자 수로 예상 수익 계산</li>
 </ul>
 <p class="note">주소가 틀렸다면 홈에서 다시 찾아보세요.</p>
 </div></section>"""
     return head("404", f"페이지를 찾을 수 없습니다(404) | {BRAND}",
-                f"{BRAND} 404 페이지 — 요청한 페이지를 찾을 수 없습니다. 쉬운 방법·돈 버는 사이트·도움말 바로가기.",
+                f"{BRAND} 404 페이지 — 요청한 페이지를 찾을 수 없습니다. 부업 방법·제휴 채널·도움말 안내.",
                 "404.html", robots="noindex, follow") + body + footer()
 
 

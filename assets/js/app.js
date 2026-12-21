@@ -703,7 +703,7 @@
       var nextBtn = $('[data-pj-next="' + id + '"]', art);
       if (nextBtn) {
         nextBtn.classList.toggle("is-done", s1Done);
-        nextBtn.textContent = s1Done ? "✓ 가입 끝! 2단계가 열렸어요" : "✓ 가입 끝! 다음 단계 열기";
+        nextBtn.textContent = s1Done ? "✓ 가입 확인 · 2단계 열림" : "가입 확인 · 다음 단계";
       }
       return [done, list.length];
     }
@@ -902,9 +902,9 @@
       for (var i = 0; i < s.items.length; i++) if (s.items[i].step < 5) { act = s.items[i]; break; }
       var doneItems = s.items.filter(function (x) { return x.step >= 5; });
       if (!act) {
-        box.innerHTML = '<p class="hp-empty">🎉 지금까지 <strong>' + doneItems.length + '개</strong> 부업을 끝냈어요! 정말 대단해요.</p>' +
-          '<div class="hp-foot-row"><span>다음에 할 부업을 1개 골라 볼까요?</span>' +
-          '<a class="btn primary" href="pipeline.html#wizRoot">다음 부업 고르러 가기 →</a></div>' +
+        box.innerHTML = '<p class="hp-empty">지금까지 <strong>' + doneItems.length + '개</strong> 방법의 확인을 마쳤습니다.</p>' +
+          '<div class="hp-foot-row"><span>다른 방법도 살펴보시겠어요?</span>' +
+          '<a class="btn primary" href="pipeline.html#wizRoot">방법 목록 보기 →</a></div>' +
           (doneItems.length ? '<ul class="hp-done-list">' + doneItems.map(function (x) {
             return '<li>✓ ' + pipeEsc(names[x.id] || x.id) + '</li>';
           }).join("") + '</ul>' : '');
@@ -1066,11 +1066,11 @@
         ? '<p class="wz-chooser-note">새 방법을 누르면 ‘다음에 할 것’에 담겨요. 지금 하는 ' + (act && PB[act.id] ? '‘' + pipeEsc(PB[act.id].name) + '’' : '부업') + '을 끝내면 이어서 열려요.</p>'
         : '';
       main.innerHTML = '<div class="wizard"><div class="wz-chooser" id="wzChooser">' +
-        '<div class="wz-chooser-head"><span class="pill group-pill">36개 전체 열림</span><span class="pill ghost">처음부터 다 보여요</span></div>' +
-        '<h3>마음에 드는 방법 1개를 고르세요</h3>' +
-        '<p>처음부터 <strong>36개 전체</strong>가 열려 있어요. 위의 버튼(초보 추천·0원 시작·글쓰기·그림·디자인·AI 자동·영상·전자책·자료)으로 입맛대로 골라 보고, 마음에 드는 <strong>1개만</strong> 누르면 바로 1단계가 열려요. 모든 기록은 이 기기에만 저장돼요.</p>' +
+        '<div class="wz-chooser-head"><span class="pill group-pill">36가지 방법 전체</span><span class="pill ghost">조건별 필터</span></div>' +
+        '<h3>살펴볼 방법을 고르세요</h3>' +
+        '<p><strong>36가지 방법</strong>이 모두 표시됩니다. 위 필터(초보 추천·0원 시작·글쓰기·그림·디자인·AI 자동·영상·전자책·자료)로 조건에 맞게 좁혀 볼 수 있고, 방법을 누르면 4단계 준비 순서가 열립니다. 기록은 이 기기에만 저장됩니다.</p>' +
         note +
-        '<div class="hchooser-chips" role="group" aria-label="입맛 필터">' + chooserChipsHtml(counts) + '</div>' +
+        '<div class="hchooser-chips" role="group" aria-label="방법 필터">' + chooserChipsHtml(counts) + '</div>' +
         '<div class="glance-meta"><span id="wzChooserCount" aria-live="polite">' + chooserCountText() + '</span></div>' +
         '<div class="wz-chooser-grid" id="wzChooserGrid">' + chooserCardsHtml() + '</div>' +
         (hasItems ? '<p class="wz-back-link"><button type="button" data-wiz-cancel-pick="1">← 지금 하던 방법 화면으로 돌아가기</button></p>' : '') +
@@ -1083,7 +1083,7 @@
     }
 
     function stepHtml(it, k, p, st, bodyHtml, title) {
-      var stateTxt = st === "done" ? "✓ 끝났어요" : st === "now" ? "지금 할 것" : "🔒 앞 단계를 끝내면 열려요";
+      var stateTxt = st === "done" ? "✓ 완료" : st === "now" ? "지금 할 것" : "앞 단계 완료 후 열림";
       var no = st === "done" ? "✓" : String(k);
       return '<section class="wz-step ' + st + '" data-wz-step="' + k + '"' + (st === "now" ? ' aria-current="step"' : '') + '>' +
         '<div class="wz-step-head"><span class="wz-no" aria-hidden="true">' + no + '</span>' +
@@ -1120,13 +1120,13 @@
           rows.push({ id: id, queued: false });
         }
       });
-      return '<div class="wz-wait"><h3>🔒 다음에 할 것</h3>' +
-        '<p>한 번에 1개만 해요. 지금 하는 ‘' + pipeEsc(p.name) + '’을 끝내면 아래 방법이 열려요.</p>' +
+      return '<div class="wz-wait"><h3>다음에 볼 방법</h3>' +
+        '<p>지금 보는 ‘' + pipeEsc(p.name) + '’의 4단계를 마치면 아래 방법을 이어서 볼 수 있습니다.</p>' +
         '<ul class="wz-wait-list">' + rows.slice(0, 3).map(function (r) {
           var q = PB[r.id];
           return '<li class="wz-wait-item"><div class="ww-txt"><strong>' + pipeEsc(q.name) + '</strong>' +
             '<small>' + (r.queued ? '이미 담아 둔 방법 · ' : '') + pipeEsc(q.diff) + ' · ' + pipeEsc(q.earn) + '</small></div>' +
-            '<span class="wz-lock" aria-label="잠김">🔒 지금 하는 방법을 끝내면 열려요</span></li>';
+            '<span class="wz-lock" aria-label="잠김">지금 방법 완료 후 열림</span></li>';
         }).join("") + '</ul></div>';
     }
 
@@ -1139,27 +1139,27 @@
         guide([
           '아래 <b>초록색 큰 버튼</b>을 누르면 <b>공식 가입 페이지</b>가 새 창으로 열립니다.',
           pipeEsc(p.signupLine),
-          '새 창에서 가입을 마쳤으면 이 화면으로 돌아오세요. 그다음 아래 <b>[가입 끝! 다음 단계 열기]</b> 버튼을 누르면 2단계가 열려요.'
+          '새 창에서 가입을 마쳤으면 이 화면으로 돌아와 아래 <b>[가입 확인 · 다음 단계]</b> 버튼을 누르세요.'
         ]) +
-        '<a class="btn primary wz-btn" href="' + pipeEsc(p.signupUrl) + '" target="_blank" rel="noopener noreferrer" data-wz-signup="' + it.id + '">공식 가입·시작 페이지 열기 ↗</a>' +
+        '<a class="btn primary wz-btn" href="' + pipeEsc(p.signupUrl) + '" target="_blank" rel="noopener noreferrer" data-wz-signup="' + it.id + '">공식 가입 페이지 열기 ↗</a>' +
         '<p class="wz-site-line">가입할 곳: <b>' + pipeEsc(p.signupSite) + '</b> · 새 창으로 열려요</p>' +
-        '<div class="wz-signup-help"><b>새 창에서 가입 끝내셨나요?</b><p>이 화면으로 돌아와서 아래 <b>[가입 끝! 다음 단계 열기]</b> 버튼을 누르세요. 다음 단계가 열려요.</p></div>' +
-        checkBtn(it, 1, "✓ 가입 끝! 다음 단계 열기", "✓ 가입 끝! 다음 단계 열렸어요");
+        '<div class="wz-signup-help"><b>가입을 마치셨나요?</b><p>이 화면으로 돌아와 아래 <b>[가입 확인 · 다음 단계]</b> 버튼을 누르세요.</p></div>' +
+        checkBtn(it, 1, "가입 확인 · 다음 단계", "✓ 가입 확인 · 2단계 열림");
 
       var body2 =
         guide([
-          '아래 <b>‘📋 AI에게 시킬 말 복사하기’</b> 버튼을 한 번 누르세요. (한 번에 통째로 복사돼요.)',
+          '아래 <b>‘AI에게 시킬 말 복사’</b> 버튼을 한 번 누르세요. (한 번에 통째로 복사됩니다.)',
           '<b>‘ChatGPT 열기’</b> 또는 <b>‘Claude 열기’</b>를 누르고, 평소에 쓰던 방법으로 로그인하세요.',
           '채팅 입력칸을 길게 눌러 <b>‘붙여넣기’</b>를 누르고, 종이비행기(보내기)를 누르세요.',
           'AI가 만든 글·그림을 복사해 두고, 맨 아래 <b>‘AI로 다 만들었어요’</b> 버튼을 누르세요.'
         ]) +
         '<pre class="wz-prompt" id="wzPrompt-' + it.id + '"><code>' + pipeEsc(p.prompt) + '</code></pre>' +
-        '<button type="button" class="btn primary wz-copy" data-wiz-copy="' + it.id + '">📋 AI에게 시킬 말 복사하기</button>' +
+        '<button type="button" class="btn primary wz-copy" data-wiz-copy="' + it.id + '">AI에게 시킬 말 복사</button>' +
         '<div class="wz-ai-row">' +
           '<a class="btn ghost" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ChatGPT 열기 ↗</a>' +
           '<a class="btn ghost" href="https://claude.ai/new" target="_blank" rel="noopener noreferrer">Claude 열기 ↗</a>' +
         '</div>' +
-        '<p class="wz-ai-tip">💡 <b>피클AI에 시키고 싶다면?</b> 위 버튼으로 복사한 말을 피클AI 채팅창에 그대로 붙여넣고 보내면 돼요.</p>' +
+        '<p class="wz-ai-tip"><b>피클AI에 시키려면?</b> 위 버튼으로 복사한 말을 피클AI 채팅창에 그대로 붙여넣고 보내면 됩니다.</p>' +
         checkBtn(it, 2, "✓ AI로 다 만들었어요", "✓ AI로 다 만들었어요 (끝났어요)");
 
       var body3 =
@@ -1169,7 +1169,7 @@
           'AI가 만든 내용을 붙여넣고, 화면에서 <b>‘등록·발행·업로드·Publish’</b> 중에 있는 버튼을 누르세요.',
           '올라간 것이 눈에 보이면, 맨 아래 <b>‘올렸어요’</b> 버튼을 누르세요.'
         ]) +
-        '<a class="btn primary wz-btn" href="' + pipeEsc(p.uploadUrl) + '" target="_blank" rel="noopener noreferrer">업로드/글쓰기 페이지 바로가기 ↗</a>' +
+        '<a class="btn primary wz-btn" href="' + pipeEsc(p.uploadUrl) + '" target="_blank" rel="noopener noreferrer">결과물 올리는 페이지 열기 ↗</a>' +
         '<p class="wz-site-line">올릴 곳: <b>' + pipeEsc(p.uploadSite) + '</b></p>' +
         checkBtn(it, 3, "✓ 올렸어요", "✓ 올렸어요 (끝났어요)");
 
@@ -1180,18 +1180,18 @@
           pipeEsc(p.payoutLine),
           '본인 이름과 같은 통장을 적고 <b>저장</b>을 누르면 끝! 해외 사이트라면 ‘세금 서류(외국 수익용)’도 한 번 적어요.'
         ]) +
-        '<a class="btn ghost wz-btn" href="guides.html#g-account-setup">통장 연결하는 방법 쉽게 보기 →</a>' +
-        checkBtn(it, 4, "✓ 완료! 다음 부업 열기 🎉", "✓ 완료! 다음 부업 열기 🎉");
+        '<a class="btn ghost wz-btn" href="guides.html#g-account-setup">정산 계좌 안내 보기 →</a>' +
+        checkBtn(it, 4, "✓ 완료 · 다음 단계", "✓ 완료 · 다음 단계");
 
       var stepsHtml =
-        stepHtml(it, 1, p, s1, '<div class="wz-step-body">' + body1 + '</div>', "사이트 가입하기") +
-        stepHtml(it, 2, p, s2, '<div class="wz-step-body">' + body2 + '</div>', "AI로 세팅하기") +
-        stepHtml(it, 3, p, s3, '<div class="wz-step-body">' + body3 + '</div>', "완성한 것 올리기") +
-        stepHtml(it, 4, p, s4, '<div class="wz-step-body">' + body4 + '</div>', "돈 받을 통장 연결하기");
+        stepHtml(it, 1, p, s1, '<div class="wz-step-body">' + body1 + '</div>', "공식 가입 페이지 확인") +
+        stepHtml(it, 2, p, s2, '<div class="wz-step-body">' + body2 + '</div>', "AI로 초안 만들기") +
+        stepHtml(it, 3, p, s3, '<div class="wz-step-body">' + body3 + '</div>', "점검 후 올리기") +
+        stepHtml(it, 4, p, s4, '<div class="wz-step-body">' + body4 + '</div>', "정산 계좌·세금 확인");
 
       var doneCount = it.done.filter(Boolean).length;
       var pctDone = Math.round(doneCount / 4 * 100);
-      var progLabels = ["가입", "AI 세팅", "올리기", "통장 연결"];
+      var progLabels = ["가입 확인", "AI 초안", "올리기", "정산 확인"];
       var progSteps = progLabels.map(function (lb, idx) {
         var k = idx + 1;
         var cls = (it.done[idx] || it.step > k) ? "done" : (it.step === k ? "now" : "locked");
@@ -1212,8 +1212,8 @@
             '<h2>' + pipeEsc(p.name) + '</h2>' +
             '<p class="wz-desc">' + pipeEsc(p.desc) + '</p>' +
             '<div class="wz-facts">' +
-              '<div class="wz-fact"><i>한 달 예상 돈</i><b>' + pipeEsc(p.earn) + '</b></div>' +
-              '<div class="wz-fact"><i>첫 돈까지</i><b>' + pipeEsc(p.first) + '</b></div>' +
+              '<div class="wz-fact"><i>한 달 예상 수익(가정)</i><b>' + pipeEsc(p.earn) + '</b></div>' +
+              '<div class="wz-fact"><i>첫 수익까지</i><b>' + pipeEsc(p.first) + '</b></div>' +
               '<div class="wz-fact"><i>처음 드는 돈</i><b>' + pipeEsc(p.capital) + '</b></div>' +
             '</div>' +
             progressHtml +
@@ -1222,9 +1222,9 @@
         '</article>' +
         waitingHtml(p) +
         '<div class="wz-switch">' +
-          '<p class="wz-switch-note">새 방법을 고르면 ‘다음에 할 것’에 담겨요. 지금 하는 1개를 끝내면 이어서 열려요. 아래 버튼을 누르면 36개 전체를 필터 칩과 함께 다시 열어요.</p>' +
-          '<button type="button" class="btn ghost" data-wiz-choose="1">다른 방법으로 바꾸고 싶어요? 36개 전체 보기 →</button>' +
-          '<p class="wz-back-link"><button type="button" data-wiz-quit="1">지금 하는 부업 그만두기 (이 방법의 체크 내용 지우기)</button></p>' +
+          '<p class="wz-switch-note">새 방법을 고르면 ‘다음에 볼 방법’에 담깁니다. 아래 버튼을 누르면 36가지 방법 전체를 필터와 함께 다시 표시합니다.</p>' +
+          '<button type="button" class="btn ghost" data-wiz-choose="1">다른 방법 보기 (36개 전체) →</button>' +
+          '<p class="wz-back-link"><button type="button" data-wiz-quit="1">지금 보는 방법 닫기 (이 방법의 체크 내용 지우기)</button></p>' +
         '</div>' +
       '</div>';
     }
@@ -1242,16 +1242,16 @@
       }
       var np = nextId ? PB[nextId] : null;
       main.innerHTML = '<div class="wz-celebrate" role="status">' +
-        '<span class="pill" style="background:#19c38a;color:#04231a">🎉 완성!</span>' +
-        '<h3>' + doneN + '번 부업 완성! 이제 ' + (doneN + 1) + '번 부업을 채울까요?</h3>' +
-        '<p>‘' + pipeEsc(donePb.name) + '’ 4단계를 모두 끝냈어요. 정말 잘했어요!<br>다음 방법도 같은 방법으로 하나씩 하면 돼요.</p>' +
+        '<span class="pill" style="background:#19c38a;color:#04231a">완료</span>' +
+        '<h3>4단계 확인을 마쳤습니다 (' + doneN + '개 방법 완료)</h3>' +
+        '<p>‘' + pipeEsc(donePb.name) + '’의 4단계 확인을 마쳤습니다.<br>다음 방법도 같은 순서로 확인할 수 있습니다.</p>' +
         (np ? '<div class="wz-next-rec"><div class="wn-txt">' +
-          '<strong>' + (doneN + 1) + '번 추천 · ' + pipeEsc(np.name) + '</strong>' +
-          '<small>' + pipeEsc(np.diff) + ' · ' + pipeEsc(np.earn) + ' · 첫 돈까지 ' + pipeEsc(np.first) + '</small></div>' +
-          '<button type="button" class="btn primary" data-wiz-start="' + np.id + '">' + (doneN + 1) + '번 부업 시작하기 →</button></div>' : '') +
+          '<strong>다음에 볼 방법 · ' + pipeEsc(np.name) + '</strong>' +
+          '<small>' + pipeEsc(np.diff) + ' · ' + pipeEsc(np.earn) + ' · 첫 수익까지 ' + pipeEsc(np.first) + '</small></div>' +
+          '<button type="button" class="btn primary" data-wiz-start="' + np.id + '">시작 순서 보기 →</button></div>' : '') +
         '<div class="wz-celebrate-alt">' +
-          '<button type="button" class="btn primary" data-wiz-choose="1">36개 중에서 직접 고르기 →</button>' +
-          '<button type="button" class="btn ghost" data-wiz-reopen="' + donePb.id + '">완성한 부업 다시 보기</button>' +
+          '<button type="button" class="btn primary" data-wiz-choose="1">36가지 방법에서 고르기 →</button>' +
+          '<button type="button" class="btn ghost" data-wiz-reopen="' + donePb.id + '">확인한 방법 다시 보기</button>' +
           '<button type="button" class="btn ghost" data-wiz-reset="1">처음부터 다시 하기</button>' +
         '</div>' +
       '</div>';
@@ -1260,13 +1260,13 @@
     function renderAllDone() {
       var doneItems = completedItems();
       main.innerHTML = '<div class="wz-celebrate" role="status">' +
-        '<span class="pill" style="background:#19c38a;color:#04231a">🎉 전부 완성!</span>' +
-        '<h3>고른 부업을 모두 끝냈어요!</h3>' +
-        '<p>' + doneItems.length + '개 부업을 끝냈어요. 다음 부업을 1개 더 골라 볼까요?</p>' +
+        '<span class="pill" style="background:#19c38a;color:#04231a">모두 확인</span>' +
+        '<h3>선택한 방법의 4단계를 모두 확인했습니다</h3>' +
+        '<p>' + doneItems.length + '개 방법의 확인을 마쳤습니다. 다른 방법도 살펴보세요.</p>' +
         '<ul class="hp-done-list" style="margin-bottom:14px">' + doneItems.map(function (x) {
           return '<li>✓ ' + pipeEsc(PB[x.id] ? PB[x.id].name : x.id) + '</li>';
         }).join("") + '</ul>' +
-        '<div class="wz-celebrate-alt"><button type="button" class="btn primary" data-wiz-choose="1">새 부업 고르기 →</button>' +
+        '<div class="wz-celebrate-alt"><button type="button" class="btn primary" data-wiz-choose="1">다른 방법 고르기 →</button>' +
         '<button type="button" class="btn ghost" data-wiz-reset="1">처음부터 다시 하기</button></div>' +
       '</div>';
     }
@@ -1545,7 +1545,7 @@
     var go = document.getElementById("exitToastGo");
     if (go && page === "pipeline") {
       go.setAttribute("href", "#wizRoot");
-      go.textContent = "1개 골라 시작하기 →";
+      go.textContent = "방법 목록 보기 →";
     }
 
     function hide() {
@@ -1616,6 +1616,6 @@
     initHomeProgress();
     initToTop();
     initTableHints();
-    initExitToast();
+    // initExitToast(); — 검색등록 심사 대응: 이탈 유도 팝업 비활성화
   });
 })();

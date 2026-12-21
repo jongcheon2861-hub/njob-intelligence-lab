@@ -30,7 +30,7 @@ JOURNEY_B = {
             {"n": "네이버 애드포스트", "d": "블로그 방문을 광고 수익으로.", "u": "https://adpost.naver.com/", "c": "애드포스트 ↗"},
         ],
         "links": [
-            ("공식 사이트 바로가기 — Threads ↗", "https://www.threads.com/"),
+            ("공식 페이지 — Threads ↗", "https://www.threads.com/"),
             ("쿠팡 파트너스(공식) ↗", "https://partners.coupang.com/"),
             ("네이버 애드포스트(공식) ↗", "https://adpost.naver.com/"),
         ],
@@ -59,7 +59,7 @@ JOURNEY_B = {
             {"n": "상품 등록·검수 안내(공식)", "d": "검수 기간·하루 등록 제한.", "u": "https://help.naver.com/service/22525/contents/10713?lang=ko&osType=PC", "c": "등록 안내 ↗"},
         ],
         "links": [
-            ("공식 사이트 바로가기 — 네이버 엑스퍼트 ↗", "https://expert.naver.com/"),
+            ("공식 페이지 — 네이버 엑스퍼트 ↗", "https://expert.naver.com/"),
             ("상품 등록·검수 안내(공식) ↗", "https://help.naver.com/service/22525/contents/10713?lang=ko&osType=PC"),
             ("지식iN 이용제한 안내(공식) ↗", "https://kin.naver.com/common/guide.nhn?query=p2"),
         ],
@@ -89,7 +89,7 @@ JOURNEY_B = {
             {"n": "네이버 브랜드커넥트", "d": "쇼핑 커넥트·캠페인.", "u": "https://brandconnect.naver.com/", "c": "브랜드커넥트 ↗"},
         ],
         "links": [
-            ("공식 사이트 바로가기 — 네이버 애드포스트 ↗", "https://adpost.naver.com/"),
+            ("공식 페이지 — 네이버 애드포스트 ↗", "https://adpost.naver.com/"),
             ("애드포스트 시작 방법(공식) ↗", "https://help.naver.com/service/30005/contents/20032?lang=ko&osType=COMMONOS"),
             ("브랜드커넥트(공식) ↗", "https://brandconnect.naver.com/"),
         ],
@@ -118,7 +118,7 @@ JOURNEY_B = {
             dict(zip(["n", "d", "u", "c"], HOMETAX)),
         ],
         "links": [
-            ("공식 사이트 바로가기 — 크몽 ↗", "https://kmong.com/"),
+            ("공식 페이지 — 크몽 ↗", "https://kmong.com/"),
             ("탈잉 공식 ↗", "https://www.taling.me/"),
             ("탈잉 중개 위탁수수료(공식) ↗", "https://talingtutorguide.oopy.io/commission"),
         ],
@@ -148,7 +148,7 @@ JOURNEY_B = {
             dict(zip(["n", "d", "u", "c"], HOMETAX)),
         ],
         "links": [
-            ("공식 사이트 바로가기 — 스마트스토어 센터 ↗", "https://sell.smartstore.naver.com/"),
+            ("공식 페이지 — 스마트스토어 센터 ↗", "https://sell.smartstore.naver.com/"),
             ("스마트스토어 수수료 FAQ(공식) ↗", "https://help.sell.smartstore.naver.com/faq/content.help?faqId=15759"),
             ("관세청 예상세액 조회(공식) ↗", "https://customs.go.kr/kcs/ad/tax/BuyTaxCalculation.do"),
         ],
@@ -178,7 +178,7 @@ JOURNEY_B = {
             dict(zip(["n", "d", "u", "c"], PAYPAL)),
         ],
         "links": [
-            ("공식 사이트 바로가기 — 카카오 이모티콘 스튜디오 ↗", "https://emoticonstudio.kakao.com/"),
+            ("공식 페이지 — 카카오 이모티콘 스튜디오 ↗", "https://emoticonstudio.kakao.com/"),
             ("제안·심사 가이드(공식) ↗", "https://emoticonstudio.kakao.com/guide/process/proposal"),
             ("LINE Creators Market(공식) ↗", "https://creator.line.me/ko/"),
         ],
@@ -207,7 +207,7 @@ JOURNEY_B = {
             dict(zip(["n", "d", "u", "c"], HOMETAX)),
         ],
         "links": [
-            ("공식 사이트 바로가기 — 문피아 ↗", "https://www.munpia.com/"),
+            ("공식 페이지 — 문피아 ↗", "https://www.munpia.com/"),
             ("네이버 시리즈(공식) ↗", "https://series.naver.com/"),
             ("문피아 작가지원 안내(공식 공지) ↗", "https://www.munpia.com/notices/1707"),
         ],
@@ -236,7 +236,7 @@ JOURNEY_B = {
             dict(zip(["n", "d", "u", "c"], HOMETAX)),
         ],
         "links": [
-            ("공식 사이트 바로가기 — 숨고 고수 ↗", "https://soomgo.com/pro"),
+            ("공식 페이지 — 숨고 고수 ↗", "https://soomgo.com/pro"),
             ("크몽 공식 ↗", "https://kmong.com/"),
             ("크몽 숏폼 제작 단가 가이드(공식) ↗", "https://kmong.com/prices/%EC%88%8F%ED%8F%BC-%EC%98%81%EC%83%81-%EC%A0%9C%EC%9E%91"),
         ],
@@ -266,7 +266,7 @@ JOURNEY_B = {
             {"n": "Stripe", "d": "인보이스 발행·해외 카드 결제·정산.", "u": "https://stripe.com/", "c": "Stripe 열기 ↗"},
         ],
         "links": [
-            ("공식 사이트 바로가기 — Instantly ↗", "https://instantly.ai/"),
+            ("공식 페이지 — Instantly ↗", "https://instantly.ai/"),
             ("Google Workspace(공식) ↗", "https://workspace.google.com/"),
             ("Stripe 공식 ↗", "https://stripe.com/"),
         ],
@@ -295,7 +295,7 @@ JOURNEY_B = {
             dict(zip(["n", "d", "u", "c"], PAYPAL)),
         ],
         "links": [
-            ("공식 사이트 바로가기 — 스티비 ↗", "https://stibee.com/"),
+            ("공식 페이지 — 스티비 ↗", "https://stibee.com/"),
             ("Substack 공식 ↗", "https://substack.com/"),
             ("Substack 유료 전환 체크리스트(공식) ↗", "https://on.substack.com/p/going-paid-checklist"),
         ],
@@ -324,7 +324,7 @@ JOURNEY_B = {
             {"n": "한국리서치 마스터샘플", "d": "패널가입·기초설문·조사 참여.", "u": "https://www.hrc-ms.com/", "c": "마스터샘플 열기 ↗"},
         ],
         "links": [
-            ("공식 사이트 바로가기 — 엠브레인 패널파워 ↗", "https://www.panel.co.kr/"),
+            ("공식 페이지 — 엠브레인 패널파워 ↗", "https://www.panel.co.kr/"),
             ("한국리서치 마스터샘플(공식) ↗", "https://www.hrc-ms.com/"),
             ("한국리서치(공식) ↗", "https://www.hrc.co.kr/"),
         ],
@@ -354,7 +354,7 @@ JOURNEY_B = {
             {"n": "정부24", "d": "사업자등록·증명서 발급.", "u": "https://www.gov.kr/", "c": "정부24 열기 ↗"},
         ],
         "links": [
-            ("공식 사이트 바로가기 — K-Startup ↗", "https://www.k-startup.go.kr/"),
+            ("공식 페이지 — K-Startup ↗", "https://www.k-startup.go.kr/"),
             ("창업진흥원 사업안내(공식) ↗", "https://www.kised.or.kr/"),
             ("정부24(공식) ↗", "https://www.gov.kr/"),
         ],
@@ -385,7 +385,7 @@ JOURNEY_B = {
             dict(zip(["n", "d", "u", "c"], W8BEN)),
         ],
         "links": [
-            ("공식 사이트 바로가기 — Stripe ↗", "https://stripe.com/"),
+            ("공식 페이지 — Stripe ↗", "https://stripe.com/"),
             ("Stripe 가입 ↗", "https://dashboard.stripe.com/register"),
             ("Paddle 공식 ↗", "https://www.paddle.com/"),
         ],
@@ -415,7 +415,7 @@ JOURNEY_B = {
             {"n": "Stripe", "d": "리테이너 인보이스·정산.", "u": "https://stripe.com/", "c": "Stripe 열기 ↗"},
         ],
         "links": [
-            ("공식 사이트 바로가기 — n8n ↗", "https://n8n.io/"),
+            ("공식 페이지 — n8n ↗", "https://n8n.io/"),
             ("Make 공식 ↗", "https://www.make.com/en"),
             ("Stripe 공식 ↗", "https://stripe.com/"),
         ],
@@ -445,7 +445,7 @@ JOURNEY_B = {
             dict(zip(["n", "d", "u", "c"], PAYONEER)),
         ],
         "links": [
-            ("공식 사이트 바로가기 — Suno ↗", "https://suno.com/"),
+            ("공식 페이지 — Suno ↗", "https://suno.com/"),
             ("Suno 요금제(공식) ↗", "https://suno.com/pricing"),
             ("Envato Author(공식) ↗", "https://author.envato.com/"),
         ],
@@ -475,7 +475,7 @@ JOURNEY_B = {
             {"n": "크몽", "d": "룩북·상세페이지 상품 등록.", "u": "https://kmong.com/", "c": "크몽 열기 ↗"},
         ],
         "links": [
-            ("공식 사이트 바로가기 — On-Model ↗", "https://on-model.com/pricing"),
+            ("공식 페이지 — On-Model ↗", "https://on-model.com/pricing"),
             ("Looknish 요금·상업 권리(공식) ↗", "https://www.looknish.com/pricing"),
             ("크몽 공식 ↗", "https://kmong.com/"),
         ],
@@ -506,7 +506,7 @@ JOURNEY_B = {
             dict(zip(["n", "d", "u", "c"], PAYONEER)),
         ],
         "links": [
-            ("공식 사이트 바로가기 — ElevenLabs ↗", "https://elevenlabs.io/"),
+            ("공식 페이지 — ElevenLabs ↗", "https://elevenlabs.io/"),
             ("ElevenLabs 제휴 가이드(공식) ↗", "https://elevenlabs.io/affiliate-partner-guide"),
             ("Upwork AI 보이스오버 ↗", "https://www.upwork.com/hire/ai-voiceover-specialists/"),
         ],
@@ -536,7 +536,7 @@ JOURNEY_B = {
             dict(zip(["n", "d", "u", "c"], W8BEN)),
         ],
         "links": [
-            ("공식 사이트 바로가기 — PromptBase 판매 ↗", "https://promptbase.com/sell"),
+            ("공식 페이지 — PromptBase 판매 ↗", "https://promptbase.com/sell"),
             ("PromptBase 수수료 안내(공식) ↗", "https://promptbase.com/help/fees"),
             ("Gumroad 공식 ↗", "https://gumroad.com/"),
         ],

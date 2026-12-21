@@ -38,7 +38,7 @@ JOURNEY_A = {
             {"n": "홈택스", "d": "5월 종합소득세·외화 수입 신고.", "u": "https://www.hometax.go.kr/", "c": "홈택스 열기 ↗"},
         ],
         "links": [
-            ("공식 사이트 바로가기 — KDP ↗", "https://kdp.amazon.com/"),
+            ("공식 페이지 — KDP ↗", "https://kdp.amazon.com/"),
             ("KDP 세금 정보 안내(공식) ↗", "https://kdp.amazon.com/en_US/help/topic/G201274690"),
             ("KDP 전자책 로열티(공식) ↗", "https://kdp.amazon.com/en_US/help/topic/G200644210"),
             ("KDP 페이퍼백 로열티(공식) ↗", "https://kdp.amazon.com/en_US/help/topic/G201834330"),
@@ -70,7 +70,7 @@ JOURNEY_A = {
             {"n": "Canva Creators", "d": "템플릿 크리에이터 신청·포트폴리오 제출.", "u": "https://www.canva.com/creators/", "c": "Canva Creators ↗"},
         ],
         "links": [
-            ("공식 사이트 바로가기 — Adobe Stock 기여자 ↗", "https://contributor.stock.adobe.com/"),
+            ("공식 페이지 — Adobe Stock 기여자 ↗", "https://contributor.stock.adobe.com/"),
             ("미리캔버스 디자인허브(공식) ↗", "https://designhub.miricanvas.com/"),
             ("Canva Creators(공식) ↗", "https://www.canva.com/creators/"),
             ("Adobe Stock 로열티율(공식) ↗", "https://helpx.adobe.com/stock/contributor/payments-earnings/royalties-pricing/royalty-rates-assets.html"),
@@ -102,7 +102,7 @@ JOURNEY_A = {
             dict(zip(["n", "d", "u", "c"], W8BEN)),
         ],
         "links": [
-            ("공식 사이트 바로가기 — ElevenLabs 제휴 가이드 ↗", "https://elevenlabs.io/affiliate-partner-guide"),
+            ("공식 페이지 — ElevenLabs 제휴 가이드 ↗", "https://elevenlabs.io/affiliate-partner-guide"),
             ("Writesonic 공식 ↗", "https://writesonic.com/"),
             ("Synthesia 공식 ↗", "https://www.synthesia.io/"),
             ("Lemon Squeezy 제휴 문서 ↗", "https://docs.lemonsqueezy.com/help/affiliates/generating-referrals"),
@@ -134,7 +134,7 @@ JOURNEY_A = {
             dict(zip(["n", "d", "u", "c"], PAYPAL)),
         ],
         "links": [
-            ("공식 사이트 바로가기 — PartnerStack ↗", "https://partnerstack.com/"),
+            ("공식 페이지 — PartnerStack ↗", "https://partnerstack.com/"),
             ("Impact 공식 ↗", "https://impact.com/"),
             ("CJ Affiliate 공식 ↗", "https://www.cj.com/"),
             ("PartnerStack 커미션 안내(공식) ↗", "https://support.partnerstack.com/hc/en-us/articles/360009477153-How-do-I-earn-commissions"),
@@ -165,7 +165,7 @@ JOURNEY_A = {
             dict(zip(["n", "d", "u", "c"], PAYPAL)),
         ],
         "links": [
-            ("공식 사이트 바로가기 — Etsy Seller ↗", "https://www.etsy.com/sell"),
+            ("공식 페이지 — Etsy Seller ↗", "https://www.etsy.com/sell"),
             ("Gumroad 공식 ↗", "https://gumroad.com/"),
             ("Etsy 수수료 안내(공식) ↗", "https://help.etsy.com/hc/en-us/articles/115014483627-What-are-the-Fees-and-Taxes-for-Selling-on-Etsy"),
         ],
@@ -196,7 +196,7 @@ JOURNEY_A = {
             dict(zip(["n", "d", "u", "c"], WISE)),
         ],
         "links": [
-            ("공식 사이트 바로가기 — Flippa ↗", "https://flippa.com/"),
+            ("공식 페이지 — Flippa ↗", "https://flippa.com/"),
             ("Empire Flippers 공식 ↗", "https://empireflippers.com/"),
             ("Flippa 밸류에이션 가이드 ↗", "https://flippa.com/blog/business-valuation-multipliers-by-industry/"),
         ],
@@ -227,7 +227,7 @@ JOURNEY_A = {
             {"n": "Google Workspace", "d": "자동 발송·알림용 업무 메일함.", "u": "https://workspace.google.com/", "c": "Workspace 열기 ↗"},
         ],
         "links": [
-            ("공식 사이트 바로가기 — n8n ↗", "https://n8n.io/"),
+            ("공식 페이지 — n8n ↗", "https://n8n.io/"),
             ("Make 공식 ↗", "https://www.make.com/en"),
             ("n8n 로컬/클라우드 가격 비교(공식) ↗", "https://n8n.io/vs/make/"),
         ],
@@ -257,7 +257,7 @@ JOURNEY_A = {
             {"n": "쿠팡 파트너스", "d": "국내 쇼핑 제휴 링크 발급.", "u": "https://partners.coupang.com/", "c": "쿠팡 파트너스 ↗"},
         ],
         "links": [
-            ("공식 사이트 바로가기 — YouTube Studio ↗", "https://studio.youtube.com/"),
+            ("공식 페이지 — YouTube Studio ↗", "https://studio.youtube.com/"),
             ("YouTube 쇼핑 제휴 자격(공식) ↗", "https://support.google.com/youtube/answer/13376398?hl=ko"),
             ("쿠팡 파트너스 공식 ↗", "https://partners.coupang.com/"),
         ],
@@ -287,7 +287,7 @@ JOURNEY_A = {
             {"n": "어드민플러스", "d": "위탁판매 관리(가입비 80만+월 30만).", "u": "https://www.adminplus.co.kr/", "c": "어드민플러스 ↗"},
         ],
         "links": [
-            ("공식 사이트 바로가기 — 쿠팡 파트너스 ↗", "https://partners.coupang.com/"),
+            ("공식 페이지 — 쿠팡 파트너스 ↗", "https://partners.coupang.com/"),
             ("네이버 브랜드커넥트(공식) ↗", "https://brandconnect.naver.com/"),
             ("어드민플러스(공식) ↗", "https://www.adminplus.co.kr/"),
         ],
@@ -318,7 +318,7 @@ JOURNEY_A = {
             {"n": "클룩 어필리에이트", "d": "예약 3개월 후 검증·최소 $150.", "u": "https://affiliate.klook.com/", "c": "클룩 제휴 ↗"},
         ],
         "links": [
-            ("공식 사이트 바로가기 — 트립닷컴 파트너 ↗", "https://kr.trip.com/partners/"),
+            ("공식 페이지 — 트립닷컴 파트너 ↗", "https://kr.trip.com/partners/"),
             ("마이리얼트립 마케팅 파트너 ↗", "https://partner.myrealtrip.com/"),
             ("아고다 파트너(공식) ↗", "https://partners.agoda.com/"),
             ("클룩 어필리에이트(공식) ↗", "https://affiliate.klook.com/"),
@@ -349,7 +349,7 @@ JOURNEY_A = {
             dict(zip(["n", "d", "u", "c"], WISE)),
         ],
         "links": [
-            ("공식 사이트 바로가기 — Google AdSense ↗", "https://www.google.com/adsense/start/"),
+            ("공식 페이지 — Google AdSense ↗", "https://www.google.com/adsense/start/"),
             ("애드센스 자격 요건(공식) ↗", "https://support.google.com/adsense/answer/9724?hl=ko"),
             ("W-8BEN 안내(IRS) ↗", "https://www.irs.gov/forms-pubs/about-form-w-8-ben"),
         ],
@@ -378,7 +378,7 @@ JOURNEY_A = {
             {"n": "애드픽", "d": "CPA 캠페인·5만 포인트 출금.", "u": "https://ad.adpick.co.kr/", "c": "애드픽 열기 ↗"},
         ],
         "links": [
-            ("공식 사이트 바로가기 — 텐핑 ↗", "https://tenping.kr/"),
+            ("공식 페이지 — 텐핑 ↗", "https://tenping.kr/"),
             ("애드픽(공식) ↗", "https://ad.adpick.co.kr/"),
             ("애드픽 수익지급 정책(공식) ↗", "https://ad.adpick.co.kr/?ac=guide&md=p3&tac=policy"),
         ],
@@ -408,7 +408,7 @@ JOURNEY_A = {
             dict(zip(["n", "d", "u", "c"], PAYPAL)),
         ],
         "links": [
-            ("공식 사이트 바로가기 — Gumroad ↗", "https://gumroad.com/"),
+            ("공식 페이지 — Gumroad ↗", "https://gumroad.com/"),
             ("Lemon Squeezy 수수료 문서(공식) ↗", "https://docs.lemonsqueezy.com/help/affiliates-for-merchants/fees"),
             ("Paddle 공식 ↗", "https://www.paddle.com/"),
         ],
@@ -437,7 +437,7 @@ JOURNEY_A = {
             {"n": "정산 서류(공식 헬프)", "d": "수익 지급 받기·서류 제출 안내.", "u": "https://miricanvas-designhub.zendesk.com/hc/ko/articles/21153665162393", "c": "지급 안내 ↗"},
         ],
         "links": [
-            ("공식 사이트 바로가기 — 미리캔버스 디자인허브 ↗", "https://designhub.miricanvas.com/"),
+            ("공식 페이지 — 미리캔버스 디자인허브 ↗", "https://designhub.miricanvas.com/"),
             ("로열티 정책·약관(공식) ↗", "https://designhub.miricanvas.com/ko/terms"),
             ("수익 지급 받기(공식 헬프) ↗", "https://miricanvas-designhub.zendesk.com/hc/ko/articles/21153665162393"),
         ],
@@ -465,7 +465,7 @@ JOURNEY_A = {
             {"n": "가입 6단계 안내(공식 블로그)", "d": "신청→학습→시험→교육→위촉→활동.", "u": "https://meritzpartners.com/blog/factcheck/%EB%A9%94%EB%A6%AC%EC%B8%A0-%ED%8C%8C%ED%8A%B8%EB%84%88%EC%8A%A4-%EA%B0%80%EC%9E%85-%EB%B0%A9%EB%B2%95/", "c": "가입 방법 안내 ↗"},
         ],
         "links": [
-            ("공식 사이트 바로가기 — 메리츠파트너스 ↗", "https://meritzpartners.com/"),
+            ("공식 페이지 — 메리츠파트너스 ↗", "https://meritzpartners.com/"),
             ("가입 방법 6단계(공식) ↗", "https://meritzpartners.com/blog/factcheck/%EB%A9%94%EB%A6%AC%EC%B8%A0-%ED%8C%8C%ED%8A%B8%EB%84%88%EC%8A%A4-%EA%B0%80%EC%9E%85-%EB%B0%A9%EB%B2%95/"),
             ("FAQ(공식) ↗", "https://meritzpartners.com/faq/"),
         ],
@@ -496,7 +496,7 @@ JOURNEY_A = {
             {"n": "강남맛집 체험단", "d": "네이버 블로그 인증·방문형 캠페인.", "u": "https://xn--939au0g4vj8sq.net/", "c": "강남맛집 체험단 ↗"},
         ],
         "links": [
-            ("공식 사이트 바로가기 — 리플알바 ↗", "https://replyalba.com/"),
+            ("공식 페이지 — 리플알바 ↗", "https://replyalba.com/"),
             ("디비디비딥(공식) ↗", "https://www.dbdbdeep.com/"),
             ("레뷰(공식) ↗", "https://www.revu.net/"),
             ("리플알바 출금 규정(공식) ↗", "https://replyalba.com/main/infomation.php"),
@@ -525,7 +525,7 @@ JOURNEY_A = {
             {"n": "YouTube 크리에이터", "d": "YPP 요건·정책 안내.", "u": "https://www.youtube.com/creators/", "c": "크리에이터 안내 ↗"},
         ],
         "links": [
-            ("공식 사이트 바로가기 — YouTube Studio ↗", "https://studio.youtube.com/"),
+            ("공식 페이지 — YouTube Studio ↗", "https://studio.youtube.com/"),
             ("YPP 자격 요건(공식) ↗", "https://support.google.com/youtube/answer/72851?hl=ko"),
             ("수익 창출 방법(공식) ↗", "https://support.google.com/youtube/answer/94522?hl=ko"),
         ],
@@ -555,7 +555,7 @@ JOURNEY_A = {
             {"n": "인포크 매니저", "d": "유료 DM 자동화·이벤트.", "u": "https://www.inpock.co.kr/", "c": "인포크 열기 ↗"},
         ],
         "links": [
-            ("공식 사이트 바로가기 — 리틀리 ↗", "https://start.litt.ly/"),
+            ("공식 페이지 — 리틀리 ↗", "https://start.litt.ly/"),
             ("Instagram 공식 ↗", "https://www.instagram.com/"),
             ("리틀리 마케팅 기능(공식) ↗", "https://start.litt.ly/feature/marketing"),
         ],

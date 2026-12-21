@@ -8,10 +8,10 @@
 """
 
 WIZ_STEPS = [
-    {"no": 1, "title": "사이트 가입하기", "short": "가입하기"},
-    {"no": 2, "title": "AI로 세팅하기", "short": "AI 세팅"},
-    {"no": 3, "title": "완성한 것 올리기", "short": "올리기"},
-    {"no": 4, "title": "돈 받을 통장 연결하기", "short": "통장 연결"},
+    {"no": 1, "title": "공식 가입 페이지 확인", "short": "가입 확인"},
+    {"no": 2, "title": "AI로 초안 만들기", "short": "AI 초안"},
+    {"no": 3, "title": "점검 후 올리기", "short": "올리기"},
+    {"no": 4, "title": "정산 계좌·세금 확인", "short": "정산 확인"},
 ]
 
 EASY_START = [
