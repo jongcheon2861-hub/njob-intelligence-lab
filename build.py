@@ -16,6 +16,9 @@ from content_guides import GUIDES
 from content_journey import JOURNEY
 from content_affiliate_links import AFF_LINKS
 from content_easy import EASY_START, EASY_ORDER, EASY_PB, WIZ_STEPS
+from content_updates import (
+    UPDATES, UPDATES_META, DEADLINES, CHECK_TABLE_HEAD, CHECK_TABLE, NEXT_CANDIDATE,
+)
 
 for _a in AFFILIATES:
     assert _a["id"] in AFF_LINKS, "제휴 바로가기 누락: %s" % _a["id"]
@@ -34,7 +37,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 SITE_URL = "https://njob.living1004.com"
 BRAND = "부업 연구소"
 BRAND_EN = "초등학생도 따라 하는 부업"
-VERIFIED = "2026-12-19"
+VERIFIED = "2026-12-21"
 LASTMOD = datetime.date.today().isoformat()  # sitemap.xml lastmod — 빌드(배포) 날짜
 REPO_URL = "https://github.com/jongcheon2861-hub/njob-intelligence-lab"
 OG_IMAGE = SITE_URL + "/assets/img/og-cover.png"
@@ -343,6 +346,7 @@ def pipe_toggle_html(pid, sm=False):
 
 NAV = [
     ("index", "index.html", "홈"),
+    ("updates", "updates.html", "이번 주 소식"),
     ("pipeline", "pipeline.html", "순서대로 따라하기"),
     ("playbooks", "playbooks.html", f"쉬운 방법 {len(PLAYBOOKS)}개"),
     ("affiliates", "affiliates.html", "돈 버는 사이트"),
@@ -494,6 +498,7 @@ def footer():
     </div>
     <div class="foot-col">
       <h4>콘텐츠</h4>
+      <a href="updates.html">이번 주 부업 업데이트</a>
       <a href="playbooks.html">쉬운 방법 {len(PLAYBOOKS)}개</a>
       <a href="pipeline.html">순서대로 따라하기</a>
       <a href="affiliates.html">돈 버는 사이트 {len(AFFILIATES)}곳</a>
@@ -587,6 +592,12 @@ def ad_slot(role, placement, inline=False, extra_cls=""):
 
 
 NEXT_STEPS = {
+    "updates": [
+        ("01", "쉬운 방법 36개에서 이어서 하기", "업데이트된 플랫폼의 가입 → 실행 → 돈 받기 순서", "playbooks.html"),
+        ("02", "순서대로 따라하기", "오늘 할 1단계만 골라 이 기기에 저장", "pipeline.html"),
+        ("03", "돈 버는 사이트에서 가입처 찾기", "수수료·링크 유지 기간·최소 지급액 비교", "affiliates.html"),
+        ("04", "얼마 벌까 계산해 보기", "내 방문자 수로 한 달 수익 확인", "calculator.html"),
+    ],
     "index": [
         ("01", "얼마 벌까 계산해 보기", "내 숫자로 한 달에 얼마 버는지 확인", "calculator.html"),
         ("02", "순서대로 따라하기", "오늘 할 1단계만 골라 이 기기에 저장", "pipeline.html"),
@@ -986,6 +997,7 @@ def build_index():
       <p class="lead">마음에 드는 방법 <strong>딱 1개만</strong> 고르세요. 큰 초록색 버튼을 <strong>4번</strong> 누르면 끝나요. AI에게 시킬 말은 미리 적어 두었으니 <strong>복사해서 붙여넣기만</strong> 하세요.</p>
       <div class="hero-cta">
         <a class="btn primary" href="#start-here">지금 1개 고르러 가기 ↓</a>
+        <a class="btn ghost" href="#weekly-updates">이번 주 업데이트 4건</a>
         <a class="btn ghost" href="pipeline.html">순서대로 따라하기</a>
         <a class="btn ghost" href="playbooks.html">쉬운 방법 36개</a>
       </div>
@@ -1010,6 +1022,17 @@ def build_index():
 </section>
 
 {ad_slot("top-leaderboard", "홈 · 맨 위 배너")}
+
+<section class="section tight" id="weekly-updates">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><p class="eyebrow">매주 월요일 새 소식 · {esc(UPDATES_META['issue'])}</p><h2>이번 주 부업 업데이트 4건</h2></div>
+      <p class="sec-desc">공식 공지·약관을 직접 확인한 <strong>수수료·정산·정책 변경</strong>만 골라 담았어요. 카드를 누르면 쉬운 설명·숫자표·4단계 따라하기·AI에게 시킬 말까지 한 번에 볼 수 있어요.</p>
+    </div>
+    <div class="up-grid">{updates_home_cards()}</div>
+    <div class="up-more"><a class="btn primary" href="updates.html">이번 주 업데이트 전체 보기 →</a><span class="up-more-note">마지막 확인 {VERIFIED} · 수익을 보장하지 않습니다</span></div>
+  </div>
+</section>
 
 <section class="section tight" id="start-here">
   <div class="wrap">
@@ -2074,6 +2097,191 @@ def build_guides():
     ) + body + footer()
 
 
+# ─────────────────────────── 주간 업데이트 (updates.html) ───────────────────────────
+def update_card(u, href=None, home=False):
+    """주간 업데이트 4건 카드 (홈·업데이트 페이지 공용)."""
+    href = href or ("#" + u["id"] if home else "updates.html#" + u["id"])
+    no_txt = f"이번 주 {u['no']}번"
+    return f'''<a class="up-card cat-{u['cat']}" href="{href}">
+  <span class="up-card-top"><span class="up-no">{no_txt}</span><span class="pill group-pill">{esc(u['diff'])}</span></span>
+  <h3>{esc(u['card_title'])}</h3>
+  <p class="up-card-change">{esc(u['card_change'])}</p>
+  <span class="up-card-num"><b>{esc(u['card_num'])}</b><small>{esc(u['card_num_sub'])}</small></span>
+  <span class="text-link">쉬운 설명·4단계 보기 →</span>
+</a>'''
+
+
+def updates_home_cards():
+    """홈 '이번 주 부업 업데이트' 섹션용 카드 4장."""
+    return "".join(update_card(u) for u in UPDATES)
+
+
+def render_update_item(u):
+    """업데이트 1건 상세: 한 줄 요약 · 핵심 숫자 · 숫자표 · 바뀐 점 · 4단계 · AI 명령어 · 주의사항 · 출처."""
+    kpis = "".join(
+        f'<div class="up-kpi"><i>{esc(a)}</i><b>{esc(b)}</b><small>{esc(c)}</small></div>'
+        for a, b, c in u["kpis"]
+    )
+    thead = "".join(f"<th>{esc(h)}</th>" for h in u["table_head"])
+    trows = "".join(
+        "<tr>" + "".join(f"<td>{esc(c)}</td>" for c in r) + "</tr>" for r in u["table"]
+    )
+    table_html = (
+        '<section class="guide-sec"><h3>수익 구조·수수료·정산 조건</h3>'
+        f'<div class="table-wrap"><table class="data-table compact"><thead><tr>{thead}</tr></thead>'
+        f'<tbody>{trows}</tbody></table></div></section>'
+    )
+    changes_html = ""
+    if u.get("changes"):
+        lis = ""
+        for ch in u["changes"]:
+            pts = "".join(f"<li>{esc(p)}</li>" for p in ch["points"])
+            lis += (
+                f'<li><strong>{esc(ch["t"])}</strong><ul class="up-change-pts">{pts}</ul>'
+                f'<a class="text-link" href="{esc(ch["url"])}" target="_blank" rel="noopener nofollow">{esc(ch["url_label"])} ↗</a></li>'
+            )
+        note_html = ""
+        if u.get("changes_note"):
+            note_html = f'<p class="note">{esc(u["changes_note"])}'
+            if u.get("changes_note_link"):
+                nl, nu = u["changes_note_link"]
+                note_html += f' <a class="text-link" href="{esc(nu)}" target="_blank" rel="noopener nofollow">{esc(nl)} ↗</a>'
+            note_html += "</p>"
+        changes_html = (
+            f'<section class="guide-sec"><h3>{esc(u["changes_title"])}</h3>'
+            f'<ol class="up-change-list">{lis}</ol>{note_html}</section>'
+        )
+    steps = ""
+    for i, st in enumerate(u["steps"], 1):
+        subs = "".join(f"<li>{esc(d)}</li>" for d in st["d"])
+        steps += f'<li><b>{i}</b><span><strong>{esc(st["t"])}</strong><ul class="up-sub">{subs}</ul></span></li>'
+    steps_html = (
+        '<section class="guide-sec"><h3>4단계 클릭 따라하기</h3>'
+        f'<ol class="guide-steps up-steps">{steps}</ol></section>'
+    )
+    prompt_html = (
+        '<section class="guide-sec"><h3>1클릭 AI 세팅 명령어 (복사해서 그대로 붙여넣기)</h3>'
+        '<div class="tpl-box up-prompt"><div class="tpl-head">'
+        '<span class="pill group-pill">AI에게 시킬 말</span><strong>내 상황에 맞게 [ ] 안만 바꿔서 붙여넣기</strong>'
+        '<button class="btn small ghost tpl-copy" type="button" data-copy>복사</button></div>'
+        f'<pre class="tpl-pre"><code>{esc(u["prompt"])}</code></pre>'
+        '<p class="tpl-tip">ChatGPT·Claude·피클AI 채팅창에 붙여넣고 보내면 돼요.</p></div></section>'
+    )
+    cautions = "".join(f"<li>{c}</li>" for c in u["cautions"])
+    cautions_html = (
+        f'<section class="guide-sec up-caution-sec"><h3>초보자 진입 난이도 · 주의사항</h3>'
+        f'<p class="up-diff-line"><span class="pill group-pill">난이도</span> <strong>{esc(u["diff"])}</strong></p>'
+        f'<ul class="up-caution">{cautions}</ul></section>'
+    )
+    srcs = "".join(
+        f'<a href="{esc(url)}" target="_blank" rel="noopener nofollow">{esc(label)} ↗</a>'
+        for label, url in u["sources"]
+    )
+    sources_html = (
+        f'<div class="source-links up-sources"><span class="up-src-label">공식 출처 ({UPDATES_META["verified"]} 확인)</span>{srcs}</div>'
+    )
+    return f'''<article class="guide up-item cat-{u['cat']}" id="{u['id']}">
+  <div class="up-head">
+    <span class="up-no-badge">이번 주 {u['no']}번</span>
+    <span class="pill group-pill">{esc(u['platform'])}</span>
+    <span class="pill ghost">{esc(u['sub'])}</span>
+    <span class="pill ghost">{esc(u['diff'])}</span>
+  </div>
+  <h2>{esc(u['title'])}</h2>
+  <p class="guide-lead">{u['tagline']}</p>
+  <div class="up-kpis">{kpis}</div>
+  {table_html}
+  {changes_html}
+  {steps_html}
+  {prompt_html}
+  {cautions_html}
+  {sources_html}
+</article>'''
+
+
+def build_updates():
+    m = UPDATES_META
+    toc = "".join(
+        f'<a href="#{u["id"]}"><span>{u["no"]}</span>{esc(u["card_title"])}</a>' for u in UPDATES
+    ) + ('<a href="#up-deadlines"><span>📅</span>마감일 달력</a>'
+         '<a href="#up-checklist"><span>✓</span>30초 체크리스트</a>'
+         '<a href="#up-next"><span>＋</span>차주 후보</a>')
+    hero = page_hero(
+        f"매주 월요일 정기 업데이트 · {esc(m['issue'])}",
+        "이번 주 부업 업데이트",
+        m["lead"],
+        f'<div class="toc" aria-label="이번 주 업데이트 목차">{toc}</div>',
+    )
+    cards = "".join(update_card(u, href="#" + u["id"], home=True) for u in UPDATES)
+    summary = f'''<section class="section tight" id="up-summary">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><p class="eyebrow">이번 주 4건 한눈에 보기</p><h2>이번 주에 바뀐 것 4가지</h2></div>
+      <p class="sec-desc">{m["reading_order"]}</p>
+    </div>
+    <div class="up-grid">{cards}</div>
+  </div>
+</section>'''
+    parts = []
+    for u in UPDATES:
+        parts.append(render_update_item(u))
+        if u["no"] == 2:
+            parts.append(ad_slot("in-article", "이번 주 업데이트 2번과 3번 사이 · 본문 중간 광고", inline=True))
+    items_html = "".join(parts)
+    dl_rows = "".join("<tr>" + "".join(f"<td>{esc(c)}</td>" for c in r) + "</tr>" for r in DEADLINES)
+    deadlines_html = f'''<article class="guide up-extra" id="up-deadlines">
+  <span class="pill group-pill">기한 달력</span>
+  <h2>이번 주 꼭 챙길 마감일·기한 달력</h2>
+  <p class="guide-lead">날짜가 지나면 수수료가 달라지는 것만 모았어요. 달력에 적어 두세요.</p>
+  <div class="table-wrap"><table class="data-table compact"><thead><tr><th>날짜</th><th>무엇을 해야 하나요</th><th>관련 항목</th></tr></thead><tbody>{dl_rows}</tbody></table></div>
+</article>'''
+    ck_head = "".join(f"<th>{esc(h)}</th>" for h in CHECK_TABLE_HEAD)
+    ck_rows = "".join("<tr>" + "".join(f"<td>{esc(c)}</td>" for c in r) + "</tr>" for r in CHECK_TABLE)
+    checklist_html = f'''<article class="guide up-extra" id="up-checklist">
+  <span class="pill group-pill">가입 전 30초 점검</span>
+  <h2>플랫폼별 초보자용 30초 체크리스트</h2>
+  <p class="guide-lead">가입하기 전에 꼭 확인해야 하는 것을 플랫폼별로 한 표에 정리했어요.</p>
+  <div class="table-wrap"><table class="data-table compact up-check-table"><thead><tr>{ck_head}</tr></thead><tbody>{ck_rows}</tbody></table></div>
+</article>'''
+    nc = NEXT_CANDIDATE
+    nc_facts = "".join(f"<tr><th scope=\"row\">{esc(a)}</th><td>{esc(b)}</td></tr>" for a, b in nc["facts"])
+    next_html = f'''<article class="guide up-extra up-next" id="up-next">
+  <span class="pill up-next-badge">{esc(nc['badge'])}</span>
+  <h2>이번 주 눈에 띄는 신규 — {esc(nc['name'])}</h2>
+  <p class="guide-lead">{esc(nc['lead'])}</p>
+  <section class="guide-sec"><h3>무엇을 하나요?</h3><p>{esc(nc['what'])}</p></section>
+  <section class="guide-sec"><h3>공식 페이지에서 확인된 것</h3>
+    <div class="table-wrap"><table class="data-table compact"><tbody>{nc_facts}</tbody></table></div>
+  </section>
+  <p class="note"><strong>주의</strong>: {esc(nc['caution'])}</p>
+</article>'''
+    disclaimer_html = f'<p class="note up-disclaimer">{m["disclaimer"]}</p>'
+    body = (
+        hero
+        + ad_slot("top-leaderboard", "이번 주 업데이트 · 맨 위 배너")
+        + summary
+        + f'<section class="section tight"><div class="wrap narrow">{items_html}'
+          f'{deadlines_html}{checklist_html}{next_html}{disclaimer_html}</div></section>\n'
+        + next_steps("updates")
+        + ad_slot("bottom-multiplex", "이번 주 업데이트 · 맨 아래 추천 광고")
+    )
+    ld_items = ", ".join(
+        '{"@type":"ListItem","position":%d,"name":%s,"url":"%s/updates.html#%s"}'
+        % (u["no"], json_str(strip_tags(u["title"])), SITE_URL, u["id"])
+        for u in UPDATES
+    )
+    ld = f'''<script type="application/ld+json">
+{{"@context":"https://schema.org","@type":"CollectionPage","name":"이번 주 부업 업데이트 — 쿠팡·네이버·유튜브·미리캔버스 수수료·정책 변경","description":"매주 월요일 플랫폼 공식 공지와 약관을 확인해 수수료·정산·정책이 바뀐 것만 쉬운 말로 정리한 부업 업데이트. 2026-12-21 1회차 4건.","inLanguage":"ko","url":"{SITE_URL}/updates.html","hasPart":[{{"@type":"ItemList","numberOfItems":{len(UPDATES)},"itemListElement":[{ld_items}]}}]}}
+</script>'''
+    return head(
+        "updates",
+        f"이번 주 부업 업데이트 — 쿠팡·네이버·유튜브·미리캔버스 수수료·정책 변경 (2026-12-21) | {BRAND}",
+        "2026-12-21 부업 연구소 주간 업데이트 1회차. 쿠팡 인플루언서 12월 최대 9% 수수료와 AI 자동화 금지, 네이버 브랜드커넥트 뷰티 +추가 3% 프로모션과 정산 구조, 유튜브 AI 라벨 자동 부착과 AI 수익화 제한 기준, 미리캔버스 디자인허브 로열티 35%와 생성형 AI 표시 의무를 쉬운 말로 정리했습니다.",
+        "updates.html",
+        ld,
+    ) + body + footer()
+
+
 # ─────────────────────────── POLICY PAGES ───────────────────────────
 def simple_page(page_id, slug, eyebrow, title, desc, html_body, ld_type="WebPage"):
     ld = f"""<script type="application/ld+json">
@@ -2187,12 +2395,12 @@ def build_disclaimer():
 
 # ─────────────────────────── TECH FILES ───────────────────────────
 def build_tech():
-    pages = ["", "playbooks.html", "pipeline.html", "affiliates.html", "calculator.html", "guides.html",
+    pages = ["", "updates.html", "playbooks.html", "pipeline.html", "affiliates.html", "calculator.html", "guides.html",
              "about.html", "contact.html", "privacy.html", "disclaimer.html"]
     urls = ""
     for p in pages:
         loc = f"{SITE_URL}/" + p
-        prio = "1.0" if p == "" else ("0.9" if p in ("affiliates.html", "playbooks.html", "pipeline.html", "calculator.html") else "0.7")
+        prio = "1.0" if p == "" else ("0.9" if p in ("updates.html", "affiliates.html", "playbooks.html", "pipeline.html", "calculator.html") else "0.7")
         urls += f"  <url><loc>{loc}</loc><lastmod>{LASTMOD}</lastmod><changefreq>weekly</changefreq><priority>{prio}</priority></url>\n"
     sitemap = f"""<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
@@ -2228,7 +2436,7 @@ Sitemap: {SITE_URL}/sitemap.xml
 def build_404():
     quick = "".join(
         f'<a class="btn ghost" href="{href}">{esc(label)}</a>'
-        for href, label in [("index.html", "홈"), ("playbooks.html", "쉬운 방법 36개"),
+        for href, label in [("index.html", "홈"), ("updates.html", "이번 주 소식"), ("playbooks.html", "쉬운 방법 36개"),
                             ("pipeline.html", "순서대로 따라하기"),
                             ("affiliates.html", "돈 버는 사이트 59곳"), ("guides.html", "도움말"),
                             ("calculator.html", "얼마 벌까 계산")]
@@ -2261,6 +2469,7 @@ def main():
         "affiliates.html": build_affiliates(),
         "calculator.html": build_calculator(),
         "guides.html": build_guides(),
+        "updates.html": build_updates(),
         "about.html": build_about(),
         "privacy.html": build_privacy(),
         "contact.html": build_contact(),
