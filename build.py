@@ -18,6 +18,7 @@ from content_affiliate_links import AFF_LINKS
 from content_easy import EASY_START, EASY_ORDER, EASY_PB, WIZ_STEPS
 from content_updates import (
     UPDATES, UPDATES_META, DEADLINES, CHECK_TABLE_HEAD, CHECK_TABLE, NEXT_CANDIDATE,
+    PAST_ISSUES,
 )
 
 for _a in AFFILIATES:
@@ -37,7 +38,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 SITE_URL = "https://njob.living1004.com"
 BRAND = "부업 연구소"
 BRAND_EN = "온라인 부업 정보 아카이브"
-VERIFIED = "2026-12-21"
+VERIFIED = "2026-12-24"
 LASTMOD = datetime.date.today().isoformat()  # sitemap.xml lastmod — 빌드(배포) 날짜
 REPO_URL = "https://github.com/jongcheon2861-hub/njob-intelligence-lab"
 OG_IMAGE = SITE_URL + "/assets/img/og-cover.png"
@@ -2122,7 +2123,7 @@ def updates_home_cards():
     return "".join(update_card(u) for u in UPDATES)
 
 
-def render_update_item(u):
+def render_update_item(u, verified=None):
     """업데이트 1건 상세: 한 줄 요약 · 핵심 숫자 · 숫자표 · 바뀐 점 · 4단계 · AI 명령어 · 주의사항 · 출처."""
     kpis = "".join(
         f'<div class="up-kpi"><i>{esc(a)}</i><b>{esc(b)}</b><small>{esc(c)}</small></div>'
@@ -2184,7 +2185,7 @@ def render_update_item(u):
         for label, url in u["sources"]
     )
     sources_html = (
-        f'<div class="source-links up-sources"><span class="up-src-label">공식 출처 ({UPDATES_META["verified"]} 확인)</span>{srcs}</div>'
+        f'<div class="source-links up-sources"><span class="up-src-label">공식 출처 ({verified or UPDATES_META["verified"]} 확인)</span>{srcs}</div>'
     )
     return f'''<article class="guide up-item cat-{u['cat']}" id="{u['id']}">
   <div class="up-head">
@@ -2205,6 +2206,56 @@ def render_update_item(u):
 </article>'''
 
 
+def render_issue_detail(issue, suffix="", with_ad=True):
+    """이슈 1개(현재 회차 또는 지난 회차)의 본문: 4건 상세 + 마감일 달력 + 체크리스트 + 차주 후보 + 면책."""
+    m = issue["meta"]
+    parts = []
+    for u in issue["updates"]:
+        parts.append(render_update_item(u, m["verified"]))
+        if with_ad and u["no"] == 2:
+            parts.append(ad_slot("in-article", "이번 주 업데이트 2번과 3번 사이 · 본문 중간 광고", inline=True))
+    items_html = "".join(parts)
+    dl_rows = "".join("<tr>" + "".join(f"<td>{esc(c)}</td>" for c in r) + "</tr>" for r in issue["deadlines"])
+    deadlines_html = f'''<article class="guide up-extra" id="up-deadlines{suffix}">
+  <span class="pill group-pill">기한 달력</span>
+  <h2>이번 주 꼭 챙길 마감일·기한 달력</h2>
+  <p class="guide-lead">날짜가 지나면 수수료가 달라지는 것만 모았어요. 달력에 적어 두세요.</p>
+  <div class="table-wrap"><table class="data-table compact"><thead><tr><th>날짜</th><th>무엇을 해야 하나요</th><th>관련 항목</th></tr></thead><tbody>{dl_rows}</tbody></table></div>
+</article>'''
+    ck_head = "".join(f"<th>{esc(h)}</th>" for h in issue["check_head"])
+    ck_rows = "".join("<tr>" + "".join(f"<td>{esc(c)}</td>" for c in r) + "</tr>" for r in issue["check_table"])
+    checklist_html = f'''<article class="guide up-extra" id="up-checklist{suffix}">
+  <span class="pill group-pill">가입 전 30초 점검</span>
+  <h2>플랫폼별 초보자용 30초 체크리스트</h2>
+  <p class="guide-lead">가입하기 전에 꼭 확인해야 하는 것을 플랫폼별로 한 표에 정리했어요.</p>
+  <div class="table-wrap"><table class="data-table compact up-check-table"><thead><tr>{ck_head}</tr></thead><tbody>{ck_rows}</tbody></table></div>
+</article>'''
+    nc = issue["next_candidate"]
+    nc_facts = "".join(f"<tr><th scope=\"row\">{esc(a)}</th><td>{esc(b)}</td></tr>" for a, b in nc["facts"])
+    more_html = ""
+    if nc.get("more"):
+        more_lis = ""
+        for x in nc["more"]:
+            link = ""
+            if x.get("url"):
+                link = f' <a class="text-link" href="{esc(x["url"])}" target="_blank" rel="noopener nofollow">원문 보기 ↗</a>'
+            more_lis += f"<li><strong>{esc(x['name'])}</strong> — {esc(x['text'])}{link}</li>"
+        more_html = f'<section class="guide-sec"><h3>함께 살펴볼 차주 후보</h3><ul class="up-caution">{more_lis}</ul></section>'
+    next_html = f'''<article class="guide up-extra up-next" id="up-next{suffix}">
+  <span class="pill up-next-badge">{esc(nc['badge'])}</span>
+  <h2>이번 주 눈에 띄는 신규 — {esc(nc['name'])}</h2>
+  <p class="guide-lead">{esc(nc['lead'])}</p>
+  <section class="guide-sec"><h3>무엇을 하나요?</h3><p>{esc(nc['what'])}</p></section>
+  <section class="guide-sec"><h3>공식 페이지에서 확인된 것</h3>
+    <div class="table-wrap"><table class="data-table compact"><tbody>{nc_facts}</tbody></table></div>
+  </section>
+  {more_html}
+  <p class="note"><strong>주의</strong>: {esc(nc['caution'])}</p>
+</article>'''
+    disclaimer_html = f'<p class="note up-disclaimer">{m["disclaimer"]}</p>'
+    return items_html + deadlines_html + checklist_html + next_html + disclaimer_html
+
+
 def build_updates():
     m = UPDATES_META
     toc = "".join(
@@ -2212,8 +2263,10 @@ def build_updates():
     ) + ('<a href="#up-deadlines"><span>📅</span>마감일 달력</a>'
          '<a href="#up-checklist"><span>✓</span>30초 체크리스트</a>'
          '<a href="#up-next"><span>＋</span>차주 후보</a>')
+    if PAST_ISSUES:
+        toc += '<a href="#up-archive-1"><span>🗂</span>지난 회차 다시 보기</a>'
     hero = page_hero(
-        f"매주 월요일 정기 업데이트 · {esc(m['issue'])}",
+        f"매주 정기 업데이트 · {esc(m['issue'])}",
         "이번 주 플랫폼 정책·수수료 변경",
         m["lead"],
         f'<div class="toc" aria-label="이번 주 업데이트 목차">{toc}</div>',
@@ -2228,46 +2281,38 @@ def build_updates():
     <div class="up-grid">{cards}</div>
   </div>
 </section>'''
-    parts = []
-    for u in UPDATES:
-        parts.append(render_update_item(u))
-        if u["no"] == 2:
-            parts.append(ad_slot("in-article", "이번 주 업데이트 2번과 3번 사이 · 본문 중간 광고", inline=True))
-    items_html = "".join(parts)
-    dl_rows = "".join("<tr>" + "".join(f"<td>{esc(c)}</td>" for c in r) + "</tr>" for r in DEADLINES)
-    deadlines_html = f'''<article class="guide up-extra" id="up-deadlines">
-  <span class="pill group-pill">기한 달력</span>
-  <h2>이번 주 꼭 챙길 마감일·기한 달력</h2>
-  <p class="guide-lead">날짜가 지나면 수수료가 달라지는 것만 모았어요. 달력에 적어 두세요.</p>
-  <div class="table-wrap"><table class="data-table compact"><thead><tr><th>날짜</th><th>무엇을 해야 하나요</th><th>관련 항목</th></tr></thead><tbody>{dl_rows}</tbody></table></div>
-</article>'''
-    ck_head = "".join(f"<th>{esc(h)}</th>" for h in CHECK_TABLE_HEAD)
-    ck_rows = "".join("<tr>" + "".join(f"<td>{esc(c)}</td>" for c in r) + "</tr>" for r in CHECK_TABLE)
-    checklist_html = f'''<article class="guide up-extra" id="up-checklist">
-  <span class="pill group-pill">가입 전 30초 점검</span>
-  <h2>플랫폼별 초보자용 30초 체크리스트</h2>
-  <p class="guide-lead">가입하기 전에 꼭 확인해야 하는 것을 플랫폼별로 한 표에 정리했어요.</p>
-  <div class="table-wrap"><table class="data-table compact up-check-table"><thead><tr>{ck_head}</tr></thead><tbody>{ck_rows}</tbody></table></div>
-</article>'''
-    nc = NEXT_CANDIDATE
-    nc_facts = "".join(f"<tr><th scope=\"row\">{esc(a)}</th><td>{esc(b)}</td></tr>" for a, b in nc["facts"])
-    next_html = f'''<article class="guide up-extra up-next" id="up-next">
-  <span class="pill up-next-badge">{esc(nc['badge'])}</span>
-  <h2>이번 주 눈에 띄는 신규 — {esc(nc['name'])}</h2>
-  <p class="guide-lead">{esc(nc['lead'])}</p>
-  <section class="guide-sec"><h3>무엇을 하나요?</h3><p>{esc(nc['what'])}</p></section>
-  <section class="guide-sec"><h3>공식 페이지에서 확인된 것</h3>
-    <div class="table-wrap"><table class="data-table compact"><tbody>{nc_facts}</tbody></table></div>
-  </section>
-  <p class="note"><strong>주의</strong>: {esc(nc['caution'])}</p>
-</article>'''
-    disclaimer_html = f'<p class="note up-disclaimer">{m["disclaimer"]}</p>'
+    items_html = render_issue_detail({
+        "meta": m,
+        "updates": UPDATES,
+        "deadlines": DEADLINES,
+        "check_head": CHECK_TABLE_HEAD,
+        "check_table": CHECK_TABLE,
+        "next_candidate": NEXT_CANDIDATE,
+    })
+    archive_html = ""
+    if PAST_ISSUES:
+        blocks = []
+        for i, iss in enumerate(PAST_ISSUES, start=1):
+            pm = iss["meta"]
+            pcards = "".join(update_card(u, href="#" + u["id"], home=True) for u in iss["updates"])
+            detail = render_issue_detail(iss, suffix=f"-{i}", with_ad=False)
+            blocks.append(f'''<section class="section tight" id="up-archive-{i}">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><p class="eyebrow">지난 회차 · {esc(pm["issue"])}</p><h2>지난 회차 — {esc(pm["issue"])} 다시 보기</h2></div>
+      <p class="sec-desc">{pm["lead"]}</p>
+    </div>
+    <div class="up-grid">{pcards}</div>
+  </div>
+  <div class="wrap narrow" style="margin-top:26px">{detail}</div>
+</section>''')
+        archive_html = "".join(blocks)
     body = (
         hero
         + ad_slot("top-leaderboard", "이번 주 업데이트 · 맨 위 배너")
         + summary
-        + f'<section class="section tight"><div class="wrap narrow">{items_html}'
-          f'{deadlines_html}{checklist_html}{next_html}{disclaimer_html}</div></section>\n'
+        + f'<section class="section tight"><div class="wrap narrow">{items_html}</div></section>\n'
+        + archive_html
         + next_steps("updates")
         + ad_slot("bottom-multiplex", "이번 주 업데이트 · 맨 아래 추천 광고")
     )
@@ -2277,12 +2322,12 @@ def build_updates():
         for u in UPDATES
     )
     ld = f'''<script type="application/ld+json">
-{{"@context":"https://schema.org","@type":"CollectionPage","name":"주간 플랫폼 정책·수수료 변경","description":"매주 월요일 플랫폼 공식 공지와 약관을 확인해 수수료·정산·정책이 바뀐 것만 정리한 업데이트. 2026-12-21 1회차 4건.","inLanguage":"ko","url":"{SITE_URL}/updates.html","hasPart":[{{"@type":"ItemList","numberOfItems":{len(UPDATES)},"itemListElement":[{ld_items}]}}]}}
+{{"@context":"https://schema.org","@type":"CollectionPage","name":"주간 플랫폼 정책·수수료 변경","description":"매주 플랫폼 공식 공지와 약관을 확인해 수수료·정산·정책이 바뀐 것만 정리한 업데이트. {esc(m["issue"])} {len(UPDATES)}건.","inLanguage":"ko","url":"{SITE_URL}/updates.html","hasPart":[{{"@type":"ItemList","numberOfItems":{len(UPDATES)},"itemListElement":[{ld_items}]}}]}}
 </script>'''
     return head(
         "updates",
-        f"주간 플랫폼 정책·수수료 변경 (2026-12-21) | {BRAND}",
-        "2026-12-21 기준 쿠팡, 네이버, 유튜브, 미리캔버스의 공식 공지에서 확인한 수수료·정산·정책 변경 4건을 공식 출처와 함께 정리했습니다. 조건은 바뀔 수 있으므로 원문 확인이 필요합니다.",
+        f"주간 플랫폼 정책·수수료 변경 ({m['verified']}) | {BRAND}",
+        m.get("desc", f"{m['verified']} 기준 공식 공지에서 확인한 수수료·정산·정책 변경 {len(UPDATES)}건을 공식 출처와 함께 정리했습니다. 조건은 바뀔 수 있으므로 원문 확인이 필요합니다."),
         "updates.html",
         ld,
     ) + body + footer()
