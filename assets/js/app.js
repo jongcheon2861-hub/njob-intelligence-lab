@@ -1298,6 +1298,10 @@
       try { q = new URLSearchParams(window.location.search); } catch (e) {}
       if (!q) return;
       var sid = q.get("start") || q.get("pb") || "";
+      if (!sid) {
+        var hm = /^#(?:start|pb)=([A-Za-z0-9_-]+)/.exec(window.location.hash || "");
+        if (hm) sid = hm[1];
+      }
       if (!sid || !PB[sid]) return;
       state = pipeLoad();
       if (!pipeHas(state, sid)) pipeAdd(state, sid, "");
