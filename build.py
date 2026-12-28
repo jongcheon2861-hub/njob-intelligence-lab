@@ -38,7 +38,7 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 SITE_URL = "https://njob.living1004.com"
 BRAND = "부업 연구소"
 BRAND_EN = "온라인 부업 정보 아카이브"
-VERIFIED = "2026-12-24"
+VERIFIED = "2026-12-28"
 LASTMOD = datetime.date.today().isoformat()  # sitemap.xml lastmod — 빌드(배포) 날짜
 REPO_URL = "https://github.com/jongcheon2861-hub/njob-intelligence-lab"
 OG_IMAGE = SITE_URL + "/assets/img/og-cover.png"
@@ -346,7 +346,7 @@ def pipe_toggle_html(pid, sm=False):
 
 
 NAV = [
-    ("index", "/", "홈"),
+    ("index", "index.html", "홈"),
     ("updates", "updates.html", "이번 주 소식"),
     ("playbooks", "playbooks.html", f"부업 방법 {len(PLAYBOOKS)}개"),
     ("affiliates", "affiliates.html", "제휴 채널"),
@@ -468,7 +468,7 @@ def header(page_id):
         links.append(f'<a href="{href}"{cur}>{label}</a>')
     return f"""<header class="site-head">
   <div class="wrap head-in">
-    <a class="brand" href="/" aria-label="{BRAND} 홈">
+    <a class="brand" href="index.html" aria-label="{BRAND} 홈">
       <span class="brand-mark" aria-hidden="true">₩</span>
       <span class="brand-txt"><strong>{BRAND}</strong><small>{BRAND_EN}</small></span>
     </a>
@@ -489,7 +489,7 @@ def footer():
 <footer class="site-foot">
   <div class="wrap foot-grid">
     <div class="foot-brand">
-      <a class="brand" href="/">
+      <a class="brand" href="index.html">
         <span class="brand-mark" aria-hidden="true">₩</span>
         <span class="brand-txt"><strong>{BRAND}</strong><small>{BRAND_EN}</small></span>
       </a>
@@ -844,7 +844,7 @@ def home_chooser_html():
   <h3 class="hm-name">{esc(ez["name"])}</h3>
   <p class="hm-desc">{esc(easy_one_line(ez["desc"]))}</p>
   <ul class="hm-facts"><li><b>한 달 예상 수익(가정)</b><span>{esc(ez["earn"])}</span></li><li><b>첫 수익까지</b><span>{esc(p["meta"].get("first", "—"))}</span></li></ul>
-  <a class="btn primary hm-go" href="pipeline.html#start={p["id"]}">시작 순서 보기 →</a>
+  <a class="btn primary hm-go" href="pipeline.html?start={p["id"]}">시작 순서 보기 →</a>
   <a class="hm-more" href="playbooks.html#pb-{p["id"]}">안내서 자세히 보기 →</a>
 </article>'''
     return f'''<div class="home-chooser" id="homeChooser">
@@ -869,7 +869,7 @@ def easy_start_cards():
     <li><b>준비물</b><span>{esc(s['prep'])}</span></li>
     <li><b>예상 첫 수익</b><span>{esc(s['monthly'])} · {esc(s['first_income'])}</span></li>
   </ul>
-  <a class="btn primary easy-go" href="pipeline.html#start={esc(s['pb'])}">시작 순서 보기 →</a>
+  <a class="btn primary easy-go" href="pipeline.html?start={esc(s['pb'])}">시작 순서 보기 →</a>
 </article>"""
     return cards
 
@@ -1402,7 +1402,7 @@ def render_ai_box(p):
   <pre class="pb-ai-prompt" id="aiPrompt-{p['id']}"><code>{esc(ez['prompt'])}</code></pre>
   <div class="pb-ai-actions">
     <button class="btn small primary pb-ai-copy" type="button" data-ai-copy="{p['id']}">AI에게 시킬 말 복사</button>
-    <a class="btn small njob-btn" href="pipeline.html#start={p['id']}">이 방법 시작 순서 보기 →</a>
+    <a class="btn small njob-btn" href="pipeline.html?start={p['id']}">이 방법 시작 순서 보기 →</a>
     <a class="btn small ghost" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">ChatGPT 열기 ↗</a>
     <a class="btn small ghost" href="https://claude.ai/new" target="_blank" rel="noopener noreferrer">Claude 열기 ↗</a>
   </div>
@@ -2264,7 +2264,8 @@ def build_updates():
          '<a href="#up-checklist"><span>✓</span>30초 체크리스트</a>'
          '<a href="#up-next"><span>＋</span>차주 후보</a>')
     if PAST_ISSUES:
-        toc += '<a href="#up-archive-1"><span>🗂</span>지난 회차 다시 보기</a>'
+        first_aid = PAST_ISSUES[0].get("archive_id", "up-archive-1")
+        toc += f'<a href="#{first_aid}"><span>🗂</span>지난 회차 다시 보기</a>'
     hero = page_hero(
         f"매주 정기 업데이트 · {esc(m['issue'])}",
         "이번 주 플랫폼 정책·수수료 변경",
@@ -2295,8 +2296,10 @@ def build_updates():
         for i, iss in enumerate(PAST_ISSUES, start=1):
             pm = iss["meta"]
             pcards = "".join(update_card(u, href="#" + u["id"], home=True) for u in iss["updates"])
-            detail = render_issue_detail(iss, suffix=f"-{i}", with_ad=False)
-            blocks.append(f'''<section class="section tight" id="up-archive-{i}">
+            aid = iss.get("archive_id", f"up-archive-{i}")
+            suf = iss.get("suffix", f"-{i}")
+            detail = render_issue_detail(iss, suffix=suf, with_ad=False)
+            blocks.append(f'''<section class="section tight" id="{aid}">
   <div class="wrap">
     <div class="sec-head">
       <div><p class="eyebrow">지난 회차 · {esc(pm["issue"])}</p><h2>지난 회차 — {esc(pm["issue"])} 다시 보기</h2></div>
@@ -2488,7 +2491,7 @@ Sitemap: {SITE_URL}/sitemap.xml
 def build_404():
     quick = "".join(
         f'<a class="btn ghost" href="{href}">{esc(label)}</a>'
-        for href, label in [("/", "홈"), ("updates.html", "이번 주 소식"), ("playbooks.html", "부업 방법 36개"),
+        for href, label in [("index.html", "홈"), ("updates.html", "이번 주 소식"), ("playbooks.html", "부업 방법 36개"),
                             ("pipeline.html", "시작 순서 안내"),
                             ("affiliates.html", "제휴 채널 59곳"), ("guides.html", "도움말"),
                             ("calculator.html", "수익 계산기")]
